@@ -24,6 +24,7 @@ class ThumbResult:
     mp4: Path
     webm: Path
     poster: Path
+    poster_webp: Path
     frames: list[Path]       # quadros pequenos para a sugestão do Claude
     duration: float
     points: list[float]
@@ -96,10 +97,13 @@ def build(src: Path, out_dir: Path, seed: int | None = None) -> ThumbResult:
     mid = points[len(points) // 2] + seg / 2
     _run(["ffmpeg", "-v", "error", "-y", "-ss", f"{mid:.3f}", "-i", str(src), "-frames:v", "1",
           "-vf", _scale(config.POSTER_W, config.POSTER_H), "-q:v", "3", str(poster)])
+    # mesma imagem em WebP (metade do peso) — o JPG fica para prévias de link (WhatsApp etc.)
+    poster_webp = out_dir / "poster.webp"
+    _run(["ffmpeg", "-v", "error", "-y", "-i", str(poster), "-c:v", "libwebp", "-quality", "78", str(poster_webp)])
 
     frames = extract_frames(src, out_dir, duration)
 
-    return ThumbResult(mp4=mp4, webm=webm, poster=poster, frames=frames, duration=duration, points=points)
+    return ThumbResult(mp4=mp4, webm=webm, poster=poster, poster_webp=poster_webp, frames=frames, duration=duration, points=points)
 
 
 def extract_frames(src: Path, out_dir: Path, duration: float | None = None) -> list[Path]:

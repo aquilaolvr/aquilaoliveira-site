@@ -133,10 +133,10 @@ class PipelineTest(unittest.TestCase):
         pipeline.process_queue(self.db)
         [p] = self.db.t["projects"]
         self.assertEqual(p["status"], "rascunho", self.db.logs())
-        self.assertTrue(p["clip_mp4_url"].endswith(".mp4") and p["clip_webm_url"].endswith(".webm") and p["cover_url"].endswith(".jpg"))
+        self.assertTrue(p["clip_mp4_url"].endswith(".mp4") and p["clip_webm_url"].endswith(".webm") and p["cover_url"].endswith(".webp"))
         self.assertEqual(p["frameio_folder_name"], "Portfólio — novos")
         self.assertGreater(p["duration_seconds"], 0)
-        self.assertEqual(len(self.db.uploads), 3)
+        self.assertEqual(len(self.db.uploads), 4)  # mp4, webm, poster webp + jpg
         steps = {l["step"] for l in self.db.t["job_logs"]}
         self.assertTrue({"frameio", "download", "thumb", "upload", "rascunho"} <= steps, steps)
         # evento repetido depois de pronto: não cria nada novo

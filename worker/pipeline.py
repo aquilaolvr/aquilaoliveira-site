@@ -110,10 +110,11 @@ def _make_and_upload_thumb(db, project_id: str, src: Path, work: Path, log, seed
     log("thumb", f"gerada em {time.time() - t0:.0f}s · duração {r.duration:.1f}s · trechos {r.points}")
     stamp = dt.datetime.now().strftime("%Y%m%d%H%M%S")
     base = f"projects/{project_id}"
+    db.upload(r.poster, f"{base}/poster-{stamp}.jpg", "image/jpeg")   # irmão JPG para prévias de link
     urls = {
         "clip_mp4_url": db.upload(r.mp4, f"{base}/thumb-{stamp}.mp4", "video/mp4"),
         "clip_webm_url": db.upload(r.webm, f"{base}/thumb-{stamp}.webm", "video/webm"),
-        "cover_url": db.upload(r.poster, f"{base}/poster-{stamp}.jpg", "image/jpeg"),
+        "cover_url": db.upload(r.poster_webp, f"{base}/poster-{stamp}.webp", "image/webp"),
         "duration_seconds": round(r.duration, 2),
     }
     log("upload", f"thumb MP4 {r.mp4.stat().st_size // 1024} KB, WebM {r.webm.stat().st_size // 1024} KB e fallback enviados")

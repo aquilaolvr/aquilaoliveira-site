@@ -1,62 +1,62 @@
 {
  "set": [
   {
-   "img": "/media/images/set/afropunk-retrato.jpg",
+   "img": "/media/images/set/afropunk-retrato.webp",
    "to": "afropunk-2026"
   },
   {
-   "img": "/media/images/set/monitor.jpg",
+   "img": "/media/images/set/monitor.webp",
    "to": "delacruz"
   },
   {
-   "img": "/media/images/set/estrutura-laranja.jpg",
+   "img": "/media/images/set/estrutura-laranja.webp",
    "to": "afropunk-2026"
   },
   {
-   "img": "/media/images/set/beira-mar.jpg",
+   "img": "/media/images/set/beira-mar.webp",
    "to": "delacruz"
   },
   {
-   "img": "/media/images/afropunk2.jpg",
+   "img": "/media/images/afropunk2.webp",
    "to": "afropunk-2026"
   },
   {
-   "img": "/media/images/set/headset-pb.jpg",
+   "img": "/media/images/set/headset-pb.webp",
    "to": "delacruz"
   },
   {
-   "img": "/media/images/set/primeira-capital.jpg",
+   "img": "/media/images/set/primeira-capital.webp",
    "to": "sobre",
    "label": "Primeira Capital · África do Sul"
   },
   {
-   "img": "/media/images/palco1.jpg",
+   "img": "/media/images/palco1.webp",
    "to": "afropunk-2026"
   },
   {
-   "img": "/media/images/set/estabilizador-laranja.jpg",
+   "img": "/media/images/set/estabilizador-laranja.webp",
    "to": "delacruz"
   },
   {
-   "img": "/media/images/set/estudio-pb.jpg",
+   "img": "/media/images/set/estudio-pb.webp",
    "to": "sobre",
    "label": "Estúdio"
   },
   {
-   "img": "/media/images/perfil.jpg",
+   "img": "/media/images/perfil.webp",
    "to": "afropunk-2026"
   },
   {
-   "img": "/media/images/set/corredor.jpg",
+   "img": "/media/images/set/corredor.webp",
    "to": "delacruz"
   },
   {
-   "img": "/media/images/set/primeira-capital-2.jpg",
+   "img": "/media/images/set/primeira-capital-2.webp",
    "to": "sobre",
    "label": "Primeira Capital · África do Sul"
   },
   {
-   "img": "/media/images/set/camera-laranja.jpg",
+   "img": "/media/images/set/camera-laranja.webp",
    "to": "delacruz"
   }
  ],

@@ -17,9 +17,9 @@ export default function Header() {
           <Link href="/#sobre">Sobre</Link>
           <Link href="/#contato">Contato</Link>
         </nav>
-        <button id="menuBtn" onClick={() => setOpen(true)}>Menu</button>
+        <button id="menuBtn" onClick={() => setOpen(true)} aria-expanded={open} aria-controls="overlay">Menu</button>
       </header>
-      <div id="overlay" className={open ? "open" : ""} aria-hidden={!open}>
+      <div id="overlay" className={open ? "open" : ""} aria-hidden={!open} inert={!open}>
         <div className="top"><span className="brand">Áquila Oliveira</span><button className="cap" onClick={close}>Fechar</button></div>
         <ul>
           <li><Link href="/trabalhos" onClick={close}>Trabalhos</Link></li>

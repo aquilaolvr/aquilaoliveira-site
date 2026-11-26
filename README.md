@@ -172,3 +172,18 @@ A chamada usa o *fallback* do servidor: se o modelo recusar, a API tenta outro m
 - Qualquer erro no processamento deixa o projeto em **`falhou`** com a mensagem; o botão **"Tentar de novo"** recoloca na fila.
 - Arquivo ainda processando no Frame.io (sem link de download) volta para a fila automaticamente (até 12 tentativas).
 - Trabalhos presos em "rodando" por mais de 30 min voltam para a fila.
+
+## Otimização (checklist de entrega)
+
+| Item | Como está |
+|---|---|
+| Pixels | Clarity, GA4 e Meta (`NEXT_PUBLIC_*`) só carregam depois da 1ª interação (toque, clique, rolagem, tecla) e nunca no `/admin` — `components/Analytics.tsx` |
+| Imagens | WebP (metade do peso); fotos fora da tela só carregam quando chegam perto (`data-bg`); a foto da capa é `<img fetchpriority="high">`; o worker gera capa em WebP + JPG |
+| CLS | Áreas de imagem com proporção fixa; fontes servidas pelo próprio site (`next/font`), sem troca de fonte visível |
+| Meta tags | Título, descrição e canonical em cada página; `/admin` com `noindex` |
+| Open Graph | Imagem 1200×630 (`public/og.jpg`) na Home e em Trabalhos; cada projeto usa a própria capa (JPG) |
+| Schema | `Person` + `WebSite` (Home), `CollectionPage`/`ItemList` (Trabalhos), `CreativeWork` + `BreadcrumbList` (projetos) |
+| SEO técnico | `robots.txt` e `sitemap.xml` automáticos; cabeçalho `x-powered-by` removido |
+| Lighthouse (celular, simulado) | Home 92/100/100/100 · Trabalhos 90/100/96/100 · Projeto 97/100/96/100 (desempenho/acessibilidade/boas práticas/SEO) |
+
+Para medir: `npx lighthouse https://SEU-SITE --view` ou pagespeed.web.dev.

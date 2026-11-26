@@ -16,7 +16,7 @@ export default function WorksGrid({ projects, cats, children }: { projects: Proj
           <button key={k} className={k === filter ? "on" : ""} onClick={() => setFilter(k)}>{label}<sup>{count[k] || 0}</sup></button>
         ))}
       </div>
-      <section id="grid"><div className="grid3">
+      <section id="grid"><h2 className="sr-only">Projetos</h2><div className="grid3">
         {/* tudo fica montado (para as animações já estarem observadas); o filtro só esconde */}
         {projects.map((p, i) => {
           const show = filter === "todos" || p.category === filter;

@@ -3,7 +3,9 @@ import Card from "@/components/Card";
 import Footer from "@/components/Footer";
 import Manifesto from "@/components/Manifesto";
 import { FORMACAO, LOGOS, SET, TRAJ } from "@/lib/content";
+import JsonLd from "@/components/JsonLd";
 import { getPublished } from "@/lib/projects";
+import { personSchema, SITE_NAME, SITE_URL } from "@/lib/site";
 import T from "@/lib/texts.json";
 
 export const revalidate = 60; // projetos publicados aparecem em até 1 minuto
@@ -19,9 +21,14 @@ export default async function Home() {
 
   return (
     <main>
+      <JsonLd data={{ "@context": "https://schema.org", "@graph": [
+        personSchema,
+        { "@type": "WebSite", "@id": `${SITE_URL}/#site`, url: SITE_URL, name: SITE_NAME, inLanguage: "pt-BR", publisher: { "@id": `${SITE_URL}/#aquila` } },
+      ] }} />
       <section className="hero" id="hero">
         <Link className="ph im kb-l" href="/projeto/delacruz" data-hover aria-label="Ver projeto" style={{ "--bp": "66% 45%" } as React.CSSProperties}>
-          <i className="sl on" style={{ backgroundImage: "url(/media/images/head.jpg)" }} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="hero-img" src="/media/images/head.webp" alt="Áquila Oliveira operando a câmera no set" width={1170} height={293} fetchPriority="high" decoding="sync" />
         </Link>
         <div className="hero-txt">
           <h1><span className="ln"><span>Áquila</span></span><span className="ln"><span>Oliveira</span></span></h1>
@@ -33,26 +40,26 @@ export default async function Home() {
       <Manifesto text={T.manifesto} />
 
       <section className="feat">
-        <div className="sec-head rv"><span className="cap">Trabalhos selecionados</span><span className="cap mute">2014 — 2026</span></div>
+        <div className="sec-head rv"><h2 className="cap">Trabalhos selecionados</h2><span className="cap mute">2014 — 2026</span></div>
         <div className="grid3">{featured.map(p => <Card key={p.slug} p={p} />)}</div>
         <Link href="/trabalhos" className="all-link cap rv">Ver todos os trabalhos →</Link>
       </section>
 
       <section className="strip" aria-label="Galeria">
-        <div className="sec-head rv"><span className="cap">Em cena</span><span className="cap mute">Clique numa foto para ver o projeto</span></div>
-        <div className="strip-view"><div className="strip-track">
+        <div className="sec-head rv"><h2 className="cap">Em cena</h2><span className="cap mute">Clique numa foto para ver o projeto</span></div>
+        <div className="strip-view" data-bg-group><div className="strip-track">
           {[...strip, ...strip].map((s, i) => (
             <Link key={i} className={`shot ${i % 3 === 1 ? "tall" : i % 3 === 2 ? "wide" : ""}`} href={s.href} data-hover>
-              <i style={{ backgroundImage: `url(${s.img})` }} /><span className="cap">{s.label}</span>
+              <i data-bg={s.img} role="img" aria-label={s.label || "Bastidores"} /><span className="cap">{s.label}</span>
             </Link>
           ))}
         </div></div>
       </section>
 
       <section className="vert" id="sobre">
-        <span className="cap rv">Sobre</span>
+        <h2 className="cap rv">Sobre</h2>
         <div className="about">
-          <div className="ph clip im kb-r" style={{ "--bp": "50% 22%" } as React.CSSProperties}><i className="sl on" style={{ backgroundImage: "url(/media/images/retrato.jpg)" }} /></div>
+          <div className="ph clip im kb-r" style={{ "--bp": "50% 22%" } as React.CSSProperties}><i className="sl on" data-bg="/media/images/retrato.webp" role="img" aria-label="Retrato de Áquila Oliveira" /></div>
           <div className="about-col">
             <p className="about-txt rv">{T.aboutTxt}</p>
             <div className="about-body"><p className="rv">{T.aboutP1}</p><p className="rv">{T.aboutP2}</p><p className="rv">{T.aboutP3}</p></div>
@@ -61,12 +68,12 @@ export default async function Home() {
             <span className="cap traj-h">Formação</span><p className="form rv">{FORMACAO}</p>
           </div>
         </div>
-        <span className="cap rv">Prática</span>
+        <h2 className="cap rv">Prática</h2>
         <div className="vert-grid">
           {([1, 2, 3] as const).map(n => (
             <div key={n} className="vert-col rv">
               <span className="cap mute">0{n}</span>
-              <h4>{T[`v${n}t`]}</h4><p>{T[`v${n}p`]}</p>
+              <h3>{T[`v${n}t`]}</h3><p>{T[`v${n}p`]}</p>
               <ul className="cap mute"><li>{T[`v${n}a`]}</li><li>{T[`v${n}b`]}</li><li>{T[`v${n}c`]}</li></ul>
             </div>
           ))}
