@@ -31,6 +31,8 @@ export interface Project {
   source?: string;
   suggested_title?: string | null;
   suggested_description?: string | null;
+  thumb_source_url?: string | null;
+  link_info?: Record<string, string | number>;
   frameio_file_id?: string | null;
   frameio_file_name?: string | null;
   frameio_folder_name?: string | null;

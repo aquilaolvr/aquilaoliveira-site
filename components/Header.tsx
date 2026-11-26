@@ -1,9 +1,12 @@
 "use client";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 
 export default function Header() {
   const [open, setOpen] = useState(false);
+  const path = usePathname();
+  if (path?.startsWith("/admin")) return null; // o painel tem a própria barra
   const close = () => setOpen(false);
   return (
     <>

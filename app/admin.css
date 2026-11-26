@@ -38,3 +38,70 @@
 @media (min-width:700px){ .row4{grid-template-columns:repeat(4,1fr)} }
 .adm-login{max-width:420px}.adm-login form{display:grid;gap:14px;margin-top:24px}
 .adm-login label{display:grid;gap:6px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+
+/* ---------- Login do operador ---------- */
+.op{min-height:100vh;min-height:100svh;display:grid;background:var(--bg)}
+@media (min-width:900px){ .op{grid-template-columns:7fr 5fr} }
+.op-single{grid-template-columns:1fr!important}
+.op-visual{position:relative;overflow:hidden;min-height:34vh;background:#000}
+.op-visual video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.6s ease;filter:saturate(.9)}
+.op-visual video.on{opacity:.85}
+.op-visual::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(10,10,10,.95),transparent 55%),radial-gradient(ellipse at 0% 100%,rgba(184,68,28,.45),transparent 60%)}
+.op-visual-txt{position:absolute;z-index:1;left:var(--gut);right:var(--gut);bottom:28px;max-width:30em}
+.op-visual-txt p{font-family:var(--serif);font-size:clamp(22px,2.4vw,34px);line-height:1.15;margin-top:10px}
+.op-side{display:flex;align-items:center;justify-content:center;padding:48px var(--gut)}
+.op-card{width:100%;max-width:400px}
+.op-brand{display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.24em;text-transform:uppercase}
+.op-dot{width:9px;height:9px;border-radius:50%;background:var(--grad);display:inline-block}
+.op h1{font-family:var(--serif);font-weight:400;font-size:clamp(42px,5vw,60px);line-height:1;margin:36px 0 12px}
+.op h1 em{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.op-lead{color:var(--mute);font-size:14px;line-height:1.6;margin-bottom:28px}
+.op form{display:grid;gap:16px}
+.op-field{display:grid;gap:7px}
+.op-field>span{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+.op-field input,.op-pass{width:100%;font:inherit;font-size:15px;color:var(--fg);background:#121212;border:1px solid var(--line);border-radius:8px;transition:border-color .2s}
+.op-field input{padding:13px 14px}
+.op-field input:focus,.op-pass:focus-within{outline:none;border-color:#e07a3a}
+.op-pass{display:flex;align-items:center}
+.op-pass input{border:0;background:none;flex:1}
+.op-pass input:focus{outline:none}
+.op-pass button{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);padding:0 14px;height:100%}
+.op-pass button:hover{color:var(--fg)}
+.op-submit{height:50px;border-radius:999px;background:var(--grad);color:#0a0a0a;font-weight:500;letter-spacing:.06em;display:flex;align-items:center;justify-content:center;transition:opacity .2s,transform .2s}
+.op-submit:hover:not(:disabled){transform:translateY(-1px)}
+.op-submit:disabled{opacity:.45;cursor:not-allowed}
+.op-err{color:#ff8a7a;font-size:13px;line-height:1.5}
+.op-ok{color:#8fe3a8;font-size:13px;line-height:1.5}
+.op-warn{color:#f0b46a;font-size:12px}
+.op-foot{display:flex;justify-content:space-between;margin-top:28px;font-size:12px;color:var(--mute)}
+.op-foot button,.op-foot a{color:var(--mute);text-decoration:underline;text-underline-offset:3px}
+.op-foot button:hover,.op-foot a:hover{color:var(--fg)}
+.op-spin{width:18px;height:18px;border-radius:50%;border:2px solid rgba(0,0,0,.25);border-top-color:#0a0a0a;display:inline-block;animation:spin .8s linear infinite;vertical-align:-3px}
+.op-spin.sm{width:12px;height:12px;border-color:rgba(255,255,255,.2);border-top-color:var(--fg)}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- Barra e novos blocos do painel ---------- */
+.adm{padding-top:24px}
+.adm-bar{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between;padding:0 0 22px;margin-bottom:28px;border-bottom:1px solid var(--line)}
+.adm-bar-brand{display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.24em;text-transform:uppercase}
+.adm-bar nav{display:flex;gap:22px;font-size:12px;color:var(--mute)}
+.adm-bar nav a:hover{color:var(--fg)}
+.adm-bar-user{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--mute)}
+.btn.sm{padding:6px 12px;font-size:11px}
+.adm-new{margin:22px 0 10px;padding:22px;border:1px solid var(--line);border-radius:10px;background:linear-gradient(135deg,rgba(184,68,28,.12),transparent 60%);display:grid;gap:12px}
+.adm-new form{display:grid;gap:10px}
+.adm-new-row{display:grid;gap:10px}
+@media (min-width:800px){ .adm-new-row{grid-template-columns:1fr auto;align-items:start} }
+.adm .mute{color:var(--mute);font-size:12px}
+.link-field{display:grid;gap:8px}
+.link-input{display:flex;align-items:center;background:#121212;border:1px solid var(--line);border-radius:8px}
+.link-input:focus-within{border-color:#e07a3a}
+.link-input input{flex:1;min-width:0;font:inherit;font-size:14px;letter-spacing:0;text-transform:none;color:var(--fg);background:none;border:0;padding:12px 14px}
+.link-input input:focus{outline:none}
+.link-tag{font-size:10px;letter-spacing:.12em;text-transform:uppercase;padding:4px 9px;margin-right:8px;border-radius:999px;background:#2a1a10;color:#f0b46a;white-space:nowrap}
+.link-prev{border-radius:6px;overflow:hidden}
+.adm-linkbox{margin-top:22px;padding:16px;border:1px solid var(--line);border-radius:8px;display:grid;gap:10px}
+.adm-info-box{margin-top:16px;padding:14px 16px;border:1px solid var(--line);border-radius:8px}
+.adm-info-box dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin-top:8px;font-size:13px}
+.adm-info-box dt{color:var(--mute)}
+.adm-form .link-field{text-transform:none;letter-spacing:0}

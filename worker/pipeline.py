@@ -4,6 +4,7 @@ Trabalhos (tabela jobs):
   ingest   arquivo novo do Frame.io (webhook ou polling) → cria/atualiza o projeto como rascunho
   thumb    "Gerar nova thumb" no admin → novos trechos sorteados
   suggest  "Sugerir outra" no admin → nova sugestão do Claude
+  link     link de vídeo colado no admin (YouTube, Vimeo, Drive, .mp4…) → thumb automática
 """
 from __future__ import annotations
 
@@ -13,7 +14,7 @@ import shutil
 import time
 from pathlib import Path
 
-from . import config, thumbs
+from . import config, links, thumbs
 from .frameio import Frameio, FrameioError
 from .log import StepLogger, console
 from .suggest import suggest
@@ -53,6 +54,8 @@ def run_job(db, fio: Frameio, job: dict):
             regenerate_thumb(db, fio, job, log)
         elif job["kind"] == "suggest":
             regenerate_suggestion(db, fio, job, log)
+        elif job["kind"] == "link":
+            from_link(db, job, log)
         db.update("jobs", {"status": "concluido", "finished_at": now(), "error": None}, id=job["id"])
         log("job", "concluído")
     except NotReady as e:
@@ -69,6 +72,10 @@ def run_job(db, fio: Frameio, job: dict):
             patch = {"error": f"[{job['kind']}] {msg}"[:2000]}
             if job["kind"] == "ingest":
                 patch["status"] = "falhou"
+            elif job["kind"] == "link":
+                cur = db.get("projects", id=log.project_id) or {}
+                if cur.get("status") != "publicado":   # projeto publicado continua no ar
+                    patch["status"] = "falhou"
             db.update("projects", patch, id=log.project_id)
 
 
@@ -178,16 +185,26 @@ def ingest(db, fio: Frameio, job: dict, log: StepLogger):
 
 def _project_for(db, job: dict) -> dict:
     p = db.get("projects", id=job["project_id"]) if job.get("project_id") else None
-    if not p or not p.get("frameio_file_id"):
-        raise RuntimeError("Projeto não encontrado ou sem arquivo do Frame.io.")
+    if not p:
+        raise RuntimeError("Projeto não encontrado.")
+    if not p.get("frameio_file_id") and not (p.get("thumb_source_url") or p.get("video_url")):
+        raise RuntimeError("O projeto não tem vídeo de origem (nem Frame.io, nem link).")
     return p
+
+
+def _source_video(db, fio: Frameio, p: dict, work: Path, log) -> Path:
+    """Vídeo de origem do projeto: o arquivo do Frame.io ou o link."""
+    if p.get("frameio_file_id"):
+        _, src = _fetch_video(fio, p.get("frameio_account_id") or config.FRAMEIO_ACCOUNT_ID, p["frameio_file_id"], work, log)
+        return src
+    return links.download(p.get("thumb_source_url") or p["video_url"], work, log).path
 
 
 def regenerate_thumb(db, fio: Frameio, job: dict, log: StepLogger):
     p = _project_for(db, job)
     work = TMP / f"job-{job['id']}"
     try:
-        _, src = _fetch_video(fio, p.get("frameio_account_id") or config.FRAMEIO_ACCOUNT_ID, p["frameio_file_id"], work, log)
+        src = _source_video(db, fio, p, work, log)
         media = _make_and_upload_thumb(db, p["id"], src, work, log, seed=random.randrange(1 << 30))
         media.pop("_frames")
         db.update("projects", {**media, "error": None}, id=p["id"])
@@ -202,10 +219,72 @@ def regenerate_suggestion(db, fio: Frameio, job: dict, log: StepLogger):
     p = _project_for(db, job)
     work = TMP / f"job-{job['id']}"
     try:
-        _, src = _fetch_video(fio, p.get("frameio_account_id") or config.FRAMEIO_ACCOUNT_ID, p["frameio_file_id"], work, log)
+        src = _source_video(db, fio, p, work, log)
         s = suggest(p.get("frameio_folder_name"), p.get("frameio_file_name"), thumbs.extract_frames(src, work / "frames"))
         db.update("projects", {"suggested_title": s["title"], "suggested_description": s["description"]}, id=p["id"])
         log("claude", f"nova sugestão: {s['title']}")
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+def _is_auto(url: str | None) -> bool:
+    """Imagem gerada pelo sistema (pode ser trocada); cards e fotos manuais ficam."""
+    return not url or "/storage/v1/object/public/" in url
+
+
+def from_link(db, job: dict, log: StepLogger):
+    """Link colado no admin → baixa → thumb animada → completa o que estiver vazio."""
+    p = db.get("projects", id=job.get("project_id")) if job.get("project_id") else None
+    if not p:
+        raise RuntimeError("Projeto não encontrado.")
+    url = (job.get("payload") or {}).get("url") or p.get("video_url")
+    if not url:
+        raise RuntimeError("Nenhum link de vídeo informado.")
+    was_published = p["status"] == "publicado"
+    if not was_published:
+        db.update("projects", {"status": "processando", "error": None}, id=p["id"])
+    log("link", f"link: {url}")
+
+    work = TMP / f"job-{job['id']}"
+    try:
+        video = links.download(url, work, log)
+        media = _make_and_upload_thumb(db, p["id"], video.path, work, log, seed=random.randrange(1 << 30))
+        frames = media.pop("_frames")
+        if not _is_auto(p.get("cover_url")):
+            media.pop("cover_url")          # mantém a capa escolhida (ex.: card do portfólio)
+            log("thumb", "capa atual mantida; o quadro gerado fica só como poster do vídeo")
+
+        info = video.info
+        patch: dict = {**media, "thumb_source_url": url, "link_info": info, "error": None}
+        if not p.get("video_url"):
+            patch["video_url"] = url
+        if not p.get("year") and info.get("ano"):
+            patch["year"] = info["ano"]
+
+        # números públicos do link (sem sobrescrever o que foi digitado à mão)
+        results = dict(p.get("results") or {})
+        added = [k for k in ("views", "curtidas", "comentarios") if info.get(k) is not None and k not in results]
+        for k in added:
+            results[k] = int(info[k])
+        if added:
+            results.setdefault("fonte", info.get("plataforma") or "link")
+            patch["results"] = results
+            log("link", f"números públicos: " + ", ".join(f"{k} {results[k]}" for k in added))
+
+        if info.get("titulo") and not p.get("suggested_title"):
+            patch["suggested_title"] = info["titulo"][:120]
+        try:
+            s = suggest(info.get("canal"), info.get("titulo") or Path(url).name, frames)
+            if s:
+                patch |= {"suggested_title": s["title"], "suggested_description": s["description"]}
+                log("claude", f"sugestão: {s['title']}")
+        except Exception as e:
+            log("claude", f"sem sugestão: {e}", "warn")
+
+        if not was_published:
+            patch["status"] = "rascunho"
+        db.update("projects", patch, id=p["id"])
+        log("rascunho" if not was_published else "thumb", "thumb pronta a partir do link")
     finally:
         shutil.rmtree(work, ignore_errors=True)
 

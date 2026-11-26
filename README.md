@@ -125,6 +125,34 @@ python -m unittest worker.tests.test_pipeline -v   # fluxo completo com banco/Fr
 - Saídas: `thumb.mp4` (H.264, CRF 30, `+faststart`), `thumb.webm` (VP9) e `poster.jpg` (1400×788, fallback).
 - **"Gerar nova thumb"** no admin sorteia trechos novos e troca os arquivos.
 
+## 4b. Thumb automática a partir de um link (qualquer serviço)
+
+Além do Frame.io, o operador pode **colar um link de vídeo** no painel:
+
+- **Painel → "Novo projeto a partir de um vídeo"**: cola o link → cria o rascunho e já pede a thumb.
+- **Página do projeto → "Vídeo de origem da thumb"**: gera (ou refaz) a thumb a partir do link.
+- **Automático:** ao salvar um projeto que ganhou um link de vídeo e ainda não tem thumb, a thumb é pedida sozinha.
+
+Funciona com **YouTube, Vimeo, Google Drive (arquivo compartilhado), Dropbox, Instagram** e link direto de arquivo
+(`.mp4`, `.mov`, `.webm`), usando o [yt-dlp](https://github.com/yt-dlp/yt-dlp). Para a thumb basta a imagem, então o
+worker baixa só o vídeo, até 1080p. Do link também vêm **título, canal, ano e números públicos** (views, curtidas,
+comentários), que preenchem campos vazios — o que foi digitado à mão nunca é sobrescrito. A capa escolhida à mão
+(ex.: o card do portfólio) é mantida; o quadro gerado vira só o poster do vídeo.
+
+Limitações: links de revisão do Frame.io não baixam por aqui (use a pasta do Frame.io); vídeos privados precisam
+estar compartilhados como "qualquer pessoa com o link"; o YouTube às vezes pede verificação para servidores em nuvem
+(o GitHub Actions) — se acontecer, o projeto fica como **falhou** com a mensagem e dá para tentar com outro link.
+Links para endereços internos (localhost, rede privada) são recusados.
+
+Migração: rode também `supabase/migrations/0002_thumb_por_link.sql`.
+
+## 4c. Operadores (login do painel)
+
+- Cada operador é um usuário do Supabase (*Authentication → Users → Add user*) **e** precisa estar em `ADMIN_EMAILS`.
+- Tela `/admin/login`: mostrar/esconder senha, aviso de Caps Lock, mensagens claras de erro, lembra o último e-mail.
+- **"Esqueci a senha"** envia um link por e-mail (Supabase) → `/admin/redefinir`. Em *Authentication → URL Configuration*,
+  inclua `https://SEU-SITE/admin/auth/callback` em *Redirect URLs*.
+
 ## 5. Sugestão de título e descrição (Claude, opcional)
 
 Com `ANTHROPIC_API_KEY` definida, o worker manda o nome da pasta, o nome do arquivo e 4 quadros do vídeo

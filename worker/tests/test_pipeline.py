@@ -165,6 +165,59 @@ class PipelineTest(unittest.TestCase):
         self.assertEqual(self.db.t["jobs"][0]["status"], "falhou")
         self.assertTrue(any(l.startswith("error:erro") for l in self.db.logs()))
 
+    # ---------- thumb a partir de link ----------
+    def _link_job(self, project, url):
+        self.db.t["jobs"].append({"id": next(self.db.ids), "kind": "link", "status": "pendente", "attempts": 0,
+                                  "project_id": project["id"], "payload": {"url": url}})
+
+    def test_link_direto_gera_thumb_e_rascunho(self):
+        config.ALLOW_PRIVATE_LINKS = True
+        p = self.db.insert("projects", {"status": "rascunho", "source": "manual", "title": "Novo", "results": {}, "cover_url": None})
+        self._link_job(p, self.url)
+        pipeline.process_queue(self.db)
+        p = self.db.get("projects", id=p["id"])
+        self.assertEqual(p["status"], "rascunho", self.db.logs())
+        self.assertTrue(p["clip_mp4_url"] and p["clip_webm_url"] and p["cover_url"])
+        self.assertEqual(p["video_url"], self.url)
+        self.assertEqual(p["thumb_source_url"], self.url)
+
+    def test_link_em_projeto_publicado_mantem_no_ar_e_capa(self):
+        config.ALLOW_PRIVATE_LINKS = True
+        p = self.db.insert("projects", {"status": "publicado", "source": "manual", "title": "Olodum",
+                                        "cover_url": "/media/images/projetos/02-05.jpg", "results": {"views": 5}})
+        self._link_job(p, self.url)
+        pipeline.process_queue(self.db)
+        p = self.db.get("projects", id=p["id"])
+        self.assertEqual(p["status"], "publicado")
+        self.assertEqual(p["cover_url"], "/media/images/projetos/02-05.jpg")
+        self.assertTrue(p["clip_mp4_url"])
+        self.assertEqual(p["results"]["views"], 5)
+
+    def test_link_quebrado_falha_visivel(self):
+        config.ALLOW_PRIVATE_LINKS = True
+        p = self.db.insert("projects", {"status": "rascunho", "source": "manual", "results": {}})
+        self._link_job(p, self.url.replace("clip.mp4", "nao-existe.mp4"))
+        pipeline.process_queue(self.db)
+        p = self.db.get("projects", id=p["id"])
+        self.assertEqual(p["status"], "falhou")
+        self.assertTrue(p["error"].startswith("[link]"))
+
+    def test_link_interno_e_bloqueado(self):
+        config.ALLOW_PRIVATE_LINKS = False
+        p = self.db.insert("projects", {"status": "rascunho", "source": "manual", "results": {}})
+        self._link_job(p, self.url)
+        pipeline.process_queue(self.db)
+        self.assertIn("endereço interno", self.db.get("projects", id=p["id"])["error"])
+
+    def test_nova_thumb_de_projeto_por_link(self):
+        config.ALLOW_PRIVATE_LINKS = True
+        p = self.db.insert("projects", {"status": "publicado", "source": "manual", "results": {}, "video_url": self.url,
+                                        "thumb_source_url": self.url, "clip_mp4_url": "velho.mp4"})
+        self.db.t["jobs"].append({"id": next(self.db.ids), "kind": "thumb", "status": "pendente", "attempts": 0,
+                                  "project_id": p["id"], "payload": {}})
+        pipeline.process_queue(self.db)
+        self.assertNotEqual(self.db.get("projects", id=p["id"])["clip_mp4_url"], "velho.mp4", self.db.logs())
+
     def test_arquivo_ainda_processando_volta_para_fila(self):
         self.db.rpc("enqueue_frameio_file", {"p_file_id": "f-processando", "p_account_id": "acc", "p_event": "file.ready"})
         pipeline.process_queue(self.db, max_jobs=1)
