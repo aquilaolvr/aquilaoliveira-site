@@ -105,3 +105,10 @@
 .adm-info-box dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin-top:8px;font-size:13px}
 .adm-info-box dt{color:var(--mute)}
 .adm-form .link-field{text-transform:none;letter-spacing:0}
+
+/* ---------- Esqueleto de carregamento ---------- */
+.sk{background:linear-gradient(90deg,#141414 0%,#1e1e1e 40%,#141414 80%);background-size:200% 100%;animation:sk 1.2s ease-in-out infinite;border-radius:6px}
+@keyframes sk{from{background-position:100% 0}to{background-position:-100% 0}}
+.sk-line{height:14px;margin:8px 0}
+.sk-item{height:70px}
+.sk-media{aspect-ratio:16/9}

@@ -94,7 +94,8 @@ python -m worker run                          # fica rodando
 2. **SQL Editor** → rode, nesta ordem:
    1. `supabase/migrations/0001_init.sql`
    2. `supabase/migrations/0002_thumb_por_link.sql`
-   3. `supabase/seed.sql` (os 51 projetos atuais)
+   3. `supabase/migrations/0003_indices.sql`
+   4. `supabase/seed.sql` (os 51 projetos atuais)
 3. **Authentication → Sign In / Providers**: desligue o cadastro público.
 4. **Authentication → Users → Add user**: crie um usuário para cada operador (e-mail + senha).
 5. **Authentication → URL Configuration → Redirect URLs**: adicione `https://SEU-SITE/admin/auth/callback` (recuperação de senha).
@@ -224,6 +225,42 @@ Lighthouse (celular, simulado), desempenho / acessibilidade / boas práticas / S
 | Home | 83 / 89 / 100 / 100 · 2,7 MB | **92 / 100 / 100 / 100 · 428 KB** |
 | Trabalhos | — | 90 / 100 / 96 / 100 |
 | Projeto | — | 97 / 100 / 96 / 100 |
+
+### Checklist de performance (31 itens) — como está no site
+
+| # | Item | Situação |
+|---|---|---|
+| 01 | Esqueleto de carregamento | ✅ painel (`loading.tsx`); páginas públicas já saem prontas do servidor |
+| 02 | Imagens em WebP/AVIF | ✅ WebP |
+| 03 | Evitar chamadas duplicadas | ✅ `cache()` em `getPublished` (metadados + página + Schema = 1 consulta) |
+| 04 | Debounce em busca | — não há busca no site |
+| 05 | Paginar resultados | ✅ lista do painel em páginas de 60 |
+| 06 | Estáticos por CDN | ✅ Netlify (CDN global) |
+| 07 | Tarefas lentas numa fila | ✅ download, FFmpeg e Claude rodam no worker (tabela `jobs`) |
+| 08 | Corrigir N+1 | ✅ não há (uma consulta para a lista toda) |
+| 09 | Compressão Brotli/Gzip | ✅ automática na Netlify |
+| 10 | Cache dos dados mais consultados | ✅ páginas em cache e renovadas a cada 60 s (ISR) — dispensa Redis |
+| 11 | Remover dependências não usadas | ✅ só 5 dependências, todas usadas |
+| 12 | Timeout em APIs externas | ✅ GitHub (8 s), Adobe (15 s), downloads e Frame.io no worker |
+| 13 | Transmitir resposta da IA por partes | — a IA roda em segundo plano, sem ninguém esperando na tela |
+| 14 | Atualizar a tela sem esperar o servidor | ✅ botões do painel mudam na hora ("Salvando…", "Publicando…") |
+| 15 | Lazy loading fora da tela | ✅ fotos e vídeos só carregam perto da tela |
+| 16 | Requisições em paralelo | ✅ página do projeto no painel faz 3 consultas juntas |
+| 17 | Índices no banco | ✅ `0003_indices.sql` |
+| 18 | Rastrear requisições lentas | ✅ registro de cada etapa no painel (`job_logs`) |
+| 19 | Servidor perto do banco | ⚙️ escolha a mesma região no Supabase e nas funções da Netlify (ex.: São Paulo / `sa-east-1`) |
+| 20 | Renderizar no servidor/build | ✅ páginas geradas no build e renovadas (ISR) |
+| 21 | Scripts de terceiros depois | ✅ pixels só após a 1ª interação |
+| 22 | Dividir o JavaScript por página | ✅ automático no Next.js |
+| 23 | Virtualizar listas longas | — 51 projetos não precisam (testado: piorou o carregamento sob demanda) |
+| 24 | Pedir só as colunas necessárias | ✅ site público lê só as colunas que exibe |
+| 25 | Pool de conexões | ✅ Supabase (API REST com pool próprio); worker reaproveita a conexão |
+| 26 | Evitar re-render desnecessário | ✅ filtros só escondem/mostram cards, sem redesenhar a grade |
+| 27 | Cache dos estáticos no navegador | ✅ `/media/*` e `/_next/static/*` por 1 ano |
+| 28 | Distribuir o tráfego | ✅ Netlify (CDN + funções sob demanda) |
+| 29 | Fontes no próprio servidor e poucos pesos | ✅ `next/font` (Inter 300/400/500 + Instrument Serif) |
+| 30 | Velocidade dos usuários reais | ✅ `WebVitals.tsx` envia LCP/CLS/INP de cada visita ao GA4 e ao Clarity |
+| 31 | Testar no celular em rede lenta | ✅ Lighthouse no modo celular, com e sem simulação |
 
 Com limitação real de rede e CPU (em vez da simulação), a Home marcou 98, com a capa aparecendo em 1,7 s.
 Para medir de novo: [pagespeed.web.dev](https://pagespeed.web.dev) ou `npx lighthouse https://SEU-SITE --view`.

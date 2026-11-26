@@ -6,7 +6,8 @@ export async function dispatchWorker(reason: string) {
     method: "POST",
     headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" },
     body: JSON.stringify({ event_type: "worker-run", client_payload: { reason } }),
-  });
+    signal: AbortSignal.timeout(8000), // GitHub lento não trava o webhook nem o painel
+  }).catch(e => ({ ok: false, status: 0, text: async () => String(e) }) as unknown as Response);
   if (!r.ok) console.error(`[worker] falha ao acionar GitHub Actions: ${r.status} ${await r.text()}`);
   else console.log(`[worker] GitHub Actions acionado (${reason})`);
   return r.ok;

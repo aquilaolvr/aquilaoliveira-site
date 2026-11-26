@@ -20,6 +20,7 @@ export async function GET(req: Request) {
       client_id: process.env.FRAMEIO_CLIENT_ID || "", client_secret: process.env.FRAMEIO_CLIENT_SECRET || "",
       redirect_uri: process.env.FRAMEIO_REDIRECT_URI || "",
     }),
+    signal: AbortSignal.timeout(15000),
   });
   const tok = await r.json();
   if (!r.ok || !tok.refresh_token) {

@@ -12,13 +12,17 @@ export const dynamic = "force-dynamic";
 
 const ORDER: [ProjectStatus, string][] = [["falhou", "Falharam"], ["processando", "Processando"], ["rascunho", "Rascunhos"], ["publicado", "Publicados"]];
 
-export default async function Admin({ searchParams }: { searchParams: Promise<{ erro?: string }> }) {
-  const { erro } = await searchParams;
+const PAGE = 60;
+
+export default async function Admin({ searchParams }: { searchParams: Promise<{ erro?: string; n?: string }> }) {
+  const { erro, n } = await searchParams;
+  const limit = Math.min(Math.max(Number(n) || PAGE, PAGE), 1000);
   const { email } = await requireAdmin();
   const { data, error } = await serviceClient().from("projects")
     .select("id, slug, number, title, status, error, source, cover_url, clip_mp4_url, frameio_file_name, suggested_title, link_info, updated_at")
-    .order("updated_at", { ascending: false });
-  const list = (data ?? []) as Project[];
+    .order("updated_at", { ascending: false }).limit(limit + 1);
+  const hasMore = (data?.length ?? 0) > limit;
+  const list = ((data ?? []) as Project[]).slice(0, limit);
 
   return (
     <main className="adm">
@@ -61,6 +65,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
           </section>
         );
       })}
+      {hasMore && <p><Link className="btn ghost" href={`/admin?n=${limit + PAGE}`}>Carregar mais projetos</Link></p>}
     </main>
   );
 }

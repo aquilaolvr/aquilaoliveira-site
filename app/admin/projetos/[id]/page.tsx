@@ -26,11 +26,14 @@ export default async function Edit({ params, searchParams }: { params: Promise<{
   const { email } = await requireAdmin();
   const { id } = await params; const { ok, erro } = await searchParams;
   const db = serviceClient();
-  const { data } = await db.from("projects").select("*").eq("id", id).maybeSingle();
+  // as três consultas saem juntas (em paralelo), não uma esperando a outra
+  const [{ data }, { data: logs }, { data: jobs }] = await Promise.all([
+    db.from("projects").select("*").eq("id", id).maybeSingle(),
+    db.from("job_logs").select("id, level, step, message, created_at").eq("project_id", id).order("id", { ascending: false }).limit(40),
+    db.from("jobs").select("id, kind, status, error").eq("project_id", id).in("status", ["pendente", "rodando"]),
+  ]);
   if (!data) notFound();
   const p = data as Project;
-  const { data: logs } = await db.from("job_logs").select("*").eq("project_id", id).order("id", { ascending: false }).limit(40);
-  const { data: jobs } = await db.from("jobs").select("id, kind, status, error").eq("project_id", id).in("status", ["pendente", "rodando"]);
   const fromFrameio = !!p.frameio_file_id;
   const hasSource = fromFrameio || !!(p.thumb_source_url || p.video_url);
   const busy = p.status === "processando" || (jobs?.length ?? 0) > 0;
