@@ -30,12 +30,12 @@ export default function Effects() {
     const lazy = new IntersectionObserver(es => es.forEach(e => {
       if (!e.isIntersecting) return;
       const el = e.target as HTMLElement;
-      el.style.backgroundImage = `url(${el.dataset.bg})`; el.removeAttribute("data-bg"); lazy.unobserve(el);
+      el.style.backgroundImage = `url(${JSON.stringify(el.dataset.bg)})`; el.removeAttribute("data-bg"); lazy.unobserve(el);
     }), { rootMargin: "600px 200%" });
     // Faixas que deslizam (ex.: "Em cena") cortam o que está fora delas: carregam todas as fotos juntas.
     const groups = new IntersectionObserver(es => es.forEach(e => {
       if (!e.isIntersecting) return;
-      e.target.querySelectorAll<HTMLElement>("[data-bg]").forEach(el => { el.style.backgroundImage = `url(${el.dataset.bg})`; el.removeAttribute("data-bg"); });
+      e.target.querySelectorAll<HTMLElement>("[data-bg]").forEach(el => { el.style.backgroundImage = `url(${JSON.stringify(el.dataset.bg)})`; el.removeAttribute("data-bg"); });
       groups.unobserve(e.target);
     }), { rootMargin: "600px 0px" });
     document.querySelectorAll("[data-bg-group]").forEach(g => groups.observe(g));

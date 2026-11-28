@@ -18,7 +18,7 @@ export default function Thumb({ p, autoPlay = false, priority = false }: { p: Pi
     <div className="ph clip im">
       {p.cover_url
         ? priority
-          ? <i className="sl on art" style={{ backgroundImage: `url(${p.cover_url})` }} role="img" aria-label={p.title ?? ""} />
+          ? <i className="sl on art" style={{ backgroundImage: `url(${JSON.stringify(p.cover_url)})` }} role="img" aria-label={p.title ?? ""} />
           : <i className="sl on art" data-bg={p.cover_url} role="img" aria-label={p.title ?? ""} />
         : <i className="drift" />}
     </div>

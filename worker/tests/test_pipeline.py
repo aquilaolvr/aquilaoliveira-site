@@ -218,6 +218,22 @@ class PipelineTest(unittest.TestCase):
         pipeline.process_queue(self.db)
         self.assertNotEqual(self.db.get("projects", id=p["id"])["clip_mp4_url"], "velho.mp4", self.db.logs())
 
+    def test_redirecionamento_para_destino_bloqueado_e_recusado(self):
+        """Um link 'público' que redireciona para um endereço proibido não é seguido."""
+        from worker import links
+        (self.dir / "pasta").mkdir(exist_ok=True)
+        original = links._check_url
+        def check(url):
+            if url.rstrip("/").endswith("/pasta") and url.endswith("/"):
+                raise links.LinkError("destino bloqueado")
+            return url
+        links._check_url = check
+        try:
+            with self.assertRaises(links.LinkError):
+                links._request("GET", self.url.replace("clip.mp4", "pasta"), timeout=5)   # 301 → /pasta/
+        finally:
+            links._check_url = original
+
     def test_arquivo_ainda_processando_volta_para_fila(self):
         self.db.rpc("enqueue_frameio_file", {"p_file_id": "f-processando", "p_account_id": "acc", "p_event": "file.ready"})
         pipeline.process_queue(self.db, max_jobs=1)

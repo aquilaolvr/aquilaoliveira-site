@@ -45,7 +45,8 @@ function LoginForm() {
     catch (e) { error = { message: e instanceof Error ? e.message : String(e) }; }
     if (error) { setBusy(false); setMsg({ kind: "err", text: traduz(error.message) }); return; }
     try { localStorage.setItem("op-email", email.trim()); } catch {}
-    router.replace(params.get("de") || "/admin");
+    const de = params.get("de");
+    router.replace(de && /^\/admin(\/|$|\?)/.test(de) ? de : "/admin");   // nunca para outro site
     router.refresh();
   }
 

@@ -60,13 +60,28 @@ def normalize(url: str) -> str:
     return u
 
 
+def _request(method: str, url: str, **kw) -> requests.Response:
+    """Segue até 5 redirecionamentos, conferindo cada destino (nada de rede interna no meio do caminho)."""
+    for _ in range(6):
+        r = requests.request(method, _check_url(url), allow_redirects=False, **kw)
+        if r.is_redirect or r.status_code in (301, 302, 303, 307, 308):
+            loc = r.headers.get("location")
+            r.close()
+            if not loc:
+                break
+            url = requests.compat.urljoin(url, loc)
+            continue
+        return r
+    raise LinkError("Redirecionamentos demais nesse link.")
+
+
 def is_direct(url: str) -> bool:
     if DIRECT_EXT.search(urlparse(url).path):
         return True
     try:
-        h = requests.head(url, allow_redirects=True, timeout=15)
+        h = _request("HEAD", url, timeout=15)
         return h.headers.get("content-type", "").startswith("video/")
-    except requests.RequestException:
+    except (requests.RequestException, LinkError):
         return False
 
 
@@ -78,7 +93,7 @@ def download(url: str, work: Path, log) -> LinkVideo:
     if is_direct(url):
         dest = work / ("source" + (Path(urlparse(url).path).suffix or ".mp4"))
         total = 0
-        with requests.get(url, stream=True, timeout=(30, 300)) as r:
+        with _request("GET", url, stream=True, timeout=(30, 300)) as r:
             r.raise_for_status()
             with open(dest, "wb") as f:
                 for chunk in r.iter_content(1024 * 1024):

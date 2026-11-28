@@ -7,6 +7,7 @@ Teste sozinho, sem banco nem Frame.io:
 from __future__ import annotations
 
 import json
+import os
 import random
 import subprocess
 from dataclasses import dataclass
@@ -30,8 +31,12 @@ class ThumbResult:
     points: list[float]
 
 
+# Ambiente mínimo para o FFmpeg: ele processa vídeos de terceiros e não precisa ver nenhuma chave.
+_SAFE_ENV = {k: v for k, v in os.environ.items() if k in ("PATH", "LANG", "LC_ALL", "TZ")}
+
+
 def _run(cmd: list[str]):
-    p = subprocess.run(cmd, capture_output=True, text=True)
+    p = subprocess.run(cmd, capture_output=True, text=True, env=_SAFE_ENV)
     if p.returncode != 0:
         raise RuntimeError(f"{cmd[0]} falhou ({p.returncode}): {p.stderr.strip()[-800:]}")
     return p.stdout

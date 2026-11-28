@@ -2,7 +2,7 @@
 
 Portfólio de **Áquila Oliveira** — Diretor Audiovisual · Artista Visual · Gestor de Operações Criativas (Salvador, BA).
 
-Site em **Next.js** com banco e login no **Supabase** e um **worker em Python** que cria os projetos sozinho:
+Site em **Next.js 16** com banco e login no **Supabase** e um **worker em Python** que cria os projetos sozinho:
 o vídeo entra (Frame.io ou link) → o sistema gera a **thumb animada** e cria um **rascunho** → o operador revisa no
 **painel** e clica em **Publicar no site**.
 
@@ -267,6 +267,34 @@ Para medir de novo: [pagespeed.web.dev](https://pagespeed.web.dev) ou `npx light
 
 ---
 
+## Segurança
+
+Revisão feita com o método da [security-audit skill da Cloudflare](https://github.com/cloudflare/security-audit-skill)
+(modo guia: fronteiras de confiança, quem ataca e qual o resultado). O que está garantido no código:
+
+| Fronteira | Proteção |
+|---|---|
+| Visitante → banco | RLS: o público só lê projetos **publicados**; filas, logs e tokens não têm acesso público; funções da fila revogadas para `anon` |
+| Visitante → painel | Toda página e ação do painel chama `requireAdmin()`: sessão válida **+ e-mail confirmado + e-mail em `ADMIN_EMAILS`** |
+| Internet → webhook | Assinatura HMAC do Frame.io obrigatória, janela de 5 min contra repetição, evento duplicado não cria projeto |
+| Login → redirecionamento | Depois do login só volta para páginas do `/admin` (nada de mandar para outro site) |
+| Outro site → painel | `X-Frame-Options: DENY` e `frame-ancestors 'none'` (ninguém embute o painel para enganar um clique em "Publicar") |
+| Link colado → worker | Só `http(s)`, rede interna recusada **em cada redirecionamento**, limite de tamanho |
+| Vídeo de terceiros → FFmpeg | FFmpeg/ffprobe rodam **sem nenhuma chave no ambiente** |
+| CI | Actions fixadas por commit (SHA) e permissão só de leitura |
+| Geral | `nosniff`, `Referrer-Policy`, `Permissions-Policy`, HSTS; dependências sem vulnerabilidades conhecidas (`npm audit` = 0) |
+
+**Configuração que só você pode garantir** (fora do código):
+
+- Supabase: **cadastro público desligado** e **confirmação de e-mail ligada** (padrão).
+- Operadores: senhas fortes; remova de `ADMIN_EMAILS` quem sair da equipe.
+- Chaves (`SUPABASE_SERVICE_ROLE_KEY`, Frame.io, Anthropic) só nos painéis da Netlify/GitHub, nunca no código ou no chat.
+- Risco aceito: links do YouTube/Vimeo são baixados pelo yt-dlp, que segue redirecionamentos por conta própria — só operadores
+  (usuários confiáveis) conseguem enviar links.
+
+Para uma auditoria completa (6 fases, vários agentes e relatórios), instale a skill no Claude Code:
+`npx skills add https://github.com/cloudflare/security-audit-skill --skill security-audit` e peça "faça uma auditoria de segurança completa deste repositório".
+
 ## Banco de dados
 
 **`projects`**
@@ -334,7 +362,7 @@ python -m unittest worker.tests.test_pipeline -v   # fluxo do worker com banco e
 
 O teste do worker cobre: rascunho completo sem duplicar, nova thumb, arquivo fora da pasta, erro virando
 "falhou", arquivo ainda processando, thumb a partir de link direto, projeto publicado que continua no ar,
-link quebrado, link interno bloqueado e nova thumb de projeto por link.
+link quebrado, link interno bloqueado, redirecionamento para destino bloqueado e nova thumb de projeto por link.
 
 ---
 

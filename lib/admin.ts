@@ -8,6 +8,8 @@ export async function requireAdmin() {
   const { data } = await (await sessionClient()).auth.getUser();
   const email = data.user?.email?.toLowerCase();
   if (!email) redirect("/admin/login");
+  // Sem confirmação, alguém poderia criar conta com o e-mail de um operador (se o cadastro estiver aberto).
+  if (!data.user?.email_confirmed_at) redirect("/admin/login?erro=acesso");
   if (!adminEmails.includes(email)) redirect("/admin/login?erro=acesso");
   return { email };
 }
