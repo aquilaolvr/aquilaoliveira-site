@@ -292,8 +292,13 @@ Revisão feita com o método da [security-audit skill da Cloudflare](https://git
 - Risco aceito: links do YouTube/Vimeo são baixados pelo yt-dlp, que segue redirecionamentos por conta própria — só operadores
   (usuários confiáveis) conseguem enviar links.
 
-Para uma auditoria completa (6 fases, vários agentes e relatórios), instale a skill no Claude Code:
-`npx skills add https://github.com/cloudflare/security-audit-skill --skill security-audit` e peça "faça uma auditoria de segurança completa deste repositório".
+A skill já está **instalada neste repositório** (`.claude/skills/security-audit`, versão fixada em `skills-lock.json`).
+Ao abrir o projeto no Claude Code ela fica disponível automaticamente:
+
+- revisão focada: "revise a segurança do webhook" (modo guia);
+- auditoria completa (6 fases, vários agentes, relatórios fora do repositório): "faça uma auditoria de segurança completa deste repositório".
+
+Para atualizar: `npx skills update security-audit`.
 
 ## Banco de dados
 
