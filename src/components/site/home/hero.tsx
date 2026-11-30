@@ -29,9 +29,9 @@ export function Hero() {
         className="ph im kb-l"
         data-hover
         aria-label={t("view")}
-        style={{ "--bp": "66% 45%" } as React.CSSProperties}
+        style={{ "--bp": "50% 34%" } as React.CSSProperties}
       >
-        <i className="sl on" style={{ backgroundImage: `url(${img("head")})` }} />
+        <i className="sl on" style={{ backgroundImage: `url(${img("hero-home")})` }} />
       </TransitionLink>
       <div className="hero-txt">
         <h1>
