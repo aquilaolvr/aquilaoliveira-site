@@ -95,7 +95,7 @@ const cover = (n: string) => "projetos/" + n.replace(".", "-");
 
 const LISTA: ProjectInput[] = [
   /* ---------- 02 · Televisão e videoclipes ---------- */
-  { n: "02.01", id: "mosaico-baiano", feat: true, t: "Mosaico Baiano", client: "Rede Bahia", cat: "tv", sub: "televisao", y: "2026 –",
+  { n: "02.01", id: "mosaico-baiano", clip: "mosaico-baiano", img: "mosaico-baiano", feat: true, t: "Mosaico Baiano", client: "Rede Bahia", cat: "tv", sub: "televisao", y: "2026 –",
     role: r("Direção da equipe de edição", "Head of the editing team") },
   { n: "02.02", id: "conexao-bahia", t: "Conexão Bahia", client: "Rede Bahia", cat: "tv", sub: "televisao", y: "2026 –",
     role: r("Direção da equipe de edição", "Head of the editing team") },
@@ -138,7 +138,7 @@ const LISTA: ProjectInput[] = [
     role: r("Filme pós-evento", "Post-event film") },
 
   /* ---------- 04 · Publicidade e institucional ---------- */
-  { n: "04.01", id: "o-encontro-2026", feat: true, t: "O Encontro 2026", client: "Dendezeiro × AFROPUNK × ChatGPT", cat: "publicidade", sub: "marcas", y: "2026",
+  { n: "04.01", id: "o-encontro-2026", clip: "o-encontro-2026", img: "o-encontro-2026", feat: true, t: "O Encontro 2026", client: "Dendezeiro × AFROPUNK × ChatGPT", cat: "publicidade", sub: "marcas", y: "2026",
     role: r("Conteúdo de marca · edição · cliente IDW · publicado no perfil do AFROPUNK Brasil", "Branded content · editing · client IDW · published on AFROPUNK Brasil's profile") },
   { n: "04.02", id: "petrobahia", t: "Petrobahia", client: "Petrobahia", cat: "publicidade", sub: "marcas", y: "",
     role: r("Vídeos institucionais", "Institutional videos") },
