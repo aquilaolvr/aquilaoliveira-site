@@ -2,38 +2,78 @@
    PROJETOS DO SITE — é só editar este arquivo.
 
    Cada projeto:
-     id      endereço da página (#/projeto/<id>) — sem espaços nem acentos
+     id      endereço da página (/projeto/<id>) — sem espaços nem acentos
      n       número do portfólio (02.01, 03.04…)
      t       título
      client  cliente / artista / veículo
      cat     frente: tv | eventos | publicidade | politica
      sub     grupo dentro da frente (ver SUBS)
-     role    sua função / descrição curta { pt, en }
+     role    sua função / descrição curta  r("pt", "en")
      y       ano ou período (texto livre)
-     img     capa (caminho dentro de images/, sem .jpg)
+     img     capa (caminho dentro de public/images/, sem .jpg)
+             — sem img, a capa é o card do portfólio (projetos/02-01 etc.)
+     bp      enquadramento da capa (background-position), ex.: "50% 28%"
      stills  mais fotos do projeto (viram galeria)
-     clip    loop curto da thumb (arquivo em video/, sem .mp4) — toca sozinho, sem som
+     clip    loop curto da thumb (arquivo em public/video/, sem .mp4) — toca sozinho, sem som
      youtube link (ou ID) do vídeo no YouTube — mostra o player e busca
              views, curtidas e comentários automaticamente todo dia
+     vimeo   ID do vídeo no Vimeo — opcional
      resultados  números que você coloca à mão (print do cliente, relatório…).
              Ex.: resultados: { views: 10000, alcance: 45000, compartilhamentos: 410, fonte: "Instagram do cliente" }
              Chaves aceitas: views, alcance, impressoes, curtidas, comentarios,
              compartilhamentos, salvamentos, publico. O que você colocar aqui
              tem prioridade sobre o número automático.
-     video   (antigo) ID do vídeo no YouTube — use "youtube"
-     vimeo   ID do vídeo no Vimeo — opcional
-     feat    1 = aparece nos destaques da Home
+     feat    true = aparece nos destaques da Home
+
+   Obs.: este arquivo não importa nada de fora de propósito — o script
+   scripts/youtube-resultados.mts lê ele direto com o Node.
    ===================================================================== */
 
-const CATS = {
+export type Lang = "pt" | "en";
+export type Txt = Record<Lang, string>;
+export type Cat = "tv" | "eventos" | "publicidade" | "politica";
+export type Sub = keyof typeof SUBS;
+export type Metric =
+  | "views" | "alcance" | "impressoes" | "publico"
+  | "curtidas" | "comentarios" | "compartilhamentos" | "salvamentos";
+export type Resultados = Partial<Record<Metric, number>> & { fonte?: string };
+
+type ProjectInput = {
+  n: string;
+  id: string;
+  t: string;
+  client: string;
+  cat: Cat;
+  sub: Sub;
+  role: Txt;
+  y: string;
+  img?: string;
+  bp?: string;
+  stills?: string[];
+  clip?: string;
+  youtube?: string;
+  vimeo?: string;
+  resultados?: Resultados;
+  feat?: boolean;
+};
+
+export type Project = Omit<ProjectInput, "img" | "bp" | "stills"> & {
+  img: string;
+  bp: string;
+  stills: string[];
+  /** ID do YouTube já extraído do link */
+  video?: string;
+};
+
+export const CATS: Record<"todos" | Cat, Txt> = {
   todos:       { pt: "Todos", en: "All" },
   tv:          { pt: "Televisão & Videoclipes", en: "Television & Music Videos" },
   eventos:     { pt: "Aftermovies & Eventos", en: "Aftermovies & Events" },
   publicidade: { pt: "Publicidade & Institucional", en: "Advertising & Institutional" },
-  politica:    { pt: "Comunicação Política", en: "Political Communication" }
+  politica:    { pt: "Comunicação Política", en: "Political Communication" },
 };
 
-const SUBS = {
+export const SUBS = {
   televisao:  { pt: "Televisão", en: "Television" },
   clipe:      { pt: "Videoclipe", en: "Music video" },
   divulgacao: { pt: "Divulgação de festival", en: "Festival promotion" },
@@ -41,20 +81,21 @@ const SUBS = {
   marcas:     { pt: "Marcas e empresas", en: "Brands & companies" },
   doc:        { pt: "Documentário", en: "Documentary" },
   publico:    { pt: "Setor público", en: "Public sector" },
-  politica:   { pt: "Campanhas e mandatos", en: "Campaigns & mandates" }
-};
+  politica:   { pt: "Campanhas e mandatos", en: "Campaigns & mandates" },
+} satisfies Record<string, Txt>;
 
-const r = (pt, en) => ({ pt, en });
-/* Aceita link do YouTube em qualquer formato ou só o ID */
-function ytId(v) {
+const r = (pt: string, en: string): Txt => ({ pt, en });
+
+/** Aceita link do YouTube em qualquer formato ou só o ID */
+export function ytId(v: string) {
   const m = String(v).match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/);
   return m ? m[1] : String(v).trim();
 }
-const cover = n => "projetos/" + n.replace(".", "-");
+const cover = (n: string) => "projetos/" + n.replace(".", "-");
 
-const P = [
+const LISTA: ProjectInput[] = [
   /* ---------- 02 · Televisão e videoclipes ---------- */
-  { n: "02.01", id: "mosaico-baiano", feat: 1, t: "Mosaico Baiano", client: "Rede Bahia", cat: "tv", sub: "televisao", y: "2026 –",
+  { n: "02.01", id: "mosaico-baiano", feat: true, t: "Mosaico Baiano", client: "Rede Bahia", cat: "tv", sub: "televisao", y: "2026 –",
     role: r("Direção da equipe de edição", "Head of the editing team") },
   { n: "02.02", id: "conexao-bahia", t: "Conexão Bahia", client: "Rede Bahia", cat: "tv", sub: "televisao", y: "2026 –",
     role: r("Direção da equipe de edição", "Head of the editing team") },
@@ -62,7 +103,7 @@ const P = [
     role: r("Conteúdo exibido no programa", "Content aired on the show") },
   { n: "02.04", id: "vem-carnaval", t: "Vem Carnaval!", client: "Globo Esporte BA / TV Bahia", cat: "tv", sub: "televisao", y: "",
     role: r("Conteúdo exibido no programa", "Content aired on the show") },
-  { n: "02.05", id: "olodum", clip: "olodum", feat: 1, t: "Olodum", client: "Olodum", cat: "tv", sub: "clipe", y: "", role: r("Videoclipe", "Music video") },
+  { n: "02.05", id: "olodum", clip: "olodum", feat: true, t: "Olodum", client: "Olodum", cat: "tv", sub: "clipe", y: "", role: r("Videoclipe", "Music video") },
   { n: "02.06", id: "parangole", t: "Parangolé", client: "Parangolé", cat: "tv", sub: "clipe", y: "", role: r("Videoclipe", "Music video") },
   { n: "02.07", id: "e-o-tchan", t: "É o Tchan", client: "É o Tchan", cat: "tv", sub: "clipe", y: "", role: r("Videoclipe", "Music video") },
   { n: "02.08", id: "xandy-harmonia", t: "Xandy Harmonia", client: "Harmonia do Samba", cat: "tv", sub: "clipe", y: "", role: r("Videoclipe", "Music video") },
@@ -72,16 +113,16 @@ const P = [
   { n: "02.11", id: "igor-kannario", t: "Igor Kannário", client: "Igor Kannário", cat: "tv", sub: "clipe", y: "", role: r("Videoclipe", "Music video") },
 
   /* ---------- 03 · Aftermovies e eventos ---------- */
-  { n: "03.01", id: "festival-de-verao", clip: "festival-de-verao", feat: 1, t: "Festival de Verão", client: "Gamboa / Bahia Eventos", cat: "eventos", sub: "divulgacao", y: "2023 e 2025",
+  { n: "03.01", id: "festival-de-verao", clip: "festival-de-verao", feat: true, t: "Festival de Verão", client: "Gamboa / Bahia Eventos", cat: "eventos", sub: "divulgacao", y: "2023 e 2025",
     role: r("Animação gráfica da pré-divulgação oficial, VTs para televisão e chamadas comerciais", "Graphic animation for the official pre-launch, TV spots and commercials") },
-  { n: "03.02", id: "afropunk-brasil", clip: "afropunk-brasil", feat: 1, t: "AFROPUNK Brasil", client: "AFROPUNK · Salvador", cat: "eventos", sub: "divulgacao", y: "2022 – 2026",
+  { n: "03.02", id: "afropunk-brasil", clip: "afropunk-brasil", feat: true, t: "AFROPUNK Brasil", client: "AFROPUNK · Salvador", cat: "eventos", sub: "divulgacao", y: "2022 – 2026",
     role: r("Animação gráfica de pré-divulgação, matérias para TV e vídeos de palco desde a primeira edição", "Pre-launch graphic animation, TV features and stage videos since the first edition") },
   { n: "03.03", id: "beyonce-renaissance", t: "Beyoncé — Renaissance", client: "Salvador", cat: "eventos", sub: "cobertura", y: "",
     role: r("Cobertura em tempo real", "Real-time coverage") },
-  { n: "03.04", id: "afropunk-2026", feat: 1, t: "AFROPUNK Brasil 2026", client: "AFROPUNK · IDW", cat: "eventos", sub: "cobertura", y: "2026",
+  { n: "03.04", id: "afropunk-2026", feat: true, t: "AFROPUNK Brasil 2026", client: "AFROPUNK · IDW", cat: "eventos", sub: "cobertura", y: "2026",
     role: r("Vídeos de palco pela IDW · vídeo real time", "Stage videos for IDW · real-time video"),
     img: "afropunk1", bp: "50% 28%", stills: ["projetos/03-04", "afropunk2", "set/afropunk-retrato", "palco1", "palco2", "perfil", "set/estrutura-laranja"] },
-  { n: "03.05", id: "festival-de-verao-uniftc", clip: "festival-de-verao-uniftc", feat: 1, t: "Festival de Verão · UniFTC", client: "Gamboa / Bahia Eventos", cat: "eventos", sub: "cobertura", y: "",
+  { n: "03.05", id: "festival-de-verao-uniftc", clip: "festival-de-verao-uniftc", feat: true, t: "Festival de Verão · UniFTC", client: "Gamboa / Bahia Eventos", cat: "eventos", sub: "cobertura", y: "",
     role: r("Cobertura com entrega no mesmo dia para a UniFTC", "Same-day delivery coverage for UniFTC") },
   { n: "03.06", id: "budweiser-afropunk", t: "Budweiser AFROPUNK", client: "Budweiser", cat: "eventos", sub: "cobertura", y: "",
     role: r("Cobertura com entrega no mesmo dia", "Same-day delivery coverage") },
@@ -97,7 +138,7 @@ const P = [
     role: r("Filme pós-evento", "Post-event film") },
 
   /* ---------- 04 · Publicidade e institucional ---------- */
-  { n: "04.01", id: "o-encontro-2026", feat: 1, t: "O Encontro 2026", client: "Dendezeiro × AFROPUNK × ChatGPT", cat: "publicidade", sub: "marcas", y: "2026",
+  { n: "04.01", id: "o-encontro-2026", feat: true, t: "O Encontro 2026", client: "Dendezeiro × AFROPUNK × ChatGPT", cat: "publicidade", sub: "marcas", y: "2026",
     role: r("Conteúdo de marca · edição · cliente IDW · publicado no perfil do AFROPUNK Brasil", "Branded content · editing · client IDW · published on AFROPUNK Brasil's profile") },
   { n: "04.02", id: "petrobahia", t: "Petrobahia", client: "Petrobahia", cat: "publicidade", sub: "marcas", y: "",
     role: r("Vídeos institucionais", "Institutional videos") },
@@ -105,11 +146,11 @@ const P = [
   { n: "04.04", id: "devassa", t: "Devassa", client: "Devassa", cat: "publicidade", sub: "marcas", y: "", role: r("Conteúdo de marca", "Branded content") },
   { n: "04.05", id: "gotemburgo-volvo", t: "Gotemburgo Volvo", client: "Gotemburgo Volvo", cat: "publicidade", sub: "marcas", y: "", role: r("Conteúdo de marca", "Branded content") },
   { n: "04.06", id: "belov-engenharia", t: "Belov Engenharia", client: "Belov Engenharia", cat: "publicidade", sub: "marcas", y: "", role: r("Institucional", "Institutional") },
-  { n: "04.07", id: "hiperideal", clip: "hiperideal", feat: 1, t: "Hiperideal", client: "Hiperideal", cat: "publicidade", sub: "marcas", y: "", role: r("Conteúdo de marca", "Branded content") },
+  { n: "04.07", id: "hiperideal", clip: "hiperideal", feat: true, t: "Hiperideal", client: "Hiperideal", cat: "publicidade", sub: "marcas", y: "", role: r("Conteúdo de marca", "Branded content") },
   { n: "04.08", id: "mamma-jamma", t: "Mamma Jamma", client: "Mamma Jamma", cat: "publicidade", sub: "marcas", y: "", role: r("Conteúdo de marca", "Branded content") },
   { n: "04.09", id: "uniftc", t: "UniFTC", client: "UniFTC", cat: "publicidade", sub: "marcas", y: "", role: r("Institucional e campanhas", "Institutional & campaigns") },
   { n: "04.10", id: "unex", t: "UNEX", client: "UNEX", cat: "publicidade", sub: "marcas", y: "", role: r("Institucional e campanhas", "Institutional & campaigns") },
-  { n: "04.11", id: "salesiano", clip: "salesiano", feat: 1, t: "Salesiano", client: "Salesiano", cat: "publicidade", sub: "marcas", y: "", role: r("Institucional e conteúdo educativo", "Institutional & educational content") },
+  { n: "04.11", id: "salesiano", clip: "salesiano", feat: true, t: "Salesiano", client: "Salesiano", cat: "publicidade", sub: "marcas", y: "", role: r("Institucional e conteúdo educativo", "Institutional & educational content") },
   { n: "04.12", id: "professora-profissao-dignidade", t: "Professora, Profissão Dignidade", client: "Documentário", cat: "publicidade", sub: "doc", y: "jun. 2025 –",
     role: r("Documentário · em andamento", "Documentary · in progress") },
   { n: "04.13", id: "koko-banda-lordao", t: "Kokó — Banda Lordão", client: "42 Polegadas", cat: "publicidade", sub: "doc", y: "2022",
@@ -148,20 +189,25 @@ const P = [
     role: r("Vídeo e design", "Video and design") },
   { n: "05.08", id: "ascom-hilton-coelho-alba", t: "Ascom — Mandato do deputado Hilton Coelho", client: "Assembleia Legislativa da Bahia (ALBA)", cat: "politica", sub: "politica", y: "4 meses",
     role: r("Comunicação audiovisual do mandato · período de 4 meses", "Video communication for the term · 4 months") }
-].map(p => {
+];
+
+export const P: Project[] = LISTA.map((p) => {
   // Capa padrão: o card do portfólio. Se o projeto tem foto própria, o card vira mais uma imagem da galeria.
   const card = cover(p.n);
-  if (!p.img) p.img = card;
-  else if (!(p.stills || []).includes(card)) p.stills = [card, ...(p.stills || [])];
-  p.bp = p.bp || "50% 50%";
-  if (p.youtube) p.video = ytId(p.youtube);
-  p.pal = p.pal || ["#140805", "#b8441c", "#f0b46a"];
-  p.pos = p.pos || ["70% 30%", "20% 80%"];
-  return p;
+  const stills = p.stills ?? [];
+  return {
+    ...p,
+    img: p.img ?? card,
+    stills: p.img && !stills.includes(card) ? [card, ...stills] : stills,
+    bp: p.bp ?? "50% 50%",
+    video: p.youtube ? ytId(p.youtube) : undefined,
+  };
 });
 
-/* Faixa "Em cena" na Home: cada foto leva a um projeto (ou à seção Sobre). */
-const SET = [
+export const getProject = (id: string) => P.find((p) => p.id === id);
+
+/** Faixa "Em cena" na Home: cada foto leva a um projeto (ou à seção Sobre). */
+export const SET: { img: string; to: string; label?: string }[] = [
   { img: "set/afropunk-retrato", to: "afropunk-2026" },
   { img: "set/monitor", to: "delacruz" },
   { img: "set/estrutura-laranja", to: "afropunk-2026" },
@@ -175,20 +221,22 @@ const SET = [
   { img: "perfil", to: "afropunk-2026" },
   { img: "set/corredor", to: "delacruz" },
   { img: "set/primeira-capital-2", to: "sobre", label: "Primeira Capital · África do Sul" },
-  { img: "set/camera-laranja", to: "delacruz" }
+  { img: "set/camera-laranja", to: "delacruz" },
 ];
 
-/* Trajetória (seção Sobre) */
-const TRAJ = [
+/** Trajetória (seção Sobre) */
+export const TRAJ: ({ y: string } & Txt)[] = [
   { y: "2026 –", pt: "Direção da equipe de edição — Mosaico Baiano e Conexão Bahia, Rede Bahia", en: "Head of the editing team — Mosaico Baiano and Conexão Bahia, Rede Bahia" },
   { y: "jun. 2025 – jun. 2026", pt: "Comunicação audiovisual do mandato do vereador Hamilton Assis", en: "Video communication for city councillor Hamilton Assis" },
   { y: "2021 – 2024", pt: "Editor de vídeo e designer de animação gráfica — 42 Polegadas", en: "Video editor and motion designer — 42 Polegadas" },
   { y: "2018", pt: "Primeiros trabalhos em campanhas — vídeo e design", en: "First campaign work — video and design" },
-  { y: "2014 –", pt: "Diretor e realizador audiovisual autônomo", en: "Independent director and filmmaker" }
+  { y: "2014 –", pt: "Diretor e realizador audiovisual autônomo", en: "Independent director and filmmaker" },
 ];
-const FORMACAO = { pt: "Técnico em Mecatrônica — SENAI CIMATEC", en: "Mechatronics Technician — SENAI CIMATEC" };
+export const FORMACAO: Txt = { pt: "Técnico em Mecatrônica — SENAI CIMATEC", en: "Mechatronics Technician — SENAI CIMATEC" };
 
-/* Faixa de clientes */
-const LOGOS = ["Rede Bahia", "TV Globo", "Globo Esporte", "Governo Federal", "Sony", "ChatGPT", "AFROPUNK", "IDW", "Budweiser", "Seda", "Petrobahia",
+/** Faixa de clientes */
+export const LOGOS = [
+  "Rede Bahia", "TV Globo", "Globo Esporte", "Governo Federal", "Sony", "ChatGPT", "AFROPUNK", "IDW", "Budweiser", "Seda", "Petrobahia",
   "Devassa", "Gotemburgo Volvo", "Hiperideal", "UniFTC", "UNEX", "Olodum", "Parangolé", "É o Tchan", "Harmonia do Samba", "Filhos de Jorge",
-  "Delacruz", "Igor Kannário", "Anitta", "Governo da Bahia", "SECULT-BA"].map(n => [n, ""]);
+  "Delacruz", "Igor Kannário", "Anitta", "Governo da Bahia", "SECULT-BA",
+];
