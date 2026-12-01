@@ -7,7 +7,8 @@
     "build": "next build",
     "preview": "npx serve@latest out",
     "lint": "eslint",
-    "resultados": "node --experimental-strip-types scripts/youtube-resultados.mts"
+    "resultados": "node --experimental-strip-types scripts/youtube-resultados.mts",
+    "projetos": "node --experimental-strip-types --no-warnings scripts/sincronizar-projetos.mts"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",

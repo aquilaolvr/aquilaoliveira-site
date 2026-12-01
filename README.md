@@ -49,6 +49,8 @@ src/
   lib/                      idioma (i18n), revelação ao rolar, utilitários
 public/                     imagens, vídeos, data/resultados.json, .htaccess
 scripts/youtube-resultados.mts   busca números do YouTube (GitHub Actions, todo dia)
+scripts/sincronizar-projetos.mts preenche projetos a partir do Notion / banco SQL
+dados/                           exportação do banco (fora do Git) e modelo exemplo.sql
 ```
 
 ## Animações
@@ -58,6 +60,33 @@ com o nome subindo, manifesto que acende palavra por palavra, revelação com co
 galerias com crossfade e deslize lento, thumbs em vídeo que tocam só quando aparecem, faixa
 "Em cena" e marquee de clientes em loop, cursor "Ver projeto", barra de progresso e números que
 contam do zero. Quem pede "reduzir movimento" no sistema vê tudo parado.
+
+## Projetos automáticos (Notion ou banco SQL)
+
+`npm run projetos` (ou o workflow `.github/workflows/projetos.yml`, todo dia) lê seus projetos e
+preenche o site sozinho — sem precisar mexer em `projetos.ts`:
+
+1. **Fonte** — a primeira que existir:
+   - **Notion** (recomendado, funciona sozinho no GitHub): crie uma integração em notion.so/my-integrations,
+     compartilhe o banco com ela e salve `NOTION_TOKEN` e `NOTION_DATABASE_ID` nos secrets do GitHub.
+   - **Arquivo do banco**: exporte como `dados/projetos.sql` (INSERTs do MySQL/phpMyAdmin/SQLite) ou
+     `dados/projetos.db` (SQLite) e rode `npm run projetos` no seu computador. Esses arquivos ficam
+     fora do Git porque o repositório é público. Modelo de colunas em `dados/exemplo.sql`.
+2. **Colunas aceitas** (com ou sem acento): `titulo`, `cliente`, `categoria`, `tipo`, `funcao`, `funcao_en`,
+   `ano`, `youtube`, `arquivo` (caminho do vídeo no seu PC/servidor), `capa`, `destaque`, `publicar`,
+   `status`, `slug`, `numero`, `views`, `alcance`, `curtidas`, `fonte`. Só o título é obrigatório —
+   endereço, número do portfólio e categoria são deduzidos. `status` = rascunho/privado não publica.
+3. **Vídeos identificados sozinhos** — com a variável `YOUTUBE_CHANNEL_ID` (e o `YOUTUBE_API_KEY`), o
+   script procura no seu canal um vídeo com o mesmo título de cada projeto sem vídeo e já liga.
+   Capa: usa a coluna `capa` ou baixa a thumb do YouTube para `public/images/auto/`. Loop: se existir
+   `public/video/<id>.mp4`, liga sozinho.
+4. **Fila do operador** — `FILA-OPERADOR.md` lista o que falta subir (vídeo com o caminho do arquivo,
+   capa, loop dos destaques) e os vídeos achados no canal para conferir. No GitHub ela vira a issue
+   "Fila do operador" (com a variável `OPERADOR_GITHUB`, o operador é marcado e recebe por e-mail).
+   No Notion, a coluna `Status` vira "Operador: subir" ou "No site".
+
+O resultado vai para `src/data/projetos-auto.json`. O que está escrito à mão em `projetos.ts` sempre ganha.
+Custo: zero (Node sem pacotes, API grátis do Notion, ~1 unidade de cota do YouTube por 50 vídeos).
 
 ## Resultados do YouTube
 

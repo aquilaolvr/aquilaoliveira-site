@@ -25,9 +25,14 @@
              tem prioridade sobre o número automático.
      feat    true = aparece nos destaques da Home
 
-   Obs.: este arquivo não importa nada de fora de propósito — o script
-   scripts/youtube-resultados.mts lê ele direto com o Node.
+   PREENCHIMENTO AUTOMÁTICO: projetos que vêm do Notion ou do arquivo SQL
+   (scripts/sincronizar-projetos.mts) ficam em projetos-auto.json e são
+   juntados aqui. O que está escrito à mão nesta lista sempre ganha.
+
+   Obs.: este arquivo só importa o JSON — os scripts em scripts/ leem ele
+   direto com o Node.
    ===================================================================== */
+import AUTO from "./projetos-auto.json" with { type: "json" };
 
 export type Lang = "pt" | "en";
 export type Txt = Record<Lang, string>;
@@ -93,7 +98,7 @@ export function ytId(v: string) {
 }
 const cover = (n: string) => "projetos/" + n.replace(".", "-");
 
-const LISTA: ProjectInput[] = [
+export const MANUAL: ProjectInput[] = [
   /* ---------- 02 · Televisão e videoclipes ---------- */
   { n: "02.01", id: "mosaico-baiano", clip: "mosaico-baiano", img: "mosaico-baiano", feat: true, t: "Mosaico Baiano", client: "Rede Bahia", cat: "tv", sub: "televisao", y: "2026 –",
     role: r("Direção da equipe de edição", "Head of the editing team") },
@@ -190,6 +195,13 @@ const LISTA: ProjectInput[] = [
   { n: "05.08", id: "ascom-hilton-coelho-alba", t: "Ascom — Mandato do deputado Hilton Coelho", client: "Assembleia Legislativa da Bahia (ALBA)", cat: "politica", sub: "politica", y: "4 meses",
     role: r("Comunicação audiovisual do mandato · período de 4 meses", "Video communication for the term · 4 months") }
 ];
+
+/** Junta a lista à mão com o que veio do banco (à mão ganha; vindo do banco só completa). */
+const auto = AUTO.projetos as unknown as (Partial<ProjectInput> & { id: string })[];
+const LISTA: ProjectInput[] = [
+  ...MANUAL.map((p) => ({ ...auto.find((a) => a.id === p.id), ...p })),
+  ...auto.filter((a) => a.n && a.t && !MANUAL.some((m) => m.id === a.id)).map((a) => a as ProjectInput),
+].sort((a, b) => a.n.localeCompare(b.n));
 
 export const P: Project[] = LISTA.map((p) => {
   // Capa padrão: o card do portfólio. Se o projeto tem foto própria, o card vira mais uma imagem da galeria.

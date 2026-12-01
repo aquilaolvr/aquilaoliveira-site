@@ -1,0 +1,67 @@
+name: Sincronizar projetos (Notion / SQL)
+
+# Lê o Notion ou dados/projetos.sql|.db, preenche os projetos do site,
+# acha os vídeos no canal do YouTube e atualiza a fila do operador.
+# Configuração (Settings → Secrets and variables → Actions):
+#   secrets:   NOTION_TOKEN, NOTION_DATABASE_ID   (só se usar Notion)
+#              YOUTUBE_API_KEY                    (já usado pelos resultados)
+#   variables: YOUTUBE_CHANNEL_ID   (UC…; vários separados por vírgula)
+#              OPERADOR_GITHUB      (usuário do GitHub que recebe a fila por e-mail — opcional)
+
+on:
+  schedule:
+    - cron: "43 8 * * *"   # todo dia, 05:43 em Salvador
+  workflow_dispatch: {}
+  push:
+    paths: ["dados/**", "src/data/projetos.ts", "public/video/**"]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency: projetos
+
+jobs:
+  sincronizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Sincronizar projetos
+        run: node --experimental-strip-types --no-warnings scripts/sincronizar-projetos.mts
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          NOTION_DATABASE_ID: ${{ secrets.NOTION_DATABASE_ID }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          YOUTUBE_CHANNEL_ID: ${{ vars.YOUTUBE_CHANNEL_ID }}
+      - name: Resultados do YouTube (inclui vídeos novos)
+        run: node --experimental-strip-types --no-warnings scripts/youtube-resultados.mts
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+      - name: Salvar se mudou
+        id: salvar
+        run: |
+          git add -A src/data/projetos-auto.json public/images/auto public/data/resultados.json FILA-OPERADOR.md 2>/dev/null || true
+          if git diff --cached --quiet; then echo "mudou=nao" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "mudou=sim" >> "$GITHUB_OUTPUT"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Projetos sincronizados"
+          git push
+      - name: Avisar o operador (issue "Fila do operador")
+        if: steps.salvar.outputs.mudou == 'sim' && hashFiles('FILA-OPERADOR.md') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OPERADOR: ${{ vars.OPERADOR_GITHUB }}
+        run: |
+          n=$(gh api "repos/$GITHUB_REPOSITORY/issues?state=open&labels=fila-operador" --jq '.[0].number // empty')
+          if [ -n "$n" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/$n" -F body=@FILA-OPERADOR.md > /dev/null
+            gh api "repos/$GITHUB_REPOSITORY/issues/$n/comments" -f body="Fila atualizada — confira os itens novos." > /dev/null
+          else
+            args=(-f title="Fila do operador" -F body=@FILA-OPERADOR.md -f "labels[]=fila-operador")
+            [ -n "$OPERADOR" ] && args+=(-f "assignees[]=$OPERADOR")
+            gh api "repos/$GITHUB_REPOSITORY/issues" "${args[@]}" > /dev/null
+          fi

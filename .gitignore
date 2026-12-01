@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# banco exportado para a sincronização de projetos — o repositório é público,
+# então o arquivo fica só no seu computador (rode `npm run projetos`).
+/dados/projetos.sql
+/dados/projetos.db
+/dados/projetos.sqlite
