@@ -1,4 +1,5 @@
 import Link from "next/link";
+import FeaturedWarp from "@/components/v2/FeaturedWarp";
 import Tile from "@/components/v2/Tile";
 import { getPublished } from "@/lib/projects";
 import { CAT_EMOJI } from "@/lib/tags";
@@ -46,14 +47,10 @@ export default async function HomeV2() {
       {/* Destaques */}
       <section className="v2-section">
         <h2 className="v2-statement-xl">FAÇO ARTISTAS, MARCAS E FESTIVAIS SEREM VISTOS.</h2>
-        <div className="v2-featured">
-          {featured.map(p => (
-            <div key={p.slug} className="v2-feat">
-              <span className="v2-emoji" aria-hidden>{CAT_EMOJI[p.category ?? ""] ?? "🎞️"}</span>
-              <Tile p={p} size="l" />
-            </div>
-          ))}
-        </div>
+        <FeaturedWarp items={featured.filter(p => p.cover_url).map(p => ({
+          slug: p.slug, title: p.title ?? "", client: p.client ?? "", role: p.role ?? "", year: p.year ?? "",
+          cover: p.cover_url!, emoji: CAT_EMOJI[p.category ?? ""] ?? "🎞️",
+        }))} />
       </section>
 
       {/* Segunda leva */}
