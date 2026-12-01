@@ -6,7 +6,7 @@ import { useState } from "react";
 export default function Header() {
   const [open, setOpen] = useState(false);
   const path = usePathname();
-  if (path?.startsWith("/admin")) return null; // o painel tem a própria barra
+  if (path?.startsWith("/admin") || path?.startsWith("/v2")) return null; // o painel e a v2 têm a própria barra
   const close = () => setOpen(false);
   return (
     <>
