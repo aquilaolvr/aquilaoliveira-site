@@ -4,3 +4,8 @@
 
 [build.environment]
   NODE_VERSION = "22"
+
+# Adaptador oficial do Next.js na Netlify (rotas dinâmicas, ISR, server actions, middleware/proxy).
+# Sem ele a Netlify publica a pasta .next como arquivos estáticos e todas as páginas dão 404.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
