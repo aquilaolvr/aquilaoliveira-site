@@ -32,6 +32,8 @@ export interface WarpCard {
   labels?: string[];
   /** Optional photo (same-origin URL) drawn over the mesh, cover-fit, with a dark scrim for legibility. */
   image?: string;
+  /** Optional muted, looping video (same-origin URL) that plays inside the card. Shown over `image` once frames are ready. */
+  video?: string;
 }
 
 export interface WarpCarouselProps {
@@ -402,13 +404,21 @@ function loadImage(src: string, done: () => void): HTMLImageElement {
   return img;
 }
 
-function paintPhoto(ctx: CanvasRenderingContext2D, w: number, h: number, src: string) {
-  const img = IMAGES.get(src);
-  if (!img || !img.complete || !img.naturalWidth) return;
-  const s = Math.max(w / img.naturalWidth, h / img.naturalHeight);
-  const dw = img.naturalWidth * s;
-  const dh = img.naturalHeight * s;
-  ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+function drawCover(ctx: CanvasRenderingContext2D, w: number, h: number, src: CanvasImageSource, sw: number, sh: number) {
+  const s = Math.max(w / sw, h / sh);
+  const dw = sw * s;
+  const dh = sh * s;
+  ctx.drawImage(src, (w - dw) / 2, (h - dh) / 2, dw, dh);
+}
+
+function paintPhoto(ctx: CanvasRenderingContext2D, w: number, h: number, src: string | HTMLVideoElement) {
+  if (typeof src === "string") {
+    const img = IMAGES.get(src);
+    if (!img || !img.complete || !img.naturalWidth) return;
+    drawCover(ctx, w, h, img, img.naturalWidth, img.naturalHeight);
+  } else {
+    drawCover(ctx, w, h, src, src.videoWidth, src.videoHeight);
+  }
   const g = ctx.createLinearGradient(0, 0, 0, h);
   g.addColorStop(0, "rgba(0, 0, 0, 0.55)"); // ls:keep
   g.addColorStop(0.35, "rgba(0, 0, 0, 0.05)"); // ls:keep
@@ -418,7 +428,7 @@ function paintPhoto(ctx: CanvasRenderingContext2D, w: number, h: number, src: st
   ctx.fillRect(0, 0, w, h);
 }
 
-function paintCard(cv: HTMLCanvasElement, card: WarpCard, family: string) {
+function paintCard(cv: HTMLCanvasElement, card: WarpCard, family: string, frame?: HTMLVideoElement) {
   const w = cv.width;
   const h = cv.height;
   const ctx = cv.getContext("2d");
@@ -426,8 +436,14 @@ function paintCard(cv: HTMLCanvasElement, card: WarpCard, family: string) {
   const k = w / CW;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, w, h);
-  paintMesh(ctx, w, h, card.mesh);
-  if (card.image) paintPhoto(ctx, w, h, card.image);
+  if (frame) {
+    ctx.fillStyle = "#000000"; // ls:keep
+    ctx.fillRect(0, 0, w, h);
+    paintPhoto(ctx, w, h, frame);
+  } else {
+    paintMesh(ctx, w, h, card.mesh);
+    if (card.image) paintPhoto(ctx, w, h, card.image);
+  }
   ctx.setTransform(k, 0, 0, k, 0, 0);
   ctx.textBaseline = "alphabetic";
   const white: [number, number, number] = [255, 255, 255];
@@ -1148,6 +1164,45 @@ export function WarpCarousel({
     };
     list.forEach((c) => c.image && loadImage(c.image, onImage));
 
+    // card videos: one muted, looping element per source; visible cards are repainted from it ~30 times a second
+    const videos = new Map<string, HTMLVideoElement>();
+    list.forEach((c) => {
+      if (!c.video || videos.has(c.video)) return;
+      const v = document.createElement("video");
+      v.muted = true;
+      v.loop = true;
+      v.playsInline = true;
+      v.preload = "auto";
+      v.setAttribute("muted", "");
+      v.setAttribute("playsinline", "");
+      v.src = c.video;
+      videos.set(c.video, v);
+    });
+    const hasVideo = videos.size > 0;
+    const playAll = (on: boolean) => videos.forEach((v) => (on ? v.play().catch(() => {}) : v.pause()));
+    playAll(true);
+    let lastVid = 0;
+    const refreshVideos = (set: { pose: Pose; layer: number }[], now: number) => {
+      if (!hasVideo || now - lastVid < 1 / 30 || !cardCanvases.length) return;
+      lastVid = now;
+      let changed = false;
+      for (const it of set) {
+        if (it.layer < 0) continue;
+        const card = list[it.layer];
+        const v = card.video ? videos.get(card.video) : undefined;
+        const cv = cardCanvases[it.layer];
+        if (!v || !cv || v.readyState < 2 || !v.videoWidth) continue;
+        paintCard(cv, card, font, v);
+        if (gls) {
+          const { gl } = gls;
+          gl.bindTexture(gl.TEXTURE_2D_ARRAY, gls.tex);
+          gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, it.layer, cv.width, cv.height, 1, gl.RGBA, gl.UNSIGNED_BYTE, cv);
+        }
+        changed = true;
+      }
+      if (changed && gls) gls.gl.generateMipmap(gls.gl.TEXTURE_2D_ARRAY);
+    };
+
     const paintAll = (w: number) => {
       cardCanvases = list.map((card) => {
         const cv = document.createElement("canvas");
@@ -1244,6 +1299,7 @@ export function WarpCarousel({
       if (disposed) return;
       const { P, Pb, mix } = progressAt(now);
       const setA = poseSet(P);
+      refreshVideos(setA, now);
       if (gls) {
         const { gl, prog, loc } = gls;
         gl.viewport(0, 0, W, H);
@@ -1284,7 +1340,7 @@ export function WarpCarousel({
         request(lastIndex.current + p.stepN);
       }
       draw(now);
-      const busy = p.seconds === undefined && (L.mode !== "rest" || p.autoplay);
+      const busy = p.seconds === undefined && (L.mode !== "rest" || p.autoplay || hasVideo);
       if (busy) raf = requestAnimationFrame(loop);
     };
     const kick = () => {
@@ -1325,6 +1381,7 @@ export function WarpCarousel({
         L.lastT = now;
       }
       L.visible = vis;
+      playAll(vis);
       if (vis) kick();
     };
     let inView = true;
@@ -1367,6 +1424,11 @@ export function WarpCarousel({
       disposed = true;
       if (raf) cancelAnimationFrame(raf);
       if (imgTimer) clearTimeout(imgTimer);
+      videos.forEach((v) => {
+        v.pause();
+        v.removeAttribute("src");
+        v.load();
+      });
       ro.disconnect();
       io.disconnect();
       document.removeEventListener("visibilitychange", onVis);

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import FeaturedWarp from "@/components/v2/FeaturedWarp";
+import Reel from "@/components/v2/Reel";
 import Tile from "@/components/v2/Tile";
 import { getPublished } from "@/lib/projects";
 import { CAT_EMOJI } from "@/lib/tags";
@@ -8,10 +9,10 @@ export const revalidate = 60;
 
 export default async function HomeV2() {
   const all = await getPublished();
-  const featured = all.filter(p => p.featured).slice(0, 6);
+  const featured = all.filter(p => p.featured);
+  const withClip = all.filter(p => p.clip_mp4_url || p.clip_webm_url);
   const strip = all.filter(p => p.cover_url).slice(0, 14);
-  const results = all.filter(p => p.clip_mp4_url && !featured.slice(0, 3).includes(p)).slice(0, 3);
-  const pool = results.length >= 3 ? results : all.filter(p => !featured.includes(p)).slice(0, 3);
+  const pool = featured.filter(p => !withClip.includes(p)).concat(all.filter(p => !p.featured)).slice(0, 3);
   const clients = Array.from(new Set(all.map(p => p.client).filter(Boolean) as string[])).slice(0, 24);
 
   return (
@@ -31,25 +32,18 @@ export default async function HomeV2() {
         </div>
       </section>
 
-      {/* Reel */}
+      {/* Reel: passa pelos vídeos atuais, um depois do outro */}
       <section className="v2-reel">
-        <div className="v2-reel-frame">
-          <video autoPlay muted loop playsInline poster="/media/images/head.webp" preload="metadata">
-            <source src="/media/video/afropunk-brasil.mp4" type="video/mp4" />
-          </video>
-          <div className="v2-over">
-            <span className="v2-mono">Reel 2014 — 2026</span>
-            <strong>Direção, edição e cobertura em tempo real.</strong>
-          </div>
-        </div>
+        <Reel clips={withClip.map(p => ({ src: (p.clip_mp4_url ?? p.clip_webm_url)!, poster: p.cover_url ?? undefined, title: p.title ?? "", client: p.client ?? "", slug: p.slug }))} />
       </section>
 
-      {/* Destaques */}
-      <section className="v2-section">
+      {/* Destaques: anel com os vídeos atuais, sobre fundo claro */}
+      <section className="v2-section v2-light">
         <h2 className="v2-statement-xl">FAÇO ARTISTAS, MARCAS E FESTIVAIS SEREM VISTOS.</h2>
-        <FeaturedWarp items={featured.filter(p => p.cover_url).map(p => ({
+        <FeaturedWarp items={withClip.map(p => ({
           slug: p.slug, title: p.title ?? "", client: p.client ?? "", role: p.role ?? "", year: p.year ?? "",
-          cover: p.cover_url!, emoji: CAT_EMOJI[p.category ?? ""] ?? "🎞️",
+          cover: p.cover_url ?? "", video: p.clip_webm_url ?? p.clip_mp4_url ?? undefined,
+          emoji: CAT_EMOJI[p.category ?? ""] ?? "🎞️",
         }))} />
       </section>
 

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { WarpCarousel, type WarpCard } from "@/components/ui/warp-carousel";
 
-export type WarpItem = { slug: string; title: string; client: string; role: string; year: string; cover: string; emoji: string };
+export type WarpItem = { slug: string; title: string; client: string; role: string; year: string; cover: string; video?: string; emoji: string };
 
 /** Quebra o título em duas linhas mais ou menos iguais (o cartão mostra 2 linhas no topo). */
 function twoLines(t: string) {
@@ -34,8 +34,9 @@ export default function FeaturedWarp({ items }: { items: WarpItem[] }) {
     footer: p.client,
     detail: "none",
     numeral: ["#ffffff", "#ff8a5c"],
-    glow: "#ff5a1f",
+    glow: "#ff7a45",
     image: p.cover,
+    video: p.video,
     mesh: ["#1a0a04", "#3a1206", "#0b0b0b", "#ff5a1f"],
   })), [items]);
 
@@ -48,7 +49,7 @@ export default function FeaturedWarp({ items }: { items: WarpItem[] }) {
           cards={cards}
           index={i}
           onIndexChange={setI}
-          background="#000000"
+          background="#f0f0f0"
           font={font}
           interval={4.2}
           step={1}

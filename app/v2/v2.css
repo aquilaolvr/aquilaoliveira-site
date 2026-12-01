@@ -168,3 +168,20 @@
   .v2-warp-cap{grid-template-columns:1fr}
   .v2-warp-cap .v2-emoji{display:none}
 }
+
+/* ---------- Reel com os vídeos atuais ---------- */
+.v2-reel-frame video{position:absolute;inset:0;opacity:0;transition:opacity .8s ease}
+.v2-reel-frame video.is-on{opacity:1}
+.v2-reel-frame .v2-over{z-index:3}
+.v2-reel-frame::after{z-index:2}
+.v2-reel-frame .v2-over a:hover strong{color:var(--acc)}
+.v2-reel-dots{position:absolute;z-index:3;right:clamp(18px,3vw,40px);bottom:clamp(16px,2.6vw,36px);display:flex;gap:8px}
+.v2-reel-dots button{width:28px;height:4px;border-radius:4px;background:rgba(255,255,255,.35);transition:background .3s,width .3s}
+.v2-reel-dots button.is-on{background:var(--w);width:44px}
+
+/* ---------- Seção clara (fundo do anel) ---------- */
+.v2-light{background:#f0f0f0;color:#0a0a0a;margin-top:18vh;padding-bottom:12vh;--line:rgba(0,0,0,.15);--dim:rgba(0,0,0,.58)}
+.v2-light .v2-warp-stage{border-radius:0;margin:0 calc(var(--g) * -1)}
+.v2-light .v2-pill{border-color:#0a0a0a;background:#f0f0f0;color:#0a0a0a}
+.v2-light .v2-pill:hover{background:#0a0a0a;color:#f0f0f0}
+.v2-light + .v2-section{padding-top:18vh}
