@@ -1,6 +1,7 @@
 import Link from "next/link";
 import FeaturedWarp from "@/components/v2/FeaturedWarp";
 import Reel from "@/components/v2/Reel";
+import ZeroList from "@/components/v2/ZeroList";
 import Tile from "@/components/v2/Tile";
 import { getPublished } from "@/lib/projects";
 import { CAT_EMOJI } from "@/lib/tags";
@@ -43,6 +44,17 @@ export default async function HomeV2() {
         <FeaturedWarp items={withClip.map(p => ({
           slug: p.slug, title: p.title ?? "", client: p.client ?? "", role: p.role ?? "", year: p.year ?? "",
           cover: p.cover_url ?? "", video: p.clip_webm_url ?? p.clip_mp4_url ?? undefined,
+          emoji: CAT_EMOJI[p.category ?? ""] ?? "🎞️",
+        }))} />
+      </section>
+
+      {/* Projetos no estilo da ZERO: emoji + card de largura total com o vídeo tocando */}
+      <section className="v2-section">
+        <h2 className="v2-statement-xl">CADA PROJETO, UMA HISTÓRIA.</h2>
+        <ZeroList items={featured.filter(p => p.cover_url).map(p => ({
+          slug: p.slug, title: p.title ?? "", client: p.client ?? "",
+          line: (p.role ?? p.title ?? "").split("·")[0].trim(),
+          cover: p.cover_url!, video: p.clip_mp4_url ?? p.clip_webm_url ?? undefined,
           emoji: CAT_EMOJI[p.category ?? ""] ?? "🎞️",
         }))} />
       </section>
