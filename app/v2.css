@@ -244,22 +244,15 @@
 .v2-num{display:flex;flex-direction:column;gap:10px;min-width:0}
 .v2-num strong{font-weight:500;font-size:clamp(44px,6vw,96px);line-height:.9;letter-spacing:-.04em;color:var(--acc)}
 
-/* ---------- Rádio ---------- */
-.v2-radio{position:fixed;z-index:75;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;max-width:min(320px,calc(100vw - 32px))}
-.v2-radio-yt{width:200px;height:113px;border-radius:12px;overflow:hidden;background:#111;display:none}
-.v2-radio.is-open .v2-radio-yt{display:block}
-.v2-radio-yt iframe{display:block;width:200px;height:113px}
-.v2-radio-bar{display:flex;align-items:center;gap:4px;background:rgba(10,10,10,.85);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:5px 8px 5px 5px;color:#fff}
-.v2-radio-bar button{color:#fff}
-.v2-radio-play{width:36px;height:36px;border-radius:50%;background:var(--acc);color:#000!important;display:grid;place-items:center;font-size:13px;flex:none}
-.v2-radio-info{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:0 8px;min-width:0;text-align:left}
-.v2-radio-info .v2-mono{font-size:10px;color:var(--acc)}
-.v2-radio-now{font-size:12px;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.v2-radio-next{width:30px;height:30px;border-radius:50%;flex:none;opacity:.8}
-.v2-eq{display:flex;gap:2px;align-items:flex-end;height:14px}
-.v2-eq i{width:3px;background:#000;animation:v2-eq .9s ease-in-out infinite}
-.v2-eq i:nth-child(2){animation-delay:.2s}.v2-eq i:nth-child(3){animation-delay:.4s}
-@keyframes v2-eq{0%,100%{height:4px}50%{height:14px}}
+/* ---------- Rádio: só o botão do alto-falante ---------- */
+.v2-radio{position:fixed;z-index:75;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+.v2-radio-yt{position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
+.v2-radio-play{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:rgba(10,10,10,.8);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.22)!important;color:#fff!important;transition:background .2s,color .2s,transform .2s}
+.v2-radio-play:hover{transform:scale(1.06)}
+.v2-radio.is-on .v2-radio-play{background:var(--acc);color:#000!important;border-color:var(--acc)!important}
+.v2-wave{animation:v2-wave 1.4s ease-in-out infinite}
+.v2-wave2{animation-delay:.25s}
+@keyframes v2-wave{50%{opacity:.25}}
 
 /* ---------- Texto corrido ---------- */
 .v2-lede{font-size:clamp(24px,3.2vw,48px);line-height:1.08;letter-spacing:-.03em;font-weight:500;margin:0;max-width:26ch}

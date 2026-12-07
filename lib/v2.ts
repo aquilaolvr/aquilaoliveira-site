@@ -62,6 +62,6 @@ export const HIGHLIGHTS: { valor: string; rotulo: string; fonte: string; validad
  * Navegadores só deixam tocar som depois do primeiro clique/toque do visitante: a rádio começa nesse momento.
  */
 export const RADIO: { youtubePlaylist: string; tracks: { src: string; title: string }[] } = {
-  youtubePlaylist: "PLK_Sd0t0pan6hPy_FVIZBXrWqijyrKnEK",
+  youtubePlaylist: "https://youtube.com/playlist?list=PLOWI2mQMQmYc", // R&B, hip-hop e neo soul
   tracks: [],
 };

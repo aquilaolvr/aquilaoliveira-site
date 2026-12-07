@@ -5,19 +5,21 @@ type YTPlayer = { playVideo(): void; pauseVideo(): void; nextVideo(): void; setV
 declare global { interface Window { YT?: { Player: new (el: HTMLElement, o: object) => YTPlayer; PlayerState: { PLAYING: number } }; onYouTubeIframeAPIReady?: () => void } }
 
 /** Aceita link de playlist do YouTube ou só o ID. */
+/** Volume da rádio (0 a 100). */
+const VOLUME = 100;
+
 function playlistId(v: string) {
   const m = v.match(/[?&]list=([\w-]+)/);
   return m ? m[1] : v.trim();
 }
 
 /**
- * Rádio Áquila: começa no primeiro clique/toque da pessoa no site (antes disso o navegador não deixa tocar som).
- * Com faixas próprias usa <audio>; senão, a playlist do YouTube num mini player visível no canto.
+ * Rádio: começa no primeiro clique/toque da pessoa no site (antes disso o navegador não deixa tocar som).
+ * Na tela fica só um botão com o alto-falante: clicou, pausa; clicou de novo, volta a tocar.
+ * Com faixas próprias usa <audio>; senão, a playlist do YouTube num player escondido.
  */
 export default function Radio({ youtubePlaylist, tracks }: { youtubePlaylist: string; tracks: { src: string; title: string }[] }) {
   const [on, setOn] = useState(false);
-  const [title, setTitle] = useState("");
-  const [open, setOpen] = useState(false);
   const [i, setI] = useState(0);
   const audio = useRef<HTMLAudioElement>(null);
   const host = useRef<HTMLDivElement>(null);
@@ -30,12 +32,12 @@ export default function Radio({ youtubePlaylist, tracks }: { youtubePlaylist: st
     if (!host.current || yt.current || !list) return;
     const make = () => {
       yt.current = new window.YT!.Player(host.current!, {
-        width: 200, height: 113, host: "https://www.youtube-nocookie.com",
+        width: 1, height: 1, host: "https://www.youtube-nocookie.com",
         playerVars: { listType: "playlist", list, autoplay: 1, controls: 0, playsinline: 1, rel: 0 },
         events: {
-          onReady: (e: { target: YTPlayer }) => { e.target.setVolume(45); e.target.playVideo(); },
+          onReady: (e: { target: YTPlayer }) => { e.target.setVolume(VOLUME); e.target.playVideo(); },
           onStateChange: (e: { data: number; target: YTPlayer }) => {
-            if (e.data === window.YT!.PlayerState.PLAYING) { setOn(true); setTitle(e.target.getVideoData().title ?? ""); }
+            if (e.data === window.YT!.PlayerState.PLAYING) setOn(true);
           },
         },
       });
@@ -50,9 +52,9 @@ export default function Radio({ youtubePlaylist, tracks }: { youtubePlaylist: st
   };
 
   const play = () => {
-    if (useAudio) { const a = audio.current; if (a) { a.volume = 0.45; a.play().then(() => setOn(true)).catch(() => {}); } }
+    if (useAudio) { const a = audio.current; if (a) { a.volume = VOLUME / 100; a.play().then(() => setOn(true)).catch(() => {}); } }
     else if (yt.current) { yt.current.playVideo(); setOn(true); }
-    else { setOpen(true); startYT(); }
+    else startYT();
   };
   const pause = () => {
     if (useAudio) audio.current?.pause(); else yt.current?.pauseVideo();
@@ -80,22 +82,20 @@ export default function Radio({ youtubePlaylist, tracks }: { youtubePlaylist: st
   useEffect(() => { if (useAudio && on) audio.current?.play().catch(() => {}); }, [i]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!useAudio && !list) return null;
-  const now = useAudio ? tracks[i]?.title : title;
 
   return (
-    <div className={`v2-radio${open ? " is-open" : ""}${on ? " is-on" : ""}`}>
+    <div className={`v2-radio${on ? " is-on" : ""}`}>
       {useAudio && <audio ref={audio} src={tracks[i]?.src} onEnded={next} preload="none" />}
-      {!useAudio && <div className="v2-radio-yt"><div ref={host} /></div>}
-      <div className="v2-radio-bar">
-        <button className="v2-radio-play" onClick={() => { started.current = true; on ? pause() : play(); }} aria-label={on ? "Pausar rádio" : "Tocar rádio"}>
-          {on ? <span className="v2-eq" aria-hidden><i /><i /><i /></span> : "▶"}
-        </button>
-        <button className="v2-radio-info" onClick={() => setOpen(o => !o)} aria-expanded={open}>
-          <span className="v2-mono">Rádio Áquila</span>
-          <span className="v2-radio-now">{now || (on ? "tocando" : "trilhas dos trabalhos")}</span>
-        </button>
-        <button className="v2-radio-next" onClick={next} aria-label="Próxima faixa">⏭</button>
-      </div>
+      {!useAudio && <div className="v2-radio-yt" aria-hidden><div ref={host} /></div>}
+      <button className="v2-radio-play" onClick={() => { started.current = true; on ? pause() : play(); }}
+        aria-label={on ? "Pausar música" : "Tocar música"} aria-pressed={on} title={on ? "Pausar música" : "Tocar música"}>
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <path d="M11 5 6 9H3v6h3l5 4V5z" fill="currentColor" />
+          {on
+            ? <><path className="v2-wave" d="M15.5 8.5a5 5 0 0 1 0 7" /><path className="v2-wave v2-wave2" d="M18.5 5.5a9 9 0 0 1 0 13" /></>
+            : <><path d="m16 9 5 6" /><path d="m21 9-5 6" /></>}
+        </svg>
+      </button>
     </div>
   );
 }
