@@ -342,3 +342,4 @@
   .mk-grid{grid-template-columns:repeat(2,1fr)}
 }
 @media print{.mk{width:100%;padding:0}.mk-row{break-inside:avoid}}
+.v2-radio:not(.is-playing) .v2-wave{animation:none}
