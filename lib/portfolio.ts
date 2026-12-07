@@ -1,0 +1,53 @@
+/** Página /portfolio: espelho do portfólio do Instagram (@aquilaolvr).
+ *  Para atualizar: troque as fotos em public/media/portfolio/ e os números aqui. */
+export type PortItem = { img: string; likes: string; video?: boolean };
+export type PortSection = { title: string; text?: string; items: PortItem[] };
+
+const img = (n: string) => `/media/portfolio/${n}.webp`;
+
+export const PORTFOLIO = {
+  name: "ÁQUILA",
+  emoji: "👾",
+  handle: "aquilaolvr",
+  instagram: "https://www.instagram.com/aquilaolvr/",
+  cover: img("trajetoria-1"), // a capa do Instagram é um vídeo; aqui vai a foto da mesma gravação
+  bio: "Áquila Oliveira é Diretor Criativo com mais de 10 anos de carreira no mercado audiovisual, especializado em desenvolver soluções criativas e estratégicas para campanhas políticas, publicitárias, institucionais e videoclipes. Além da liderança criativa e operacional, possui expertise técnica como Editor de vídeos, Motion Designer e especialista em direção de fotografia e gestão de projetos e equipes.",
+  sections: [
+    { title: "Trajetória", items: [
+      { img: img("trajetoria-1"), likes: "10 mil", video: true },
+      { img: img("trajetoria-2"), likes: "753", video: true },
+      { img: img("trajetoria-3"), likes: "304" },
+      { img: img("trajetoria-4"), likes: "270" },
+      { img: img("trajetoria-5"), likes: "122" },
+    ] },
+    { title: "Trabalhos anteriores",
+      text: "Reconhecido por transformar ideias em produções impactantes e experiências visuais memoráveis, Áquila já colaborou com grandes marcas como TV Globo, Devassa, Gotemburgo Volvo, UniFTC e AFROPUNK BA, bem como em projetos musicais para Xandy Harmonia, Parangolé e Olodum. Ao lado de sua equipe especializada, atua conectando marcas e públicos de forma autêntica e inovadora, garantindo qualidade e eficiência em cada entrega.",
+      items: [
+        { img: img("trabalhos-1"), likes: "388" },
+        { img: img("trabalhos-2"), likes: "220", video: true },
+        { img: img("trabalhos-3"), likes: "100" },
+        { img: img("trabalhos-4"), likes: "87" },
+        { img: img("trabalhos-5"), likes: "237" },
+      ] },
+    { title: "Viagens", items: [
+      { img: img("viagens-1"), likes: "210" },
+      { img: img("viagens-2"), likes: "122" },
+      { img: img("viagens-3"), likes: "138" },
+      { img: img("viagens-4"), likes: "116" },
+      { img: img("viagens-5"), likes: "191" },
+    ] },
+    { title: "Bastidores", items: [
+      { img: img("bastidores-1"), likes: "388" },
+      { img: img("bastidores-2"), likes: "279" },
+      { img: img("bastidores-3"), likes: "249", video: true },
+      { img: img("bastidores-4"), likes: "160" },
+      { img: img("bastidores-5"), likes: "168", video: true },
+    ] },
+  ] as PortSection[],
+  insights: [
+    { value: "3,3 mil", label: "Total de seguidores" },
+    { value: "44", label: "Posts publicados" },
+    { value: "Dez 2015", label: "Data de entrada" },
+  ],
+  contact: { email: "contato@aquilaoliveira.com", site: "aquilaoliveira.com" },
+};

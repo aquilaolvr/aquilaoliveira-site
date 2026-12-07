@@ -39,6 +39,7 @@ export default function Nav() {
           <Link href="/">Início</Link>
           <Link href="/trabalhos">Trabalhos</Link>
           <Link href="/sobre">Sobre</Link>
+          <Link href="/portfolio">Portfólio</Link>
           <Link href="/#contato">Contato</Link>
         </nav>
         <div className="v2-menu-foot v2-mono">
