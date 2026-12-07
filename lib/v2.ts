@@ -55,3 +55,13 @@ export const HIGHLIGHTS: { valor: string; rotulo: string; fonte: string; validad
   { valor: "5 edições", rotulo: "do AFROPUNK Brasil, de 2022 a 2026", fonte: "portfólio", validado: true },
   { valor: "No mesmo dia", rotulo: "cobertura com entrega para marcas e festivais", fonte: "portfólio: Budweiser, Seda, UniFTC, Bloco da Anitta", validado: true },
 ];
+
+/**
+ * Rádio do site. Por enquanto toca uma playlist do YouTube (cole o link ou o ID em `youtubePlaylist`).
+ * No futuro: liste as suas trilhas em `tracks` (arquivos em public/media/audio/) e elas têm prioridade.
+ * Navegadores só deixam tocar som depois do primeiro clique/toque do visitante: a rádio começa nesse momento.
+ */
+export const RADIO: { youtubePlaylist: string; tracks: { src: string; title: string }[] } = {
+  youtubePlaylist: "",
+  tracks: [],
+};

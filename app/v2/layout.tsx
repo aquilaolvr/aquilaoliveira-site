@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Inter_Tight, JetBrains_Mono } from "next/font/google";
 import Nav from "@/components/v2/Nav";
+import Radio from "@/components/v2/Radio";
+import { RADIO } from "@/lib/v2";
 import "./v2.css";
 
 // Versão 2 (protótipo): grotesca grande + mono para as legendas.
@@ -14,6 +16,7 @@ export default function V2Layout({ children }: { children: React.ReactNode }) {
     <div className={`v2 ${sans.variable} ${mono.variable}`}>
       <Nav />
       {children}
+      <Radio youtubePlaylist={RADIO.youtubePlaylist} tracks={RADIO.tracks} />
     </div>
   );
 }
