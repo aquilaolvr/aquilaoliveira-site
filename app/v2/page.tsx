@@ -2,8 +2,8 @@ import Link from "next/link";
 import FeaturedWarp from "@/components/v2/FeaturedWarp";
 import Reel from "@/components/v2/Reel";
 import ZeroList from "@/components/v2/ZeroList";
-import Tile from "@/components/v2/Tile";
 import { getPublished } from "@/lib/projects";
+import seed from "@/lib/seed-projects.json";
 import { CAT_EMOJI } from "@/lib/tags";
 
 export const revalidate = 60;
@@ -13,8 +13,8 @@ export default async function HomeV2() {
   const featured = all.filter(p => p.featured);
   const withClip = all.filter(p => p.clip_mp4_url || p.clip_webm_url);
   const strip = all.filter(p => p.cover_url).slice(0, 14);
-  const pool = featured.filter(p => !withClip.includes(p)).concat(all.filter(p => !p.featured)).slice(0, 3);
-  const clients = Array.from(new Set(all.map(p => p.client).filter(Boolean) as string[])).slice(0, 24);
+  // clientes do currículo inteiro (inclui trabalhos ainda em rascunho, que são públicos no portfólio em PDF)
+  const clients = Array.from(new Set((seed as { client: string | null }[]).map(p => p.client).filter(Boolean) as string[])).slice(0, 24);
 
   return (
     <main className="v2-page">
@@ -59,16 +59,9 @@ export default async function HomeV2() {
         }))} />
       </section>
 
-      {/* Segunda leva */}
-      <section className="v2-section">
-        <h2 className="v2-statement-xl">TRABALHO QUE FUNCIONA.</h2>
-        <div className="v2-row3">
-          {pool.map(p => <Tile key={p.slug} p={p} size="s" />)}
-        </div>
-        <div className="v2-center">
-          <Link href="/v2/trabalhos" className="v2-pill v2-pill-big">Ver todas as {all.length} obras →</Link>
-        </div>
-      </section>
+      <div className="v2-center v2-cta">
+        <Link href="/v2/trabalhos" className="v2-pill v2-pill-big">Ver todos os trabalhos →</Link>
+      </div>
 
       {/* Clientes */}
       <section className="v2-section v2-clients">

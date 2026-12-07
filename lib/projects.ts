@@ -4,7 +4,8 @@ import { hasSupabase } from "./env";
 import { publicClient } from "./supabase/server";
 import type { Project } from "./types";
 
-const SEED = (seed as unknown as Project[]);
+// Sem banco, o site usa os dados de exemplo — mas só os publicados (rascunhos ficam para o painel).
+const SEED = (seed as unknown as Project[]).filter(p => p.status === "publicado");
 
 /** Só as colunas que o site público usa (menos dados trafegando). */
 const PUBLIC_COLUMNS = "slug, number, title, client, category, subgroup, role, year, description, cover_url, clip_mp4_url, clip_webm_url, stills, video_url, results, featured, sort_order, status, updated_at, published_at";

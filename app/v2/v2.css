@@ -195,3 +195,4 @@
 .v2-zero-card::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.6),transparent 40%);pointer-events:none}
 .v2-zero-over{position:absolute;z-index:2;left:clamp(18px,3vw,40px);bottom:clamp(18px,3vw,40px);right:20px;display:flex;flex-direction:column;gap:8px}
 .v2-zero-over strong{font-weight:500;text-transform:uppercase;font-size:clamp(18px,1.9vw,30px);line-height:1.05;max-width:24ch}
+.v2-cta{margin-top:12vh}
