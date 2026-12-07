@@ -67,8 +67,14 @@ contam do zero. Quem pede "reduzir movimento" no sistema vê tudo parado.
 preenche o site sozinho — sem precisar mexer em `projetos.ts`:
 
 1. **Fonte** — a primeira que existir:
-   - **Notion** (recomendado, funciona sozinho no GitHub): crie uma integração em notion.so/my-integrations,
-     compartilhe o banco com ela e salve `NOTION_TOKEN` e `NOTION_DATABASE_ID` nos secrets do GitHub.
+   - **Notion** (recomendado, funciona sozinho no GitHub): o banco "RELATÓRIO PROJETOS 2026"
+     (ID `2fd0061594cf80bdbc8dc8a41e19ee3d`). Crie uma integração em notion.so/my-integrations,
+     conecte o banco a ela (••• → Conexões) e salve `NOTION_TOKEN` e `NOTION_DATABASE_ID` nos secrets do GitHub.
+     **Só vai pro site o que tiver "Publicar no site" marcado** — o resto do banco (valores, custos,
+     descrição, demandas internas) nunca é lido para o site. Colunas do site no banco: Título no site,
+     Cliente no site, Função no site, Frente no site, YouTube, Capa, Destaque na Home (todas opcionais;
+     vazias usam Título de demanda, Cliente, Tipo de serviço e Data de início) e "Fila do site", que o
+     robô preenche com "Operador: subir" ou "No site" (o seu Status não é tocado).
    - **Arquivo do banco**: exporte como `dados/projetos.sql` (INSERTs do MySQL/phpMyAdmin/SQLite) ou
      `dados/projetos.db` (SQLite) e rode `npm run projetos` no seu computador. Esses arquivos ficam
      fora do Git porque o repositório é público. Modelo de colunas em `dados/exemplo.sql`.
@@ -83,7 +89,7 @@ preenche o site sozinho — sem precisar mexer em `projetos.ts`:
 4. **Fila do operador** — `FILA-OPERADOR.md` lista o que falta subir (vídeo com o caminho do arquivo,
    capa, loop dos destaques) e os vídeos achados no canal para conferir. No GitHub ela vira a issue
    "Fila do operador" (com a variável `OPERADOR_GITHUB`, o operador é marcado e recebe por e-mail).
-   No Notion, a coluna `Status` vira "Operador: subir" ou "No site".
+   No Notion, a coluna `Fila do site` vira "Operador: subir" ou "No site", e o link achado no canal vai para `YouTube`.
 
 O resultado vai para `src/data/projetos-auto.json`. O que está escrito à mão em `projetos.ts` sempre ganha.
 Custo: zero (Node sem pacotes, API grátis do Notion, ~1 unidade de cota do YouTube por 50 vídeos).

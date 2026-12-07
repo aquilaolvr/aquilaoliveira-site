@@ -72,12 +72,29 @@ async function lerNotion(): Promise<Registro[]> {
     const j = await res.json();
     for (const pg of j.results) {
       const linha: Linha = {};
-      for (const [nome, p] of Object.entries<any>(pg.properties)) linha[nome] = valorNotion(p);
+      for (const [nome, p] of Object.entries<any>(pg.properties))
+        linha[nome] = p.type === "relation" ? await titulosRelacionados(p.relation, H) : valorNotion(p);
       out.push({ linha, notionId: pg.id, notionProps: pg.properties });
     }
     cursor = j.has_more ? j.next_cursor : undefined;
   } while (cursor);
   return out;
+}
+
+/** Relações (ex.: Cliente) vêm só com IDs → busca o título de cada página uma vez. */
+const cacheTitulos = new Map<string, string>();
+async function titulosRelacionados(rel: { id: string }[], H: Record<string, string>) {
+  const nomes: string[] = [];
+  for (const { id } of rel ?? []) {
+    if (!cacheTitulos.has(id)) {
+      const res = await fetch(`https://api.notion.com/v1/pages/${id}`, { headers: H });
+      const pg = res.ok ? await res.json() : null;
+      const tit = pg && Object.values<any>(pg.properties).find((x) => x.type === "title");
+      cacheTitulos.set(id, tit ? valorNotion(tit) as string : "");
+    }
+    if (cacheTitulos.get(id)) nomes.push(cacheTitulos.get(id)!);
+  }
+  return nomes.join(", ");
 }
 
 function valorNotion(p: any): unknown {
@@ -140,7 +157,7 @@ function adivinharCat(texto: string): { cat: Cat; sub: Sub } {
   const t = semAcento(texto).toLowerCase();
   if (/clipe|videoclipe|music video/.test(t)) return { cat: "tv", sub: "clipe" };
   if (/televis|programa|\btv\b|rede bahia|globo/.test(t)) return { cat: "tv", sub: "televisao" };
-  if (/tempo real|real time|cobertura|mesmo dia|aftermovie|show|festa|bloco/.test(t)) return { cat: "eventos", sub: "cobertura" };
+  if (/tempo real|real time|cobertura|mesmo dia|aftermovie|evento|show|festa|bloco/.test(t)) return { cat: "eventos", sub: "cobertura" };
   if (/festival|divulga/.test(t)) return { cat: "eventos", sub: "divulgacao" };
   if (/campanha eleitoral|mandato|vereador|deputad|candidat|eleic|politic/.test(t)) return { cat: "politica", sub: "politica" };
   if (/document/.test(t)) return { cat: "publicidade", sub: "doc" };
@@ -155,16 +172,20 @@ type Item = { a: Auto; r?: Registro; arquivo: string; capaUrl: string; publicar:
 
 function paraProjeto(r: Registro): Item | null {
   const l = r.linha;
-  const t = campo(l, "titulo", "title", "nome", "projeto", "name", "t");
+  const t = campo(l, "titulo no site", "titulo", "titulo de demanda", "title", "nome", "projeto", "name", "t");
   if (!t) return null;
-  const pub = campo(l, "publicar", "no site", "site", "publico_site", "publish");
+  const pub = campo(l, "publicar no site", "publicar", "no site", "publico_site", "publish");
   const status = campo(l, "status", "situacao");
-  const publicar = pub ? sim(pub) : !/rascunho|privad|nao publicar|arquivad|cancelad/i.test(semAcento(status));
+  // No Notion só vai pro site o que tiver "Publicar no site" marcado (o banco tem demandas internas).
+  const publicar = usaNotion ? sim(pub) : pub ? sim(pub) : !/rascunho|privad|nao publicar|arquivad|cancelad/i.test(semAcento(status));
 
   const idInformado = campo(l, "slug", "id_site", "endereco", "id");
+  // (o ID automático do Notion é número → é ignorado e o endereço sai do título)
   // id numérico do banco não serve como endereço → usa o título
   const id = idInformado && !/^\d+$/.test(idInformado) ? slug(idInformado) : slug(t);
-  const manual = MANUAL.find((m) => m.id === id || chave(m.t) === chave(t));
+  // mesmo projeto já escrito à mão? (endereço igual, título igual, ou mesmas palavras ignorando "clipe", "vídeo", "oficial"…)
+  const sem = (x: string) => [...new Set(palavras(x))].sort().join(" ");
+  const manual = MANUAL.find((m) => m.id === id || chave(m.t) === chave(t)) ?? MANUAL.find((m) => sem(m.t) !== "" && sem(m.t) === sem(t));
 
   const a: Auto = { id: manual?.id ?? id };
   const yt = campo(l, "youtube", "link youtube", "link", "url", "video", "video_url", "link_video");
@@ -174,10 +195,10 @@ function paraProjeto(r: Registro): Item | null {
   if (vimeo) a.vimeo = vimeo[1];
 
   if (!manual) {
-    const client = campo(l, "cliente", "client", "marca", "artista", "empresa", "contratante");
-    const rolePt = campo(l, "funcao", "role", "descricao", "servico", "entrega", "o que fiz");
+    const client = campo(l, "cliente no site", "cliente", "cliente 1", "client", "marca", "artista", "empresa", "contratante");
+    const rolePt = campo(l, "funcao no site", "funcao", "role", "tipo de servico", "servico", "o que fiz"); // "Descrição" fica de fora: é anotação interna
     const roleEn = campo(l, "funcao_en", "role_en", "descricao_en", "english");
-    const catTxt = campo(l, "categoria", "frente", "cat", "category");
+    const catTxt = campo(l, "frente no site", "categoria", "frente", "cat", "category");
     const subTxt = campo(l, "subcategoria", "sub", "tipo", "formato", "type");
     const palpite = adivinharCat([catTxt, subTxt, t, client, rolePt].join(" "));
     const cat = CAT_NOMES[chave(catTxt)] ?? palpite.cat;
@@ -185,10 +206,10 @@ function paraProjeto(r: Registro): Item | null {
     Object.assign(a, {
       n: campo(l, "numero", "n", "codigo") || undefined,
       t, client: client || t, cat, sub,
-      role: { pt: rolePt || (SUBS_PT[sub] ?? ""), en: roleEn || rolePt || "" },
-      y: campo(l, "ano", "year", "periodo", "data", "date"),
+      role: { pt: rolePt || (SUBS_PT[sub] ?? ""), en: roleEn || rolePt || (SUBS_PT[sub] ?? "") },
+      y: campo(l, "ano", "year", "periodo", "data", "date", "data de inicio", "data de termino"),
     });
-    if (sim(campo(l, "destaque", "feat", "home", "featured"))) a.feat = true;
+    if (sim(campo(l, "destaque na home", "destaque", "feat", "home", "featured"))) a.feat = true;
     const clip = campo(l, "loop", "clip");
     if (clip) a.clip = clip.replace(/\.mp4$/i, "");
   }
@@ -201,7 +222,7 @@ function paraProjeto(r: Registro): Item | null {
 
   return {
     a, r, publicar, manual: !!manual,
-    arquivo: campo(l, "arquivo", "caminho", "path", "arquivo_video", "pasta", "file"),
+    arquivo: campo(l, "arquivo", "arquivos", "caminho", "path", "arquivo_video", "pasta", "file"),
     capaUrl: campo(l, "capa", "cover", "thumb", "imagem", "image"),
   };
 }
@@ -366,7 +387,7 @@ if (md !== mdSemData) writeFileSync(FILA, md);
 
 /* ---------------- Notion: marcar status ---------------- */
 if (usaNotion) {
-  const prop = env.NOTION_STATUS_PROP || "Status";
+  const prop = env.NOTION_STATUS_PROP || "Fila do site"; // coluna própria — não mexe no Status do seu fluxo
   const H = { Authorization: `Bearer ${env.NOTION_TOKEN}`, "Notion-Version": "2022-06-28", "Content-Type": "application/json" };
   const pend = new Set(tarefas.map((t) => t.id));
   for (const it of porId.values()) {
