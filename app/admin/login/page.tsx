@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { browserClient } from "@/lib/supabase/browser";
+import { criarAcesso } from "./actions";
 
 const CLIPS = ["olodum", "festival-de-verao", "afropunk-brasil", "festival-de-verao-uniftc", "salesiano"];
 
@@ -27,7 +28,7 @@ function LoginForm() {
   const router = useRouter();
   const params = useSearchParams();
   const erroUrl = params.get("erro");
-  const [mode, setMode] = useState<"login" | "reset">("login");
+  const [mode, setMode] = useState<"login" | "reset" | "novo">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
@@ -54,6 +55,10 @@ function LoginForm() {
     e.preventDefault(); setBusy(true); setMsg(null);
     let error: { message: string } | null = null;
     try {
+      if (mode === "novo") {
+        const r = await criarAcesso(email.trim());
+        if (r.config) { setBusy(false); setMsg({ kind: "err", text: URL_MSG.config }); return; }
+      }
       ({ error } = await browserClient().auth.resetPasswordForEmail(email.trim(), {
         redirectTo: `${location.origin}/admin/auth/callback?next=/admin/redefinir`,
       }));
@@ -62,16 +67,20 @@ function LoginForm() {
     // mesma resposta para e-mail existente ou não (não revela quem é operador)
     setMsg(error && !error.message.toLowerCase().includes("not found")
       ? { kind: "err", text: traduz(error.message) }
-      : { kind: "ok", text: "Se este e-mail for de um operador, chega um link para criar uma nova senha em instantes." });
+      : { kind: "ok", text: mode === "novo"
+          ? "Se este e-mail estiver na lista de operadores, chega um link para criar a sua senha em instantes. Veja também o spam."
+          : "Se este e-mail for de um operador, chega um link para criar uma nova senha em instantes." });
   }
 
   return (
     <div className="op-card">
       <div className="op-brand"><span className="op-dot" /> Áquila Oliveira</div>
-      <h1>{mode === "login" ? <>Área do <em>operador</em></> : <>Recuperar <em>senha</em></>}</h1>
+      <h1>{mode === "login" ? <>Área do <em>operador</em></> : mode === "novo" ? <>Primeiro <em>acesso</em></> : <>Recuperar <em>senha</em></>}</h1>
       <p className="op-lead">{mode === "login"
         ? "Entre para revisar rascunhos, gerar thumbs e publicar projetos."
-        : "Digite o seu e-mail de operador. Enviamos um link para criar uma senha nova."}</p>
+        : mode === "novo"
+          ? "Digite o e-mail que o Áquila liberou para você. Enviamos um link para você criar a sua senha."
+          : "Digite o seu e-mail de operador. Enviamos um link para criar uma senha nova."}</p>
 
       <form onSubmit={mode === "login" ? login : reset} noValidate>
         <label className="op-field">
@@ -96,7 +105,7 @@ function LoginForm() {
         )}
 
         <button className="op-submit" disabled={busy || blocked || !email || (mode === "login" && !password)}>
-          {busy ? <span className="op-spin" aria-label="Carregando" /> : mode === "login" ? "Entrar" : "Enviar link"}
+          {busy ? <span className="op-spin" aria-label="Carregando" /> : mode === "login" ? "Entrar" : mode === "novo" ? "Criar meu acesso" : "Enviar link"}
         </button>
 
         {msg && <p className={msg.kind === "err" ? "op-err" : "op-ok"} role="alert">{msg.text}</p>}
@@ -104,7 +113,10 @@ function LoginForm() {
 
       <div className="op-foot">
         {mode === "login"
-          ? <button type="button" onClick={() => { setMode("reset"); setMsg(null); }}>Esqueci a senha →</button>
+          ? <span className="op-foot-links">
+              <button type="button" onClick={() => { setMode("reset"); setMsg(null); }}>Esqueci a senha →</button>
+              <button type="button" onClick={() => { setMode("novo"); setMsg(null); }}>Primeiro acesso →</button>
+            </span>
           : <button type="button" onClick={() => { setMode("login"); setMsg(null); }}>← Voltar para o login</button>}
         <Link href="/">Ver o site ↗</Link>
       </div>

@@ -157,7 +157,7 @@ de modelo se houver recusa.
 
 **Entrar:** `/admin/login` — mostrar/esconder senha, aviso de Caps Lock, lembra o último e-mail.
 **Esqueci a senha** envia um link por e-mail → `/admin/redefinir`.
-Quem pode entrar: usuário criado no Supabase **e** e-mail listado em `ADMIN_EMAILS`.
+Quem pode entrar: e-mail listado em `ADMIN_EMAILS`. **Novo operador:** coloque o e-mail em `ADMIN_EMAILS` (Netlify) e peça para a pessoa clicar em **Primeiro acesso** em `/admin/login` — chega um link para ela criar a senha (não precisa criar o usuário no Supabase à mão).
 
 **Lista de projetos** — agrupada em *Falharam*, *Processando*, *Rascunhos* e *Publicados*.
 A página se atualiza sozinha enquanto algo processa.
