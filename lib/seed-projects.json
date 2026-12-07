@@ -26,6 +26,31 @@
     "description": "Toda a cenografia audiovisual do espetáculo Em busca da Flor do Sertão, do Pipocando Arte (Escola SESI): uma tela central e duas laterais de estandartes, acompanhando a dramaturgia, os 18 números musicais e as passagens entre os atos, ao vivo, em 4 e 5 de dezembro de 2026, no SESI Casa Branca. A linguagem é a xilogravura em movimento: o cordel encontra o recorte de papel em alto-relevo e a animação se move como papel em stop-motion, pensada para o mapeamento. Três atos, três universos de cor: Eu me reconheço (manhã), Eu me transformo (tarde, o tempo do cangaço) e Eu floresço (noite, até a flor do mandacaru se acender). Em números: 18 números musicais, 4 universos visuais, 3 superfícies de projeção, 90 vídeos ao vivo e cerca de 30 peças criadas nos ensaios. Ficha técnica: Áquila Oliveira (direção criativa, direção de arte e desenvolvimento audiovisual), Caetano Travassos / VJKAE (participação criativa e direção técnica: montagem, mapeamento e operação), Caputo (participação criativa e criação audiovisual de loops). Fotos: @aquilaolvr. Em 2025, Áquila já havia assinado a projeção mapeada do Pipocando Arte."
   },
   {
+    "slug": "festa-literaria-negra-e-indigena",
+    "number": "03.14",
+    "title": "Festa Literária de Arte e Literatura Negra e Indígena Infantojuvenil",
+    "client": "Festa Literária de Arte e Literatura Negra e Indígena Infantojuvenil",
+    "category": "eventos",
+    "subgroup": "cobertura",
+    "role": "Aftermovie e vídeos de cada dia (1º e 2º dia)",
+    "role_en": "Aftermovie and daily recap videos",
+    "year": null,
+    "cover_url": "/media/images/projetos/festa-literaria.webp",
+    "clip_mp4_url": "/media/video/festa-literaria.mp4",
+    "clip_webm_url": "/media/video/festa-literaria.webm",
+    "stills": [
+      "/media/images/projetos/festa-literaria-1.webp",
+      "/media/images/projetos/festa-literaria-2.webp"
+    ],
+    "video_url": "/media/video/festa-literaria-aftermovie.mp4",
+    "results": {},
+    "featured": true,
+    "sort_order": 0,
+    "status": "publicado",
+    "source": "manual",
+    "description": null
+  },
+  {
     "slug": "mosaico-baiano",
     "number": "02.01",
     "title": "Mosaico Baiano",
