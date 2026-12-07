@@ -3,6 +3,26 @@
 Cada tarefa abaixo é **um pedido separado**. Cole uma de cada vez numa sessão nova: sessões curtas gastam menos.
 Antes da 1ª tarefa, anexe o seu **SQL / esquema das tabelas** (a sessão não deve inventar estrutura).
 
+## Decisões já tomadas
+
+| Assunto | Decisão |
+|---|---|
+| Site (Next.js, painel, login) | **Netlify** (plano Personal, US$ 9/mês, já pago). Publica sozinho a cada merge na `main`. |
+| DNS do domínio | **Cloudflare grátis** (importa os registros sozinha; camada extra contra ataques). |
+| Hostinger | **Cancelar** — só depois do DNS migrado e testado (passo a passo no fim). |
+| Domínio | Continua no **Squarespace Domains** (ex-Google Domains). Renovação anual separada. |
+| E-mail | **Google Workspace** — não muda; só copiar os registros dele para a Cloudflare. |
+| Dados dos clientes | Ficam no **Supabase**. A proteção que mais pesa é lá: RLS por tabela, chaves fora do código e aprovação de operadores. A Cloudflare ajuda na porta de entrada, não substitui isso. |
+
+## Qual modelo usar
+
+| Tarefa | Modelo | Por quê |
+|---|---|---|
+| 1. Importar a base | **Sonnet** | Trabalho mecânico com o seu SQL |
+| 2. Aprovação de operadores | **Opus, esforço médio** + `/security-review` no fim | Acesso e segurança dos dados dos clientes |
+| 3. Lista com tag vermelha | **Sonnet** | Tela e filtros |
+| 4. Página de publicação | **Sonnet** | Formulário e página |
+
 ---
 
 ## Contexto (cole junto com qualquer tarefa)
@@ -84,6 +104,20 @@ Na edição do projeto (app/admin/projetos/[id]/):
 
 - Uma tarefa por sessão. Terminou, abra outra.
 - Mande o SQL e os detalhes **na primeira mensagem**; evite ir pedindo aos pouquinhos.
-- Tarefas 1, 3 e 4: modelo mais barato (Sonnet) dá conta.
-- Tarefa 2 (acesso e segurança): vale um modelo mais forte, ou pedir revisão de segurança no fim
-  (`/security-review`).
+- Siga a tabela "Qual modelo usar" lá em cima.
+- Na tarefa 2, termine sempre com `/security-review` antes de publicar.
+
+---
+
+## Mudar o DNS para a Cloudflare e cancelar a Hostinger (manual, sem código)
+
+1. Crie uma conta grátis em cloudflare.com → **Add a site** → `aquilaoliveira.com` → plano **Free**.
+2. A Cloudflare importa sozinha os registros que estão hoje na Hostinger. **Confira** se vieram:
+   - os do site (apontando para a Netlify);
+   - os do **Google Workspace**: MX, TXT do SPF, TXT do DKIM (`google._domainkey`) e o TXT de verificação do Google.
+   Se faltar algum, copie do hPanel (Hostinger → Domínios → DNS) antes de seguir.
+3. Nos registros do site (os que apontam para a Netlify), deixe a **nuvem cinza ("DNS only")**, para não brigar com o certificado da Netlify.
+4. No **Squarespace Domains**, troque os **nameservers** pelos dois que a Cloudflare mostrar.
+5. Espere **24 a 48 h**. Teste: o site abre com cadeado (https) e o Gmail recebe e-mail de fora.
+6. Na Netlify (Domain management), confira que o domínio aparece verificado e com certificado ativo.
+7. **Só então** cancele o plano de hospedagem da Hostinger.
