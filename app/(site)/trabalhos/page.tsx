@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import JsonLd from "@/components/JsonLd";
-import Shell from "@/components/v2/Shell";
+import Foot from "@/components/v2/Foot";
 import Gallery from "@/components/v2/Gallery";
 import { getPublished } from "@/lib/projects";
+import { setPhotos } from "@/lib/v2";
 import { OG_IMAGE, SITE_URL } from "@/lib/site";
 import { MAIN_FILTERS, MORE_FILTERS, TAGS, tagsOf } from "@/lib/tags";
 
@@ -21,7 +22,6 @@ export default async function Trabalhos() {
   const tags = TAGS.filter(t => used.has(t.key)).map(({ key, label }) => ({ key, label }));
 
   return (
-    <Shell>
     <main className="v2-page">
       <JsonLd data={{ "@context": "https://schema.org", "@type": "CollectionPage", name: "Trabalhos — Áquila Oliveira", url: `${SITE_URL}/trabalhos`,
         mainEntity: { "@type": "ItemList", numberOfItems: projects.length,
@@ -31,7 +31,7 @@ export default async function Trabalhos() {
         <p className="v2-mono v2-dim">Acervo 2014 — 2026 · {projects.length} obras · Salvador, BA</p>
       </section>
       <Gallery items={items} main={MAIN_FILTERS} more={MORE_FILTERS} tags={tags} />
+      <Foot imgs={setPhotos(projects).map(p => p.img)} />
     </main>
-    </Shell>
   );
 }

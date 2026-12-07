@@ -1,10 +1,10 @@
 import Link from "next/link";
 import JsonLd from "@/components/JsonLd";
-import Shell from "@/components/v2/Shell";
 import FeaturedWarp from "@/components/v2/FeaturedWarp";
 import Hero from "@/components/v2/Hero";
 import PhotoWall from "@/components/v2/PhotoWall";
-import FootPhotos from "@/components/v2/FootPhotos";
+import Foot from "@/components/v2/Foot";
+import T from "@/lib/texts.json";
 import { HIGHLIGHTS, MAIN_REEL, fmtViews, setPhotos } from "@/lib/v2";
 import ZeroList from "@/components/v2/ZeroList";
 import { getPublished } from "@/lib/projects";
@@ -23,7 +23,6 @@ export default async function Home() {
   const clients = Array.from(new Set((seed as { client: string | null }[]).map(p => p.client).filter(Boolean) as string[])).slice(0, 24);
 
   return (
-    <Shell>
     <main className="v2-page">
       <JsonLd data={{ "@context": "https://schema.org", "@graph": [
         personSchema,
@@ -62,6 +61,13 @@ export default async function Home() {
         <Link href="/trabalhos" className="v2-pill v2-pill-big">Ver todos os trabalhos →</Link>
       </div>
 
+      {/* Sobre (resumo; texto completo em /sobre) */}
+      <section id="sobre" className="v2-section v2-about-teaser">
+        <p className="v2-mono v2-dim">Sobre</p>
+        <p className="v2-lede">{T.aboutTxt}</p>
+        <Link href="/sobre" className="v2-pill">Conhecer a trajetória →</Link>
+      </section>
+
       {/* Números (lib/v2.ts → HIGHLIGHTS) */}
       <section className="v2-section v2-numbers" aria-label="Números">
         <div className="v2-num-grid">
@@ -81,22 +87,7 @@ export default async function Home() {
         <ul>{clients.map(c => <li key={c}>{c}</li>)}</ul>
       </section>
 
-      {/* Contato */}
-      <footer id="contato" className="v2-foot">
-        <FootPhotos imgs={photos.map(p => p.img)} />
-        <p className="v2-mono v2-dim">Vamos fazer algo juntos?</p>
-        <a className="v2-giant v2-mail" href="mailto:contato@aquilaoliveira.com">contato@aquilaoliveira.com</a>
-        <div className="v2-foot-row v2-mono">
-          <span>© {new Date().getFullYear()} Áquila Oliveira · Salvador, BA</span>
-          <span className="v2-links">
-            <a href="https://www.instagram.com/aquilaolvr/" target="_blank" rel="noopener">Instagram</a>
-            <a href="https://www.youtube.com/@aquilaolvr" target="_blank" rel="noopener">YouTube</a>
-            <a href="http://behance.net/aquilaolvr" target="_blank" rel="noopener">Behance</a>
-            <a href="https://www.linkedin.com/in/%C3%A1quila-oliveira-b5578518a/" target="_blank" rel="noopener">LinkedIn</a>
-          </span>
-        </div>
-      </footer>
+      <Foot imgs={photos.map(p => p.img)} />
     </main>
-    </Shell>
   );
 }

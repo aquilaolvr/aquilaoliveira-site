@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { Instrument_Serif, Inter } from "next/font/google";
 import Analytics from "@/components/Analytics";
 import Effects from "@/components/Effects";
-import Header from "@/components/Header";
 import WebVitals from "@/components/WebVitals";
 import { OG_IMAGE, SITE_DESC, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
@@ -34,7 +33,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <div id="progress" />
         <div id="cursor" className="cap" aria-hidden>Ver projeto</div>
-        <Header />
         {children}
         <Effects />
         <Analytics />
