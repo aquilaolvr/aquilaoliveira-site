@@ -10,6 +10,7 @@ export const MAIN_REEL = { ready: false, src: "/media/video/reel-principal.mp4",
 
 /** Fotos de bastidor e o trabalho de cada uma (lib/site-content.json → set, mais as fotos de palco). */
 const EXTRA = [
+  { img: "/media/images/hero-home.webp", to: "sobre", label: "Áquila Oliveira" },
   { img: "/media/images/palco2.webp", to: "afropunk-2026" },
   { img: "/media/images/afropunk1.webp", to: "afropunk-2026" },
 ];
