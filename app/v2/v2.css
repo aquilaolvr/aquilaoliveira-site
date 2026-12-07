@@ -240,3 +240,6 @@
 .v2-views-line{grid-column:2;color:var(--acc)}
 .v2-numbers{display:flex;flex-direction:column;gap:14px}
 .v2-numbers .v2-giant{color:var(--acc)}
+.v2-num-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:40px var(--g);border-top:1px solid var(--line);padding-top:40px;margin-bottom:28px}
+.v2-num{display:flex;flex-direction:column;gap:10px;min-width:0}
+.v2-num strong{font-weight:500;font-size:clamp(44px,6vw,96px);line-height:.9;letter-spacing:-.04em;color:var(--acc)}

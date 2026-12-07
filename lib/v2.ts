@@ -41,3 +41,17 @@ export function fmtViews(n: number | null | undefined): string | null {
 export function totalViews(ps: Project[]): number {
   return ps.reduce((s, p) => s + (typeof p.results?.views === "number" ? p.results.views : 0), 0);
 }
+
+/**
+ * Números da home ("esqueleto" para validar). Ordem pensada para quem contrata:
+ * alcance comprovado → volume e recorrência → experiência → agilidade de entrega.
+ * `fonte` diz de onde o número vem; `validado: false` = número informado, ainda sem conferência
+ * (troque para true quando bater com YouTube Studio / contratos). Edite aqui e a home atualiza.
+ */
+export const HIGHLIGHTS: { valor: string; rotulo: string; fonte: string; validado: boolean }[] = [
+  { valor: "+98 mi", rotulo: "de views em videoclipes", fonte: "soma das views no YouTube dos clipes com crédito na ficha técnica", validado: false },
+  { valor: "+34", rotulo: "projetos culturais, trabalhos e aftermovies", fonte: "portfólio (inclui trabalhos ainda sem thumb no site)", validado: false },
+  { valor: "+10 anos", rotulo: "de direção criativa e audiovisual em Salvador", fonte: "apresentação SESI 2026", validado: true },
+  { valor: "5 edições", rotulo: "do AFROPUNK Brasil, de 2022 a 2026", fonte: "portfólio", validado: true },
+  { valor: "No mesmo dia", rotulo: "cobertura com entrega para marcas e festivais", fonte: "portfólio: Budweiser, Seda, UniFTC, Bloco da Anitta", validado: true },
+];

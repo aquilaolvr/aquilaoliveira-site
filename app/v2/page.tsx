@@ -3,7 +3,7 @@ import FeaturedWarp from "@/components/v2/FeaturedWarp";
 import Hero from "@/components/v2/Hero";
 import PhotoWall from "@/components/v2/PhotoWall";
 import FootPhotos from "@/components/v2/FootPhotos";
-import { MAIN_REEL, fmtViews, setPhotos, totalViews } from "@/lib/v2";
+import { HIGHLIGHTS, MAIN_REEL, fmtViews, setPhotos } from "@/lib/v2";
 import ZeroList from "@/components/v2/ZeroList";
 import { getPublished } from "@/lib/projects";
 import seed from "@/lib/seed-projects.json";
@@ -54,13 +54,18 @@ export default async function HomeV2() {
         <Link href="/v2/trabalhos" className="v2-pill v2-pill-big">Ver todos os trabalhos →</Link>
       </div>
 
-      {/* Números */}
-      {totalViews(all) > 0 && (
-        <section className="v2-section v2-numbers">
-          <p className="v2-giant">{fmtViews(totalViews(all))}</p>
-          <p className="v2-mono v2-dim">de views no YouTube nos trabalhos do portfólio · {all.length} trabalhos · {new Set(all.map(p => p.client)).size} clientes</p>
-        </section>
-      )}
+      {/* Números (lib/v2.ts → HIGHLIGHTS) */}
+      <section className="v2-section v2-numbers" aria-label="Números">
+        <div className="v2-num-grid">
+          {HIGHLIGHTS.map(h => (
+            <div key={h.rotulo} className="v2-num">
+              <strong>{h.valor}</strong>
+              <span className="v2-mono v2-dim">{h.rotulo}</span>
+            </div>
+          ))}
+        </div>
+        <p className="v2-mono v2-dim">{all.length} trabalhos no site · {new Set(all.map(p => p.client)).size} clientes · views atualizadas pelo YouTube</p>
+      </section>
 
       {/* Clientes */}
       <section className="v2-section v2-clients">
