@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import Slides from "./Slides";
 
-export type ZeroItem = { slug: string; title: string; client: string; line: string; cover: string; video?: string; stills?: string[]; emoji: string };
+export type ZeroItem = { slug: string; title: string; client: string; line: string; cover: string; video?: string; stills?: string[]; views?: string | null; emoji: string };
 
 /** Um projeto no estilo da ZERO: emoji centralizado, card arredondado de largura total, vídeo tocando sozinho quando aparece na tela. */
 function ZeroCard({ p }: { p: ZeroItem }) {
@@ -29,6 +29,7 @@ function ZeroCard({ p }: { p: ZeroItem }) {
           <span className="v2-mono">{p.client}</span>
           <strong>{p.line}</strong>
         </div>
+        {p.views && <span className="v2-views v2-mono">▶ {p.views} views</span>}
       </Link>
     </article>
   );

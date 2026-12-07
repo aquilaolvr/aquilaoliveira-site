@@ -3,7 +3,7 @@ import FeaturedWarp from "@/components/v2/FeaturedWarp";
 import Hero from "@/components/v2/Hero";
 import PhotoWall from "@/components/v2/PhotoWall";
 import FootPhotos from "@/components/v2/FootPhotos";
-import { MAIN_REEL, setPhotos } from "@/lib/v2";
+import { MAIN_REEL, fmtViews, setPhotos, totalViews } from "@/lib/v2";
 import ZeroList from "@/components/v2/ZeroList";
 import { getPublished } from "@/lib/projects";
 import seed from "@/lib/seed-projects.json";
@@ -45,7 +45,7 @@ export default async function HomeV2() {
         <ZeroList items={featured.filter(p => p.cover_url).map(p => ({
           slug: p.slug, title: p.title ?? "", client: p.client ?? "",
           line: (p.role ?? p.title ?? "").split("·")[0].trim(),
-          cover: p.cover_url!, video: p.clip_mp4_url ?? p.clip_webm_url ?? undefined, stills: p.stills,
+          cover: p.cover_url!, video: p.clip_mp4_url ?? p.clip_webm_url ?? undefined, stills: p.stills, views: fmtViews(p.results?.views),
           emoji: CAT_EMOJI[p.category ?? ""] ?? "🎞️",
         }))} />
       </section>
@@ -53,6 +53,14 @@ export default async function HomeV2() {
       <div className="v2-center v2-cta">
         <Link href="/v2/trabalhos" className="v2-pill v2-pill-big">Ver todos os trabalhos →</Link>
       </div>
+
+      {/* Números */}
+      {totalViews(all) > 0 && (
+        <section className="v2-section v2-numbers">
+          <p className="v2-giant">{fmtViews(totalViews(all))}</p>
+          <p className="v2-mono v2-dim">de views no YouTube nos trabalhos do portfólio · {all.length} trabalhos · {new Set(all.map(p => p.client)).size} clientes</p>
+        </section>
+      )}
 
       {/* Clientes */}
       <section className="v2-section v2-clients">

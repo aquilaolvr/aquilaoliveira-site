@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Project } from "@/lib/types";
 import Tile from "./Tile";
+import { fmtViews } from "@/lib/v2";
 
 type Item = { p: Project; tags: string[] };
 type Opt = { key: string; label: string };
@@ -105,6 +106,7 @@ export default function Gallery({ items, main, more, tags }: { items: Item[]; ma
                 <span className="v2-mono v2-num">{it.p.number}</span>
                 <span className="v2-title">{it.p.title}{it.p.year ? <em>, {it.p.year}</em> : null}</span>
                 <span className="v2-mono v2-dim">{it.p.client} — {it.p.role}</span>
+                {fmtViews(it.p.results?.views) && <span className="v2-mono v2-views-line">▶ {fmtViews(it.p.results?.views)} views{it.p.results?.fonte ? ` · ${it.p.results.fonte}` : ""}</span>}
                 <span className="v2-tags">
                   {it.tags.slice(0, 4).map(t => (
                     <button key={t} className={`v2-tag${sel.includes(t) ? " is-on" : ""}`} onClick={() => { if (!sel.includes(t)) toggleTag(t); }}>

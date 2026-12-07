@@ -27,3 +27,17 @@ export function setPhotos(published: Project[]): V2Photo[] {
     return { img: s.img, href: "/v2/trabalhos", label: s.label ?? "Bastidores", cta: "Ver trabalhos" };
   });
 }
+
+/** 1234567 → "1,2 mi"; 45300 → "45,3 mil"; 812 → "812". */
+export function fmtViews(n: number | null | undefined): string | null {
+  if (typeof n !== "number" || !isFinite(n) || n <= 0) return null;
+  const f = (x: number) => new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 }).format(x);
+  if (n >= 1e6) return `${f(n / 1e6)} mi`;
+  if (n >= 1e3) return `${f(n / 1e3)} mil`;
+  return String(n);
+}
+
+/** Soma das views de todos os trabalhos publicados (para o número grande da home). */
+export function totalViews(ps: Project[]): number {
+  return ps.reduce((s, p) => s + (typeof p.results?.views === "number" ? p.results.views : 0), 0);
+}

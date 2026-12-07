@@ -234,3 +234,9 @@
 .v2-slides img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s ease}
 .v2-slides img.is-on{opacity:1}
 .v2-media .v2-slides img{transition:opacity .35s ease}
+
+/* ---------- Números (views) ---------- */
+.v2-views{position:absolute;z-index:2;top:clamp(16px,2.4vw,30px);right:clamp(16px,2.4vw,30px);background:rgba(0,0,0,.55);backdrop-filter:blur(6px);color:#fff;border-radius:999px;padding:7px 12px}
+.v2-views-line{grid-column:2;color:var(--acc)}
+.v2-numbers{display:flex;flex-direction:column;gap:14px}
+.v2-numbers .v2-giant{color:var(--acc)}

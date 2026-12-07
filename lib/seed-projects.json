@@ -281,6 +281,32 @@
     "source": "manual"
   },
   {
+    "slug": "afropunk-brasil-direcao-de-conteudo",
+    "number": "03.12",
+    "title": "AFROPUNK Brasil — Direção de conteúdo audiovisual",
+    "client": "AFROPUNK Brasil",
+    "category": "eventos",
+    "subgroup": "cobertura",
+    "role": "Direção de conteúdo audiovisual",
+    "role_en": "Audiovisual content direction",
+    "year": "2023 – 2026",
+    "cover_url": "/media/images/afropunk2.webp",
+    "clip_mp4_url": null,
+    "clip_webm_url": null,
+    "stills": [
+      "/media/images/set/afropunk-retrato.webp",
+      "/media/images/palco2.webp",
+      "/media/images/set/estrutura-laranja.webp",
+      "/media/images/afropunk1.webp"
+    ],
+    "video_url": null,
+    "results": {},
+    "featured": true,
+    "sort_order": 13,
+    "status": "publicado",
+    "source": "manual"
+  },
+  {
     "slug": "beyonce-renaissance",
     "number": "03.03",
     "title": "Beyoncé — Renaissance",
