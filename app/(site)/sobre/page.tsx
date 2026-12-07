@@ -1,0 +1,130 @@
+import type { Metadata } from "next";
+import JsonLd from "@/components/JsonLd";
+import Foot from "@/components/v2/Foot";
+import PhotoBand from "@/components/v2/PhotoBand";
+import Slides from "@/components/v2/Slides";
+import { FORMACAO, TRAJ } from "@/lib/content";
+import { kitNumbers, MIDIA_KIT as K, topPosts } from "@/lib/midia-kit";
+import { getPublished } from "@/lib/projects";
+import { OG_IMAGE, personSchema } from "@/lib/site";
+import T from "@/lib/texts.json";
+import { setPhotos } from "@/lib/v2";
+
+export const revalidate = 60;
+export const metadata: Metadata = {
+  title: "Sobre",
+  description: T.aboutTxt,
+  alternates: { canonical: "/sobre" },
+  openGraph: { url: "/sobre", title: "Sobre — Áquila Oliveira", images: [{ url: OG_IMAGE, width: 1200, height: 630 }] },
+};
+
+export default async function Sobre() {
+  const photos = setPhotos(await getPublished());
+  const kit = K.sections.flatMap(s => s.items.map(i => i.img)).filter((x, i, a) => a.indexOf(x) === i);
+  const bastidores = K.sections.find(s => s.title === "Bastidores")!.items.map(i => i.img);
+  const trajetoria = K.sections.find(s => s.title === "Trajetória")!.items.map(i => i.img);
+  return (
+    <main className="v2-page">
+      <JsonLd data={{ "@context": "https://schema.org", ...personSchema }} />
+      <section className="v2-works-head">
+        <h1 className="v2-giant">Sobre</h1>
+        <p className="v2-mono v2-dim">{T.r1} · {T.r2} · {T.r3} · Salvador, BA</p>
+      </section>
+
+      {/* Abertura: retrato + quem é, em uma frase */}
+      <section className="v2-about">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="v2-about-img" src="/media/images/retrato.webp" alt="Retrato de Áquila Oliveira" loading="eager" />
+        <div className="v2-about-col">
+          <p className="v2-lede v2-lede-xl">{T.aboutTxt}</p>
+        </div>
+      </section>
+
+      {/* Fotos passando */}
+      <PhotoBand imgs={photos.map(p => p.img)} />
+
+      {/* Números (do mídia kit) */}
+      <section className="v2-section v2-numbers" aria-label="Números">
+        <div className="v2-num-grid">
+          {kitNumbers().map(n => <div key={n.l} className="v2-num"><strong>{n.v}</strong><span className="v2-mono v2-dim">{n.l}</span></div>)}
+        </div>
+      </section>
+
+      {/* Prática: parágrafo curto + as três frentes */}
+      <section className="v2-section">
+        <h2 className="v2-statement-xl">PRÁTICA</h2>
+        <p className="v2-intro">{T.sobrePratica}</p>
+        <div className="v2-practice">
+          {([1, 2, 3] as const).map(n => (
+            <div key={n} className="v2-practice-col">
+              <span className="v2-mono v2-acc">0{n}</span>
+              <h3>{T[`v${n}t`]}</h3>
+              <p className="v2-dim">{T[`v${n}p`]}</p>
+              <ul className="v2-chips">{[T[`v${n}a`], T[`v${n}b`], T[`v${n}c`]].map(x => <li key={x} className="v2-chip">{x}</li>)}</ul>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* A foto da capa do portfólio, grande */}
+      <figure className="v2-bigphoto">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={K.cover} alt="Áquila Oliveira" loading="lazy" decoding="async" />
+      </figure>
+
+      {/* Trajetória: resumo curto antes, depois os tópicos */}
+      <section className="v2-section">
+        <h2 className="v2-statement-xl">TRAJETÓRIA</h2>
+        <p className="v2-intro">{T.sobreTraj}</p>
+        <div className="v2-traj-wrap">
+          <div className="v2-traj-photo"><Slides imgs={[...trajetoria.slice(1), ...bastidores]} every={2200} alt="Áquila Oliveira" /></div>
+          <div>
+            <ul className="v2-traj">
+              {TRAJ.map(x => <li key={x.y}><span className="v2-mono v2-acc">{x.y}</span><p>{x.pt}</p></li>)}
+            </ul>
+            <div className="v2-form">
+              <span className="v2-mono v2-dim">Formação</span>
+              <p>{FORMACAO}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Marcas e artistas */}
+      <section className="v2-section">
+        <h2 className="v2-statement-xl">COM QUEM JÁ TRABALHEI</h2>
+        <p className="v2-intro">{T.sobreEquipe}</p>
+        <div className="v2-names">
+          <p className="v2-mono v2-dim">Marcas e instituições</p>
+          <ul className="v2-clients-list">{K.brands.map(c => <li key={c}>{c}</li>)}</ul>
+          <p className="v2-mono v2-dim">Artistas</p>
+          <ul className="v2-clients-list">{K.artists.map(c => <li key={c}>{c}</li>)}</ul>
+        </div>
+      </section>
+
+      <PhotoBand imgs={kit} square reverse />
+
+      {/* Destaques do Instagram (do mídia kit) */}
+      <section className="v2-section">
+        <h2 className="v2-statement-xl">EM CENA</h2>
+        <div className="v2-highlights">
+          {topPosts(6).map(it => (
+            <a key={it.img} href={K.instagram} target="_blank" rel="noopener">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={it.img} alt="Áquila Oliveira em cena" loading="lazy" decoding="async" width={558} height={558} />
+              <span className="v2-mono v2-dim">{it.likes} curtidas{it.video ? " · vídeo" : ""}</span>
+            </a>
+          ))}
+        </div>
+        <div className="v2-center"><a href={K.instagram} target="_blank" rel="noopener" className="v2-pill">Instagram @{K.handle} →</a></div>
+      </section>
+
+      {/* Fechamento */}
+      <section className="v2-section">
+        <p className="v2-statement-xl v2-purpose">{T.sobreProposito.toUpperCase()}</p>
+      </section>
+
+      <Foot imgs={photos.map(p => p.img)} />
+    </main>
+  );
+}
