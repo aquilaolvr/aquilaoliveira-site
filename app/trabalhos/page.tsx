@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import Card from "@/components/Card";
 import JsonLd from "@/components/JsonLd";
-import { OG_IMAGE, SITE_URL } from "@/lib/site";
-import Footer from "@/components/Footer";
-import WorksGrid from "@/components/WorksGrid";
-import { CATS } from "@/lib/content";
+import Shell from "@/components/v2/Shell";
+import Gallery from "@/components/v2/Gallery";
 import { getPublished } from "@/lib/projects";
+import { OG_IMAGE, SITE_URL } from "@/lib/site";
+import { MAIN_FILTERS, MORE_FILTERS, TAGS, tagsOf } from "@/lib/tags";
 
 export const revalidate = 60;
 export const metadata: Metadata = {
@@ -17,17 +16,22 @@ export const metadata: Metadata = {
 
 export default async function Trabalhos() {
   const projects = await getPublished();
+  const items = projects.map(p => ({ p, tags: tagsOf(p) }));
+  const used = new Set(items.flatMap(i => i.tags));
+  const tags = TAGS.filter(t => used.has(t.key)).map(({ key, label }) => ({ key, label }));
+
   return (
-    <main>
+    <Shell>
+    <main className="v2-page">
       <JsonLd data={{ "@context": "https://schema.org", "@type": "CollectionPage", name: "Trabalhos — Áquila Oliveira", url: `${SITE_URL}/trabalhos`,
         mainEntity: { "@type": "ItemList", numberOfItems: projects.length,
           itemListElement: projects.map((p, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE_URL}/projeto/${p.slug}`, name: p.title })) } }} />
-      <section className="works-top">
-        <h1 className="rv">Trabalhos</h1>
-        <p className="stats cap mute rv">{projects.length} obras · 4 frentes · 2014 — 2026</p>
-        <WorksGrid projects={projects} cats={CATS}>{projects.map(p => <Card key={p.slug} p={p} />)}</WorksGrid>
+      <section className="v2-works-head">
+        <h1 className="v2-giant">Trabalhos</h1>
+        <p className="v2-mono v2-dim">Acervo 2014 — 2026 · {projects.length} obras · Salvador, BA</p>
       </section>
-      <Footer />
+      <Gallery items={items} main={MAIN_FILTERS} more={MORE_FILTERS} tags={tags} />
     </main>
+    </Shell>
   );
 }

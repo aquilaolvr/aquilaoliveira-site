@@ -20,6 +20,13 @@ const config: NextConfig = {
       { source: "/og.jpg", headers: [{ key: "Cache-Control", value: "public, max-age=86400" }] },
     ];
   },
+  // a versão 2 virou o site principal
+  async redirects() {
+    return [
+      { source: "/v2", destination: "/", permanent: true },
+      { source: "/v2/:path*", destination: "/:path*", permanent: true },
+    ];
+  },
   images: { remotePatterns: supabaseHost ? [{ protocol: "https", hostname: supabaseHost }] : [] },
 };
 export default config;

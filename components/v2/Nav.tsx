@@ -24,7 +24,7 @@ export default function Nav() {
   return (
     <>
       <header className={`v2-nav${scrolled ? " is-scrolled" : ""}`}>
-        <Link href="/v2" className="v2-brand" aria-label="Áquila Oliveira — início">
+        <Link href="/" className="v2-brand" aria-label="Áquila Oliveira — início">
           <span className="v2-dot" aria-hidden />
           <span className="v2-statement"><b>ÁQUILA OLIVEIRA</b> é diretor audiovisual em Salvador.</span>
         </Link>
@@ -36,9 +36,9 @@ export default function Nav() {
       <div id="v2-menu" className={`v2-menu${open ? " is-open" : ""}`} inert={!open}>
         <button className="v2-pill v2-close" onClick={() => setOpen(false)}>Fechar ✕</button>
         <nav onClick={() => setOpen(false)}>
-          <Link href="/v2">Início</Link>
-          <Link href="/v2/trabalhos">Trabalhos</Link>
-          <Link href="/v2#contato">Contato</Link>
+          <Link href="/">Início</Link>
+          <Link href="/trabalhos">Trabalhos</Link>
+          <Link href="/#contato">Contato</Link>
         </nav>
         <div className="v2-menu-foot v2-mono">
           <a href="mailto:contato@aquilaoliveira.com">contato@aquilaoliveira.com</a>

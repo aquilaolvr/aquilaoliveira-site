@@ -24,7 +24,7 @@ export function setPhotos(published: Project[]): V2Photo[] {
   return set.map(s => {
     const p = bySlug.get(s.to);
     if (p) return { img: s.img, href: `/projeto/${p.slug}`, label: s.label ?? p.title ?? "", cta: "Ver projeto" };
-    return { img: s.img, href: "/v2/trabalhos", label: s.label ?? "Bastidores", cta: "Ver trabalhos" };
+    return { img: s.img, href: "/trabalhos", label: s.label ?? "Bastidores", cta: "Ver trabalhos" };
   });
 }
 
