@@ -104,7 +104,7 @@ function LoginForm() {
 
       <div className="op-foot">
         {mode === "login"
-          ? <button type="button" onClick={() => { setMode("reset"); setMsg(null); }}>Esqueci a senha</button>
+          ? <button type="button" onClick={() => { setMode("reset"); setMsg(null); }}>Esqueci a senha →</button>
           : <button type="button" onClick={() => { setMode("login"); setMsg(null); }}>← Voltar para o login</button>}
         <Link href="/">Ver o site ↗</Link>
       </div>
