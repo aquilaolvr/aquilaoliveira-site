@@ -1,11 +1,12 @@
-/** Página /portfolio: espelho do portfólio do Instagram (@aquilaolvr).
- *  Para atualizar: troque as fotos em public/media/portfolio/ e os números aqui. */
+/** Mídia kit (/midia-kit, link fechado: fora do menu, do sitemap e do Google).
+ *  Conteúdo vindo do portfólio do Instagram (@aquilaolvr). Para atualizar: troque as fotos em
+ *  public/media/midia-kit/ e os números aqui. */
 export type PortItem = { img: string; likes: string; video?: boolean };
 export type PortSection = { title: string; text?: string; items: PortItem[] };
 
-const img = (n: string) => `/media/portfolio/${n}.webp`;
+const img = (n: string) => `/media/midia-kit/${n}.webp`;
 
-export const PORTFOLIO = {
+export const MIDIA_KIT = {
   name: "ÁQUILA",
   emoji: "👾",
   handle: "aquilaolvr",
@@ -49,5 +50,8 @@ export const PORTFOLIO = {
     { value: "44", label: "Posts publicados" },
     { value: "Dez 2015", label: "Data de entrada" },
   ],
-  contact: { email: "contato@aquilaoliveira.com", site: "aquilaoliveira.com" },
+  contact: { email: "contato@aquilaoliveira.com", site: "aquilaoliveira.com", whatsapp: "+55 71 98674-4015", whatsappUrl: "https://wa.me/5571986744015" },
+  /** Marcas e artistas citados em "Trabalhos anteriores". */
+  brands: ["TV Globo", "Devassa", "Gotemburgo Volvo", "UniFTC", "AFROPUNK BA"],
+  artists: ["Xanddy Harmonia", "Parangolé", "Olodum"],
 };

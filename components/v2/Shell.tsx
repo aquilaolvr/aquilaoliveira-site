@@ -9,12 +9,13 @@ const sans = Inter_Tight({ subsets: ["latin"], weight: ["400", "500", "600"], va
 const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["400"], variable: "--v2-mono", display: "swap" });
 
 /** Moldura das páginas no visual novo (início e trabalhos): barra, rádio e fontes. */
-export default function Shell({ children }: { children: React.ReactNode }) {
+/** bare: só fontes e estilos, sem barra nem rádio (ex.: mídia kit). */
+export default function Shell({ children, bare = false }: { children: React.ReactNode; bare?: boolean }) {
   return (
     <div className={`v2 ${sans.variable} ${mono.variable}`}>
-      <Nav />
+      {!bare && <Nav />}
       {children}
-      <Radio youtubePlaylist={RADIO.youtubePlaylist} tracks={RADIO.tracks} />
+      {!bare && <Radio youtubePlaylist={RADIO.youtubePlaylist} tracks={RADIO.tracks} />}
     </div>
   );
 }

@@ -16,6 +16,8 @@ const config: NextConfig = {
       { source: "/:path*", headers: security },
       // o painel não pode ser aberto dentro de outro site (evita clique enganoso em "Publicar")
       { source: "/admin/:path*", headers: [{ key: "X-Frame-Options", value: "DENY" }, { key: "Content-Security-Policy", value: "frame-ancestors 'none'" }] },
+      // mídia kit é link fechado: buscadores não indexam
+      { source: "/midia-kit", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }] },
       { source: "/media/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
       { source: "/og.jpg", headers: [{ key: "Cache-Control", value: "public, max-age=86400" }] },
     ];
