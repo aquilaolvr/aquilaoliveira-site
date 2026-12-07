@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Shell from "@/components/v2/Shell";
-import { MIDIA_KIT as K } from "@/lib/midia-kit";
+import { kitNumbers, MIDIA_KIT as K, topPosts } from "@/lib/midia-kit";
 import T from "@/lib/texts.json";
-import { HIGHLIGHTS } from "@/lib/v2";
 
 // Link fechado: só abre para quem recebe o endereço (fora do menu, do sitemap e dos buscadores).
 export const metadata: Metadata = {
@@ -13,16 +12,8 @@ export const metadata: Metadata = {
 };
 
 export default function MidiaKit() {
-  const all = K.sections.flatMap(s => s.items);
-  const top = [...all].sort((a, b) => likes(b.likes) - likes(a.likes))
-    .filter((x, i, arr) => arr.findIndex(y => y.likes === x.likes) === i) // a mesma foto aparece em mais de uma seção
-    .slice(0, 6);
-  const carreira = HIGHLIGHTS.filter(h => h.validado).slice(0, 2);
-  const numbers = [
-    { v: K.insights[0].value, l: "seguidores no Instagram" },
-    { v: top[0].likes, l: "curtidas no post mais visto" },
-    ...carreira.map(h => ({ v: h.valor, l: h.rotulo })),
-  ];
+  const top = topPosts(6);
+  const numbers = kitNumbers();
 
   return (
     <Shell bare>
@@ -95,4 +86,3 @@ export default function MidiaKit() {
   );
 }
 
-const likes = (s: string) => parseFloat(s.replace(",", ".")) * (/mil/.test(s) ? 1000 : 1);

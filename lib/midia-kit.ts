@@ -4,6 +4,8 @@
 export type PortItem = { img: string; likes: string; video?: boolean };
 export type PortSection = { title: string; text?: string; items: PortItem[] };
 
+import { HIGHLIGHTS } from "@/lib/v2";
+
 const img = (n: string) => `/media/midia-kit/${n}.webp`;
 
 export const MIDIA_KIT = {
@@ -51,7 +53,26 @@ export const MIDIA_KIT = {
     { value: "Dez 2015", label: "Data de entrada" },
   ],
   contact: { email: "contato@aquilaoliveira.com", site: "aquilaoliveira.com", whatsapp: "+55 71 98674-4015", whatsappUrl: "https://wa.me/5571986744015" },
-  /** Marcas e artistas citados em "Trabalhos anteriores". */
-  brands: ["TV Globo", "Devassa", "Gotemburgo Volvo", "UniFTC", "AFROPUNK BA"],
-  artists: ["Xanddy Harmonia", "Parangolé", "Olodum"],
+  /** Marcas e artistas (texto do Sobre + "Trabalhos anteriores" do Instagram). */
+  brands: ["Governo Federal", "Sony Music", "ChatGPT", "AFROPUNK", "TV Globo", "Bayer", "Leroy Merlin", "Seda", "Petrobahia", "IDW", "Devassa", "Gotemburgo Volvo", "UniFTC", "Afrolatin Travels", "Confederação Baiana de Triathlon"],
+  artists: ["Anitta", "Ludmilla", "Xande de Pilares", "Xanddy Harmonia", "Tony Salles", "Parangolé", "Olodum", "Filhos de Jorge", "Dellacruz", "Italo Melo"],
 };
+
+const likes = (s: string) => parseFloat(s.replace(",", ".")) * (/mil/.test(s) ? 1000 : 1);
+
+/** Os posts com mais curtidas (sem repetir a mesma foto de seções diferentes). */
+export function topPosts(n = 6): PortItem[] {
+  const all = MIDIA_KIT.sections.flatMap(s => s.items);
+  return [...all].sort((a, b) => likes(b.likes) - likes(a.likes))
+    .filter((x, i, arr) => arr.findIndex(y => y.likes === x.likes) === i)
+    .slice(0, n);
+}
+
+/** Números do mídia kit: Instagram + os destaques já confirmados do site. */
+export function kitNumbers(): { v: string; l: string }[] {
+  return [
+    { v: MIDIA_KIT.insights[0].value, l: "seguidores no Instagram" },
+    { v: topPosts(1)[0].likes, l: "curtidas no post mais visto" },
+    ...HIGHLIGHTS.filter(h => h.validado).slice(0, 2).map(h => ({ v: h.valor, l: h.rotulo })),
+  ];
+}
