@@ -32,6 +32,12 @@ STORE_FULL_VIDEO = flag("STORE_FULL_VIDEO")
 ALLOW_PRIVATE_LINKS = flag("ALLOW_PRIVATE_LINKS")  # só para testes locais
 MAX_DOWNLOAD_GB = float(env("MAX_DOWNLOAD_GB", "8") or 8)
 
+INSTAGRAM_API = env("INSTAGRAM_API_BASE", "https://graph.instagram.com/v21.0")
+INSTAGRAM_ACCESS_TOKEN = env("INSTAGRAM_ACCESS_TOKEN")      # token de longa duração da conta (Instagram API com login do Instagram)
+INSTAGRAM_POLL = flag("INSTAGRAM_POLL")                     # importa posts novos a cada rodada do `once`
+INSTAGRAM_LIMIT = int(env("INSTAGRAM_LIMIT", "60") or 60)   # quantos posts recentes olhar por rodada
+INSTAGRAM_PROJECT_TAG = env("INSTAGRAM_PROJECT_TAG", "#portfolio")  # sem Claude: só posts com esta hashtag viram projeto
+
 ANTHROPIC_API_KEY = env("ANTHROPIC_API_KEY")
 CLAUDE_MODEL = env("CLAUDE_MODEL", "claude-opus-5-5")
 

@@ -1,6 +1,9 @@
 import Link from "next/link";
 import FeaturedWarp from "@/components/v2/FeaturedWarp";
-import Reel from "@/components/v2/Reel";
+import Hero from "@/components/v2/Hero";
+import PhotoWall from "@/components/v2/PhotoWall";
+import FootPhotos from "@/components/v2/FootPhotos";
+import { MAIN_REEL, setPhotos } from "@/lib/v2";
 import ZeroList from "@/components/v2/ZeroList";
 import { getPublished } from "@/lib/projects";
 import seed from "@/lib/seed-projects.json";
@@ -12,31 +15,19 @@ export default async function HomeV2() {
   const all = await getPublished();
   const featured = all.filter(p => p.featured);
   const withClip = all.filter(p => p.clip_mp4_url || p.clip_webm_url);
-  const strip = all.filter(p => p.cover_url).slice(0, 14);
+  const photos = setPhotos(all);
   // clientes do currículo inteiro (inclui trabalhos ainda em rascunho, que são públicos no portfólio em PDF)
   const clients = Array.from(new Set((seed as { client: string | null }[]).map(p => p.client).filter(Boolean) as string[])).slice(0, 24);
 
   return (
     <main className="v2-page">
-      {/* Abertura: marca gigante, como uma placa */}
-      <section className="v2-hero">
-        <h1 className="v2-wordmark" aria-label="Áquila">
-          <span className="v2-orb" aria-hidden />
-          <span>ÁQUILA</span>
-        </h1>
-        <div className="v2-strip" aria-hidden>
-          <div className="v2-strip-track">
-            {[...strip, ...strip].map((p, i) => (
-              <img key={i} src={p.cover_url!} alt="" loading={i < 6 ? "eager" : "lazy"} decoding="async" />
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* Abertura: vídeo principal dos melhores trabalhos (ou os clipes atuais em sequência) */}
+      <Hero clips={MAIN_REEL.ready
+        ? [{ src: MAIN_REEL.src, poster: MAIN_REEL.poster }]
+        : withClip.map(p => ({ src: (p.clip_mp4_url ?? p.clip_webm_url)!, poster: p.cover_url ?? undefined, label: p.title ?? "" }))} />
 
-      {/* Reel: passa pelos vídeos atuais, um depois do outro */}
-      <section className="v2-reel">
-        <Reel clips={withClip.map(p => ({ src: (p.clip_mp4_url ?? p.clip_webm_url)!, poster: p.cover_url ?? undefined, title: p.title ?? "", client: p.client ?? "", slug: p.slug }))} />
-      </section>
+      {/* Em seguida: fotos no set, cada uma ligada ao trabalho dela */}
+      <PhotoWall photos={photos} />
 
       {/* Destaques: anel com os vídeos atuais, sobre fundo claro */}
       <section className="v2-section v2-light">
@@ -54,7 +45,7 @@ export default async function HomeV2() {
         <ZeroList items={featured.filter(p => p.cover_url).map(p => ({
           slug: p.slug, title: p.title ?? "", client: p.client ?? "",
           line: (p.role ?? p.title ?? "").split("·")[0].trim(),
-          cover: p.cover_url!, video: p.clip_mp4_url ?? p.clip_webm_url ?? undefined,
+          cover: p.cover_url!, video: p.clip_mp4_url ?? p.clip_webm_url ?? undefined, stills: p.stills,
           emoji: CAT_EMOJI[p.category ?? ""] ?? "🎞️",
         }))} />
       </section>
@@ -71,6 +62,7 @@ export default async function HomeV2() {
 
       {/* Contato */}
       <footer id="contato" className="v2-foot">
+        <FootPhotos imgs={photos.map(p => p.img)} />
         <p className="v2-mono v2-dim">Vamos fazer algo juntos?</p>
         <a className="v2-giant v2-mail" href="mailto:contato@aquilaoliveira.com">contato@aquilaoliveira.com</a>
         <div className="v2-foot-row v2-mono">

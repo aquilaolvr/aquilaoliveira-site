@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
+import Slides from "./Slides";
 
-export type ZeroItem = { slug: string; title: string; client: string; line: string; cover: string; video?: string; emoji: string };
+export type ZeroItem = { slug: string; title: string; client: string; line: string; cover: string; video?: string; stills?: string[]; emoji: string };
 
 /** Um projeto no estilo da ZERO: emoji centralizado, card arredondado de largura total, vídeo tocando sozinho quando aparece na tela. */
 function ZeroCard({ p }: { p: ZeroItem }) {
@@ -21,7 +22,9 @@ function ZeroCard({ p }: { p: ZeroItem }) {
       <Link href={`/projeto/${p.slug}`} className="v2-zero-card">
         {p.video
           ? <video ref={vid} muted loop playsInline preload="none" poster={p.cover} src={p.video} />
-          : <img src={p.cover} alt="" loading="lazy" decoding="async" />}
+          : p.stills && p.stills.length > 1
+            ? <Slides imgs={[p.cover, ...p.stills.filter(s => s !== p.cover)]} every={2200} />
+            : <img src={p.cover} alt="" loading="lazy" decoding="async" />}
         <div className="v2-zero-over">
           <span className="v2-mono">{p.client}</span>
           <strong>{p.line}</strong>

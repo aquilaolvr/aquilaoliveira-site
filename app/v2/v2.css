@@ -196,3 +196,41 @@
 .v2-zero-over{position:absolute;z-index:2;left:clamp(18px,3vw,40px);bottom:clamp(18px,3vw,40px);right:20px;display:flex;flex-direction:column;gap:8px}
 .v2-zero-over strong{font-weight:500;text-transform:uppercase;font-size:clamp(18px,1.9vw,30px);line-height:1.05;max-width:24ch}
 .v2-cta{margin-top:12vh}
+
+/* ---------- Abertura: vídeo principal ---------- */
+.v2-page:has(> .v2-hero2){padding-top:0}
+.v2-hero2{position:relative;height:100svh;min-height:520px;overflow:hidden;background:#000;display:flex;flex-direction:column;justify-content:flex-end}
+.v2-hero2 video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s ease}
+.v2-hero2 video.is-on{opacity:1}
+.v2-hero2-shade{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.75),transparent 45%),linear-gradient(to bottom,rgba(0,0,0,.55),transparent 22%)}
+.v2-hero2-mark{position:relative;z-index:2;margin:0 0 2vh;font-size:19vw}
+.v2-hero2-bar{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 var(--g) 22px}
+.v2-pill-sm{padding:7px 14px;font-size:12px;background:transparent;border-color:rgba(255,255,255,.7)}
+
+/* ---------- Fotos no set (galeria ligada aos trabalhos) ---------- */
+.v2-photos{position:relative;padding:14vh 0 0;cursor:none}
+.v2-photos-head{display:flex;justify-content:space-between;gap:12px;padding:0 var(--g) 22px}
+.v2-photos-track{display:flex;gap:14px;width:max-content;padding-left:var(--g);animation:v2-slide 90s linear infinite}
+.v2-photos:hover .v2-photos-track{animation-play-state:paused}
+.v2-photo{position:relative;flex:none;width:clamp(220px,24vw,380px);aspect-ratio:3/4;border-radius:18px;overflow:hidden;background:#111}
+.v2-photo img{width:100%;height:100%;object-fit:cover;filter:grayscale(.25);transition:transform 1s cubic-bezier(.2,.8,.2,1),filter .5s}
+.v2-photo:hover img,.v2-photo:focus-visible img{transform:scale(1.05);filter:none}
+.v2-photo-cap{position:absolute;left:14px;bottom:12px;right:14px;color:#fff;opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.v2-photo:hover .v2-photo-cap,.v2-photo:focus-visible .v2-photo-cap{opacity:1;transform:none}
+.v2-cursor{position:fixed;left:0;top:0;z-index:90;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:4px;margin:-48px 0 0 -48px;width:96px;height:96px;border-radius:50%;background:var(--acc);color:#000;justify-content:center;text-align:center;opacity:0;scale:.4;transition:opacity .25s,scale .25s}
+.v2-cursor.is-on{opacity:1;scale:1}
+.v2-cursor span{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.02em;line-height:1.1}
+.v2-cursor small{display:none}
+@media (hover:none){.v2-photos{cursor:auto}.v2-cursor{display:none}.v2-photo-cap{opacity:1;transform:none}}
+
+/* ---------- Contato com fotos passando ao fundo ---------- */
+.v2-foot{position:relative;overflow:hidden;isolation:isolate}
+.v2-foot-bg{position:absolute;inset:0;z-index:-1;opacity:.12;pointer-events:none;display:flex;align-items:center;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 25%,#000 75%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 25%,#000 75%,transparent)}
+.v2-foot-track{display:flex;gap:12px;width:max-content;height:78%;animation:v2-slide 120s linear infinite}
+.v2-foot-track img{height:100%;width:auto;aspect-ratio:3/4;object-fit:cover;border-radius:14px;filter:grayscale(1)}
+
+/* ---------- Fotos passando (carrossel → "GIF") ---------- */
+.v2-slides{position:absolute;inset:0}
+.v2-slides img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s ease}
+.v2-slides img.is-on{opacity:1}
+.v2-media .v2-slides img{transition:opacity .35s ease}

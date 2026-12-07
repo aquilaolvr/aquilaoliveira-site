@@ -3,6 +3,7 @@
   python -m worker run            # loop: processa a fila (e, se FRAMEIO_POLL=true, procura arquivos novos)
   python -m worker once           # processa o que estiver na fila e sai (usado no GitHub Actions)
   python -m worker poll-frameio   # plano B sem webhook: enfileira arquivos novos da pasta
+  python -m worker instagram      # importa posts novos do Instagram como rascunhos de projeto
   python -m worker thumb-test VIDEO [SAIDA]   # testa só a thumb, sem banco nem Frame.io
 """
 import sys
@@ -28,12 +29,20 @@ def cli():
         return
 
     from .db import Supabase
+    from .instagram import poll_instagram
     from .pipeline import poll_frameio, process_queue
     db = Supabase()
     if cmd == "once":
         if config.FRAMEIO_POLL:
             poll_frameio(db)
+        if config.INSTAGRAM_POLL:
+            try:
+                poll_instagram(db)
+            except Exception as e:  # Instagram fora do ar não pode travar a fila
+                console("instagram", f"erro: {e}", "error")
         process_queue(db)
+    elif cmd == "instagram":
+        poll_instagram(db)
     elif cmd == "poll-frameio":
         poll_frameio(db)
     elif cmd == "run":

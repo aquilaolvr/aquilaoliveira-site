@@ -32,10 +32,13 @@ jobs:
           FRAMEIO_CLIENT_ID: ${{ secrets.FRAMEIO_CLIENT_ID }}
           FRAMEIO_CLIENT_SECRET: ${{ secrets.FRAMEIO_CLIENT_SECRET }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
           FRAMEIO_AUTH_MODE: ${{ vars.FRAMEIO_AUTH_MODE }}
           FRAMEIO_ACCOUNT_ID: ${{ vars.FRAMEIO_ACCOUNT_ID }}
           FRAMEIO_FOLDER_ID: ${{ vars.FRAMEIO_FOLDER_ID }}
           FRAMEIO_POLL: ${{ vars.FRAMEIO_POLL }}
+          INSTAGRAM_POLL: ${{ vars.INSTAGRAM_POLL }}
+          INSTAGRAM_PROJECT_TAG: ${{ vars.INSTAGRAM_PROJECT_TAG }}
           STORE_FULL_VIDEO: ${{ vars.STORE_FULL_VIDEO }}
 
   testes:
