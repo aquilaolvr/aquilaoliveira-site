@@ -31,8 +31,8 @@ export default function Tile({ p, size = "m", eager = false }: { p: Project; siz
         {clip && (
           <video ref={vid} className={playingFrame ? "is-ready" : ""} muted loop playsInline preload="none"
             onPlaying={() => setPlayingFrame(true)}>
-            {p.clip_webm_url && <source src={p.clip_webm_url} type="video/webm" />}
             {p.clip_mp4_url && <source src={p.clip_mp4_url} type="video/mp4" />}
+            {p.clip_webm_url && <source src={p.clip_webm_url} type="video/webm" />}
           </video>
         )}
         {clip && <span className="v2-live v2-mono">● vídeo</span>}
