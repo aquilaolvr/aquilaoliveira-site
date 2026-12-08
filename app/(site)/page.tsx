@@ -41,7 +41,7 @@ export default async function Home() {
         <h2 className="v2-statement-xl">FAÇO ARTISTAS, MARCAS E FESTIVAIS SEREM VISTOS.</h2>
         <FeaturedWarp items={withClip.map(p => ({
           slug: p.slug, title: p.title ?? "", client: p.client ?? "", role: p.role ?? "", year: p.year ?? "",
-          cover: p.cover_url ?? "", video: p.clip_webm_url ?? p.clip_mp4_url ?? undefined,
+          cover: p.cover_url ?? "", video: p.clip_mp4_url ?? p.clip_webm_url ?? undefined,
           emoji: CAT_EMOJI[p.category ?? ""] ?? "🎞️",
         }))} />
       </section>
