@@ -21,6 +21,9 @@ export const metadata: Metadata = {
   openGraph: { url: "/sobre", title: "Sobre — Áquila Oliveira", images: [{ url: OG_IMAGE, width: 1200, height: 630 }] },
 };
 
+/** Fotos do portfólio 2026 (PDF) que entram na trajetória, antes das do Instagram. */
+const PORTFOLIO_2026 = ["/media/images/set/trajetoria-pb.webp", "/media/images/retrato-2026.webp", "/media/images/set/estudio-entrevista.webp", "/media/images/set/primeira-capital-oficina.webp"];
+
 export default async function Sobre() {
   const photos = setPhotos(await getPublished());
   const logos = await getLogos();
@@ -37,8 +40,8 @@ export default async function Sobre() {
 
       {/* Abertura: retrato + quem é, em uma frase */}
       <section className="v2-about">
-        <Image className="v2-about-img" src="/media/images/retrato.webp" alt="Retrato de Áquila Oliveira"
-          width={1058} height={1500} preload sizes="(max-width: 820px) 100vw, 42vw" style={{ height: "auto" }} />
+        <Image className="v2-about-img" src="/media/images/sobre-cadeira.webp" alt="Áquila Oliveira sentado em uma cadeira, em frente a uma estante de livros"
+          width={973} height={1600} preload sizes="(max-width: 820px) 100vw, 42vw" style={{ height: "auto" }} />
         <div className="v2-about-col">
           <p className="v2-lede v2-lede-xl">{T.aboutTxt}</p>
         </div>
@@ -80,7 +83,7 @@ export default async function Sobre() {
         <h2 className="v2-statement-xl">TRAJETÓRIA</h2>
         <p className="v2-intro">{T.sobreTraj}</p>
         <div className="v2-traj-wrap">
-          <div className="v2-traj-photo"><Slides imgs={[...trajetoria.slice(1), ...bastidores]} every={2200} alt="Áquila Oliveira" /></div>
+          <div className="v2-traj-photo"><Slides imgs={[...PORTFOLIO_2026, ...trajetoria.slice(1), ...bastidores]} every={2200} alt="Áquila Oliveira" /></div>
           <div>
             <ul className="v2-traj">
               {TRAJ.map(x => <li key={x.y}><span className="v2-mono v2-acc">{x.y}</span><p>{x.pt}</p></li>)}
