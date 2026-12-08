@@ -1393,9 +1393,9 @@
     ],
     "video_url": null,
     "results": {},
-    "featured": false,
+    "featured": true,
     "sort_order": 22,
-    "status": "rascunho",
+    "status": "publicado",
     "source": "manual",
     "description": "Registro de captação no evento."
   },
@@ -1418,9 +1418,9 @@
     ],
     "video_url": null,
     "results": {},
-    "featured": false,
+    "featured": true,
     "sort_order": 22,
-    "status": "rascunho",
+    "status": "publicado",
     "source": "manual",
     "description": "Etapa Ilhéus, Bahia. Captação audiovisual em locação."
   },

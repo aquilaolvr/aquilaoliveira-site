@@ -90,3 +90,8 @@ insert into public.projects (slug, number, title, client, category, subgroup, ro
 ('criolo-afropunk', '03.19', 'Criolo — AFROPUNK', 'AFROPUNK Brasil', 'eventos', 'cobertura', 'Registro audiovisual', 'Audiovisual record', '2026', null, null, null, '{}'::text[], null, '{}'::jsonb, false, 22, 'rascunho', 'manual', 'Registro da apresentação de Criolo e do público durante o festival.'),
 ('xande-de-pilares-carnaval', '03.20', 'Xande de Pilares — Carnaval', 'Xande de Pilares', 'eventos', 'cobertura', 'Carnaval · cobertura', 'Carnival · coverage', null, null, null, null, '{}'::text[], null, '{}'::jsonb, false, 22, 'rascunho', 'manual', null)
 on conflict (slug) do nothing;
+
+
+-- Publica os dois trabalhos do portfólio 2026 que já têm fotos.
+update public.projects set status = 'publicado', featured = true, published_at = coalesce(published_at, now())
+where slug in ('caranguejoman', 'circuito-brasileiro-de-triathlon-ilheus');
