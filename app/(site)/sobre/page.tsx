@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import LogoWall from "@/components/v2/LogoWall";
+import { getLogos } from "@/lib/marcas";
 import JsonLd from "@/components/JsonLd";
 import Foot from "@/components/v2/Foot";
 import PhotoBand from "@/components/v2/PhotoBand";
@@ -21,6 +23,7 @@ export const metadata: Metadata = {
 
 export default async function Sobre() {
   const photos = setPhotos(await getPublished());
+  const logos = await getLogos();
   const kit = K.sections.flatMap(s => s.items.map(i => i.img)).filter((x, i, a) => a.indexOf(x) === i);
   const bastidores = K.sections.find(s => s.title === "Bastidores")!.items.map(i => i.img);
   const trajetoria = K.sections.find(s => s.title === "Trajetória")!.items.map(i => i.img);
@@ -94,6 +97,7 @@ export default async function Sobre() {
       <section className="v2-section">
         <h2 className="v2-statement-xl">COM QUEM JÁ TRABALHEI</h2>
         <p className="v2-intro">{T.sobreEquipe}</p>
+        {logos.length > 0 && <LogoWall logos={logos} />}
         <div className="v2-names">
           <p className="v2-mono v2-dim">Marcas e instituições</p>
           <ul className="v2-clients-list">{K.brands.map(c => <li key={c}>{c}</li>)}</ul>

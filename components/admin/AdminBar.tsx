@@ -7,6 +7,7 @@ export default function AdminBar({ email, isOwner }: { email: string; isOwner?: 
       <Link href="/admin" className="adm-bar-brand"><span className="op-dot" /> Painel</Link>
       <nav>
         <Link href="/admin">Projetos</Link>
+        <Link href="/admin/marcas">Marcas</Link>
         {isOwner && <Link href="/admin/operadores">Operadores</Link>}
         <Link href="/" target="_blank">Ver site ↗</Link>
       </nav>

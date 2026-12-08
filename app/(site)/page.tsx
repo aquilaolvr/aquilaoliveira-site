@@ -1,4 +1,6 @@
 import Link from "next/link";
+import LogoWall from "@/components/v2/LogoWall";
+import { getLogos } from "@/lib/marcas";
 import JsonLd from "@/components/JsonLd";
 import FeaturedWarp from "@/components/v2/FeaturedWarp";
 import Hero from "@/components/v2/Hero";
@@ -22,6 +24,7 @@ export default async function Home() {
   const vClip = (p: typeof all[number]) => p.clip_v_mp4_url ?? p.clip_v_webm_url ?? undefined;
   const withClip = home.filter(p => hClip(p) || vClip(p));
   const photos = setPhotos(all);
+  const logos = await getLogos();
   // clientes do currículo inteiro (inclui trabalhos ainda em rascunho, que são públicos no portfólio em PDF)
   const clients = Array.from(new Set((seed as { client: string | null }[]).map(p => p.client).filter(Boolean) as string[])).slice(0, 24);
 
@@ -89,7 +92,7 @@ export default async function Home() {
       {/* Clientes */}
       <section className="v2-section v2-clients">
         <p className="v2-mono v2-dim">Com quem já trabalhei</p>
-        <ul>{clients.map(c => <li key={c}>{c}</li>)}</ul>
+        {logos.length > 0 ? <LogoWall logos={logos} /> : <ul>{clients.map(c => <li key={c}>{c}</li>)}</ul>}
       </section>
 
       <Foot imgs={photos.map(p => p.img)} />

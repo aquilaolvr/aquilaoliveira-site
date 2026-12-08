@@ -347,6 +347,8 @@ Modelo completo em `.env.example`. **Nunca** coloque chaves no código.
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Netlify | Site e login |
 | `SUPABASE_SERVICE_ROLE_KEY` | Netlify + GitHub (secret) | Painel e worker |
 | `OWNER_EMAILS` | Netlify | E-mail do dono (só ele aprova operadores), separados por vírgula |
+| `BRANDFETCH_API_KEY` | Netlify | (Opcional) Chave grátis do Brandfetch: “Buscar logo” acha o logo pelo site da marca. Sem ela, só Wikimedia. |
+| `BRANDFETCH_CLIENT_ID` | Netlify | (Opcional) Client ID do Brandfetch: acha o site da marca pelo nome. |
 | `ADMIN_EMAILS` | Netlify | Operadores já aprovados (opcional), separados por vírgula |
 | `NEXT_PUBLIC_SITE_URL` | Netlify | Endereço final (canonical, Open Graph, sitemap) |
 | `GITHUB_DISPATCH_TOKEN`, `GITHUB_REPOSITORY` | Netlify | Acordar o worker na hora |

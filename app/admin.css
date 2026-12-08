@@ -174,3 +174,20 @@
 }
 .b-fonte{color:#8fc5ff;border-color:#2c4f75}
 .adm-edit{pointer-events:none}
+
+/* ---------- Marcas ---------- */
+.mc-filtros{display:flex;flex-wrap:wrap;gap:6px 16px;margin:12px 0 18px;font-size:13px;color:var(--mute)}
+.mc-filtros a.on{color:var(--fg);text-decoration:underline}
+.mc-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.mc{border:1px solid var(--line);border-radius:8px;padding:12px;display:grid;gap:8px;align-content:start;background:#0e0e0e}
+.mc-logo{height:110px;border-radius:6px;display:grid;place-items:center;padding:16px;
+  background:repeating-conic-gradient(#1b1b1b 0 25%,#141414 0 50%) 0 0/16px 16px}
+.mc-logo img{max-width:100%;max-height:78px;object-fit:contain}
+.mc-logo span{color:var(--mute);font-size:13px;text-align:center}
+.mc-head{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.mc-row{display:flex;flex-wrap:wrap;gap:6px}
+.mc-edit summary{cursor:pointer;color:var(--mute);font-size:12px}
+.mc-edit label{display:grid;gap:4px;font-size:11px;color:var(--mute);margin-top:8px}
+.mc-edit input{font:inherit;font-size:14px;color:var(--fg);background:#121212;border:1px solid var(--line);border-radius:4px;padding:8px 10px}
+.mc-check{display:flex;gap:8px;align-items:center;font-size:13px}
+@media (max-width:700px){ .mc .btn{min-height:44px} }
