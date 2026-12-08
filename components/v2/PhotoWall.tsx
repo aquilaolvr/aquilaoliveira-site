@@ -31,15 +31,15 @@ export default function PhotoWall({ photos }: { photos: Photo[] }) {
     const el = view.current;
     if (!el) return;
     const s = st.current;
-    const period = () => el.scrollWidth / COPIES; // largura de uma cópia
+    let cachedPeriod = el.scrollWidth / COPIES;
     const put = (x: number) => { s.pos = x; s.set = Math.round(x); el.scrollLeft = s.set; };
     const wrap = () => {
-      const p = period();
+      const p = cachedPeriod;
       if (p <= 0) return;
       if (el.scrollLeft < p * 0.5) put(el.scrollLeft + p);
       else if (el.scrollLeft > p * 1.5) put(el.scrollLeft - p);
     };
-    put(period()); // começa na cópia do meio
+    put(cachedPeriod); // começa na cópia do meio
 
     const onScroll = () => {
       if (Math.abs(el.scrollLeft - s.set) > 1) { s.pos = el.scrollLeft; s.until = performance.now() + RESUME; } // foi a pessoa
@@ -51,22 +51,56 @@ export default function PhotoWall({ photos }: { photos: Photo[] }) {
     el.addEventListener("touchmove", hold, { passive: true });
     el.addEventListener("wheel", hold, { passive: true });
 
-    let raf = 0, prev = performance.now();
+    let raf = 0, prev = performance.now(), inView = false, running = false;
     const tick = (t: number) => {
+      raf = 0;
+      if (!running) return;
       const dt = Math.min(0.05, (t - prev) / 1000);
       prev = t;
-      if (!s.hover && !s.drag && t > s.until) {
+      if (!s.hover && !s.drag && t > s.until && cachedPeriod > 0) {
         s.pos += SPEED * dt;
-        if (Math.round(s.pos) !== s.set) { s.set = Math.round(s.pos); el.scrollLeft = s.set; wrap(); }
+        if (s.pos < cachedPeriod * 0.5) s.pos += cachedPeriod;
+        else if (s.pos > cachedPeriod * 1.5) s.pos -= cachedPeriod;
+        const next = Math.round(s.pos);
+        if (next !== s.set) { s.set = next; el.scrollLeft = next; }
       }
       raf = requestAnimationFrame(tick);
     };
-    raf = requestAnimationFrame(tick);
-    const onResize = () => put(period() + (el.scrollLeft % period() || 0));
-    window.addEventListener("resize", onResize);
+    const sync = () => {
+      const shouldRun = inView && document.visibilityState === "visible";
+      if (shouldRun === running) return;
+      running = shouldRun;
+      if (running) {
+        prev = performance.now();
+        if (!raf) raf = requestAnimationFrame(tick);
+      } else if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    };
+    const io = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      sync();
+    }, { rootMargin: "100px 0px" });
+    io.observe(el);
+    document.addEventListener("visibilitychange", sync);
+
+    const updatePeriod = () => {
+      const nextPeriod = el.scrollWidth / COPIES;
+      if (nextPeriod <= 0 || nextPeriod === cachedPeriod) return;
+      cachedPeriod = nextPeriod;
+      put(cachedPeriod + (el.scrollLeft % cachedPeriod || 0));
+    };
+    const ro = new ResizeObserver(updatePeriod);
+    ro.observe(el);
+    if (el.firstElementChild) ro.observe(el.firstElementChild);
+
     return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("resize", onResize);
+      running = false;
+      if (raf) cancelAnimationFrame(raf);
+      io.disconnect();
+      ro.disconnect();
+      document.removeEventListener("visibilitychange", sync);
       el.removeEventListener("scroll", onScroll);
       el.removeEventListener("touchstart", hold);
       el.removeEventListener("touchmove", hold);
