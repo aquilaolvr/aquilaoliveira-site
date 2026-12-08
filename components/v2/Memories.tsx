@@ -50,7 +50,7 @@ export default function Memories({ items }: { items: Memory[] }) {
           return (
             <Link key={p.slug} href={`/projeto/${p.slug}`} className={`v2-mem-item${s.mx === undefined ? " is-desk" : ""}`} style={style} aria-label={p.title}>
               <span className="v2-mem-frame">
-                <Image src={p.cover} alt="" fill sizes={`(max-width: 820px) ${s.mw ?? 30}vw, ${Math.ceil(s.w)}vw`} loading="lazy" />
+                <Image src={p.cover} alt="" fill sizes={`(max-width: 600px) ${s.mw ?? 30}vw, ${Math.ceil(s.w)}vw`} loading="lazy" />
                 {p.clip && CLIP_SPOTS.includes(i) && <MemClip src={p.clip} />}
               </span>
               <span className="v2-mem-title v2-mono">{p.title}</span>
