@@ -9,7 +9,8 @@ const CLIPS = ["olodum", "festival-de-verao", "afropunk-brasil", "festival-de-ve
 
 const URL_MSG: Record<string, string> = {
   config: "O Supabase ainda não está configurado. Veja o README (NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY e SUPABASE_SERVICE_ROLE_KEY).",
-  acesso: "Você entrou, mas este e-mail não está na lista de operadores (ADMIN_EMAILS). Fale com o Áquila.",
+  acesso: "Este e-mail não tem acesso ao painel. Fale com o Áquila.",
+  pendente: "Seu acesso está aguardando aprovação. Assim que o Áquila aprovar, é só entrar de novo.",
   sessao: "Sua sessão expirou. Entre de novo.",
   link: "O link de recuperação expirou ou já foi usado. Peça outro.",
 };
@@ -68,7 +69,7 @@ function LoginForm() {
     setMsg(error && !error.message.toLowerCase().includes("not found")
       ? { kind: "err", text: traduz(error.message) }
       : { kind: "ok", text: mode === "novo"
-          ? "Se este e-mail estiver na lista de operadores, chega um link para criar a sua senha em instantes. Veja também o spam."
+          ? "Pedido enviado. Chega um link para criar a sua senha em instantes (veja o spam). O painel só abre depois que o Áquila aprovar."
           : "Se este e-mail for de um operador, chega um link para criar uma nova senha em instantes." });
   }
 
@@ -79,7 +80,7 @@ function LoginForm() {
       <p className="op-lead">{mode === "login"
         ? "Entre para revisar rascunhos, gerar thumbs e publicar projetos."
         : mode === "novo"
-          ? "Digite o e-mail que o Áquila liberou para você. Enviamos um link para você criar a sua senha."
+          ? "Digite o seu e-mail. Enviamos um link para você criar a sua senha, e o acesso ao painel fica aguardando a aprovação do Áquila."
           : "Digite o seu e-mail de operador. Enviamos um link para criar uma senha nova."}</p>
 
       <form onSubmit={mode === "login" ? login : reset} noValidate>

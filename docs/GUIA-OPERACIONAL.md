@@ -58,9 +58,9 @@ Já criado. Ajustes que faltam:
 
 ## 6. Operadores do painel
 
-- [ ] Para cada operador: coloque o e-mail em `ADMIN_EMAILS` (Netlify) → **Trigger deploy**.
-- [ ] Mande para ele: "Entre em **aquilaoliveira.com/admin/login**, clique em **Primeiro acesso**, digite o seu e-mail e crie a senha pelo link que chegar."
-- [ ] Quem sair da equipe: tire de `ADMIN_EMAILS` (e do grupo Operacional).
+- [ ] Netlify: crie `OWNER_EMAILS` com o seu e-mail → **Trigger deploy**. Rode no Supabase a migration `0008_operadores.sql`.
+- [ ] Mande para ele: "Entre em **aquilaoliveira.com/admin/login**, clique em **Primeiro acesso**, digite o seu e-mail e crie a senha pelo link que chegar." Depois entre em **/admin/operadores** e clique em **Aprovar**.
+- [ ] Quem sair da equipe: **Bloquear** em /admin/operadores (e tire de `ADMIN_EMAILS` e do grupo Operacional).
 
 ## 7. Hostinger — cancelar por último
 

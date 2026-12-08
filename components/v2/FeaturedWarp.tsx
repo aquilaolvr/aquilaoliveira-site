@@ -24,6 +24,7 @@ function twoLines(t: string) {
 export default function FeaturedWarp({ items }: { items: WarpItem[] }) {
   const [i, setI] = useState(0);
   const [font, setFont] = useState<string | undefined>();
+  const [lite, setLite] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -31,6 +32,8 @@ export default function FeaturedWarp({ items }: { items: WarpItem[] }) {
     if (!el) return;
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
+      // No celular o carrossel mostra só as capas: vídeo dentro do 3D pesa demais no processador.
+      setLite(window.matchMedia("(hover: none), (max-width: 760px)").matches);
       // O canvas precisa do nome real da fonte, inclusive quando vem de next/font.
       setFont(getComputedStyle(el).fontFamily);
       observer.disconnect();
@@ -47,9 +50,9 @@ export default function FeaturedWarp({ items }: { items: WarpItem[] }) {
     numeral: ["#ffffff", "#ff8a5c"],
     glow: "#ff7a45",
     image: p.cover,
-    video: p.video,
+    video: lite ? undefined : p.video,
     mesh: ["#1a0a04", "#3a1206", "#0b0b0b", "#ff5a1f"],
-  })), [items]);
+  })), [items, lite]);
 
   const front = items[((i % items.length) + items.length) % items.length];
 

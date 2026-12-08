@@ -2,7 +2,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Thumb from "@/components/Thumb";
 import { requireAdmin } from "@/lib/admin";
-import { CATS, METRICS, SUBS } from "@/lib/content";
 import { serviceClient } from "@/lib/supabase/server";
 import type { JobLog, Project } from "@/lib/types";
 import AdminBar from "@/components/admin/AdminBar";
@@ -10,6 +9,7 @@ import AutoRefresh from "@/components/admin/AutoRefresh";
 import LinkField from "@/components/admin/LinkField";
 import SubmitButton from "@/components/admin/SubmitButton";
 import { regenerateSuggestion, regenerateThumb, retryIngest, saveProject, thumbFromLink } from "../../actions";
+import Editor from "./Editor";
 import UseSuggestion from "./UseSuggestion";
 
 export const dynamic = "force-dynamic";
@@ -23,7 +23,7 @@ const OK: Record<string, string> = {
 };
 
 export default async function Edit({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string; erro?: string }> }) {
-  const { email } = await requireAdmin();
+  const { email, isOwner } = await requireAdmin();
   const { id } = await params; const { ok, erro } = await searchParams;
   const db = serviceClient();
   // as três consultas saem juntas (em paralelo), não uma esperando a outra
@@ -38,11 +38,16 @@ export default async function Edit({ params, searchParams }: { params: Promise<{
   const hasSource = fromFrameio || !!(p.thumb_source_url || p.video_url);
   const busy = p.status === "processando" || (jobs?.length ?? 0) > 0;
   const info = p.link_info || {};
-  const r = p.results || {};
+  const db_ = (p.dados_base ?? {}) as Record<string, unknown>;
+  const txt = (v: unknown) => (typeof v === "string" && v.trim() ? v : null);
+  const dt = (v: unknown) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}/.test(v) ? v.slice(8, 10) + "/" + v.slice(5, 7) + "/" + v.slice(0, 4) : "—");
+  // só abre links https (o campo vem da planilha; a pasta às vezes traz texto depois do link)
+  const https = (v: unknown) => { const m = typeof v === "string" ? v.match(/https:\/\/[^\s]+/) : null; return m ? m[0] : null; };
+  const notion = https(db_.notion_url), pasta = https(db_.link_arquivos);
 
   return (
     <main className="adm">
-      <AdminBar email={email} />
+      <AdminBar email={email} isOwner={isOwner} />
       <p><Link href="/admin" className="cap">← Projetos</Link></p>
       <div className="adm-top">
         <h1>{p.title || p.suggested_title || p.frameio_file_name || "Sem título"}</h1>
@@ -53,117 +58,98 @@ export default async function Edit({ params, searchParams }: { params: Promise<{
       {erro === "link" && <p className="adm-err">Link inválido — use um endereço completo começando com https://</p>}
       {busy && <AutoRefresh />}
 
-      <div className="adm-grid">
-        <div>
-          <div className="adm-media"><Thumb p={p} autoPlay /></div>
-          {hasSource && (
-            <div className="adm-actions">
-              <form action={regenerateThumb}><input type="hidden" name="id" value={id} /><SubmitButton disabled={busy} pendingText="Pedindo…">↻ Gerar nova thumb</SubmitButton></form>
-              {p.status === "falhou" && fromFrameio && <form action={retryIngest}><input type="hidden" name="id" value={id} /><SubmitButton>Tentar de novo</SubmitButton></form>}
-            </div>
-          )}
+      <div className="ed-wrap">
+        <Editor key={p.updated_at} p={{
+          id, status: p.status, slug: p.slug ?? "", title: p.title ?? "", number: p.number ?? "", year: p.year ?? "", client: p.client ?? "",
+          category: p.category ?? "", subgroup: p.subgroup ?? "", role: p.role ?? "", description: p.description ?? "", ficha: p.ficha_tecnica ?? "",
+          video_url: p.video_url ?? "", cover_url: p.cover_url ?? "", clip_url: p.clip_mp4_url ?? "", stills: p.stills ?? [],
+          sort_order: p.sort_order == null ? "" : String(p.sort_order), featured: p.featured,
+          results: (p.results ?? {}) as Record<string, number | string>,
+          tituloOriginal: String(p.dados_base?.titulo_original ?? ""), bloqueado: p.status === "processando" || p.status === "falhou",
+        }} />
 
-          {!fromFrameio && (
-            <form action={thumbFromLink} className="adm-linkbox">
-              <input type="hidden" name="id" value={id} />
-              <span className="cap">Vídeo de origem da thumb</span>
-              <LinkField defaultValue={p.thumb_source_url || p.video_url || ""} />
-              <SubmitButton className="btn primary" disabled={busy} pendingText="Pedindo…">
-                {p.clip_mp4_url ? "Gerar thumb deste link" : p.status === "falhou" ? "Tentar de novo com este link" : "Gerar thumb automática"}
-              </SubmitButton>
-              <small className="mute">Baixa o vídeo, sorteia 5 trechos de 1 s e monta a thumb de 5 s. A capa escolhida à mão é mantida.</small>
-            </form>
-          )}
-
-          {Object.keys(info).length > 0 && (
-            <div className="adm-info-box">
-              <span className="cap">Dados públicos do link</span>
-              <dl>
-                {info.plataforma && <><dt>Plataforma</dt><dd>{info.plataforma}</dd></>}
-                {info.titulo && <><dt>Título</dt><dd>{info.titulo}</dd></>}
-                {info.canal && <><dt>Canal</dt><dd>{info.canal}</dd></>}
-                {info.ano && <><dt>Ano</dt><dd>{info.ano}</dd></>}
-                {info.views != null && <><dt>Views</dt><dd>{Number(info.views).toLocaleString("pt-BR")}</dd></>}
-              </dl>
-            </div>
-          )}
-          <p className="adm-small">
-            {p.frameio_file_name && <>Frame.io: {p.frameio_folder_name ? `${p.frameio_folder_name} / ` : ""}{p.frameio_file_name}<br /></>}
-            {p.duration_seconds ? <>Duração: {Number(p.duration_seconds).toFixed(1)} s<br /></> : null}
-            {p.clip_mp4_url && <>MP4: <a href={p.clip_mp4_url} target="_blank">abrir</a> · </>}
-            {p.clip_webm_url && <>WebM: <a href={p.clip_webm_url} target="_blank">abrir</a> · </>}
-            {p.cover_url && <>Fallback: <a href={p.cover_url} target="_blank">abrir</a></>}
-          </p>
-
-          {(p.suggested_title || p.suggested_description) && (
-            <div className="adm-suggest">
-              <span className="cap">Sugestão do Claude (não publicada)</span>
-              {p.suggested_title && <p><b>{p.suggested_title}</b></p>}
-              {p.suggested_description && <p>{p.suggested_description}</p>}
+        {/* Thumb automática e sugestões (continua como antes) */}
+        <details className="ed-block">
+          <summary><span>4</span> Thumb automática e sugestões <em>opcional</em></summary>
+          <div className="ed-body">
+            <div className="adm-media"><Thumb p={p} autoPlay /></div>
+            {hasSource && (
               <div className="adm-actions">
-                <UseSuggestion title={p.suggested_title} description={p.suggested_description} />
-                {fromFrameio && <form action={regenerateSuggestion}><input type="hidden" name="id" value={id} /><button className="btn ghost">Sugerir outra</button></form>}
+                <form action={regenerateThumb}><input type="hidden" name="id" value={id} /><SubmitButton disabled={busy} pendingText="Pedindo…">↻ Gerar nova thumb</SubmitButton></form>
+                {p.status === "falhou" && fromFrameio && <form action={retryIngest}><input type="hidden" name="id" value={id} /><SubmitButton>Tentar de novo</SubmitButton></form>}
               </div>
-            </div>
-          )}
+            )}
+            {!fromFrameio && (
+              <form action={thumbFromLink} className="adm-linkbox">
+                <input type="hidden" name="id" value={id} />
+                <span className="cap">Vídeo de origem da thumb</span>
+                <LinkField defaultValue={p.thumb_source_url || p.video_url || ""} />
+                <SubmitButton className="btn primary" disabled={busy} pendingText="Pedindo…">
+                  {p.clip_mp4_url ? "Gerar thumb deste link" : p.status === "falhou" ? "Tentar de novo com este link" : "Gerar thumb automática"}
+                </SubmitButton>
+                <small className="mute">Baixa o vídeo, sorteia 5 trechos de 1 s e monta a thumb de 5 s. A capa escolhida à mão é mantida. Sem salvar antes, alterações não salvas do editor acima não entram.</small>
+              </form>
+            )}
+            {Object.keys(info).length > 0 && (
+              <div className="adm-info-box">
+                <span className="cap">Dados públicos do link</span>
+                <dl>
+                  {info.plataforma && <><dt>Plataforma</dt><dd>{info.plataforma}</dd></>}
+                  {info.titulo && <><dt>Título</dt><dd>{info.titulo}</dd></>}
+                  {info.canal && <><dt>Canal</dt><dd>{info.canal}</dd></>}
+                  {info.ano && <><dt>Ano</dt><dd>{info.ano}</dd></>}
+                  {info.views != null && <><dt>Views</dt><dd>{Number(info.views).toLocaleString("pt-BR")}</dd></>}
+                </dl>
+              </div>
+            )}
+            <p className="adm-small">
+              {p.frameio_file_name && <>Frame.io: {p.frameio_folder_name ? `${p.frameio_folder_name} / ` : ""}{p.frameio_file_name}<br /></>}
+              {p.duration_seconds ? <>Duração: {Number(p.duration_seconds).toFixed(1)} s<br /></> : null}
+              {p.clip_mp4_url && <>MP4: <a href={p.clip_mp4_url} target="_blank">abrir</a> · </>}
+              {p.clip_webm_url && <>WebM: <a href={p.clip_webm_url} target="_blank">abrir</a> · </>}
+              {p.cover_url && <>Fallback: <a href={p.cover_url} target="_blank">abrir</a></>}
+            </p>
+            {(p.suggested_title || p.suggested_description) && (
+              <div className="adm-suggest">
+                <span className="cap">Sugestão do Claude (não publicada)</span>
+                {p.suggested_title && <p><b>{p.suggested_title}</b></p>}
+                {p.suggested_description && <p>{p.suggested_description}</p>}
+                <div className="adm-actions">
+                  <UseSuggestion title={p.suggested_title} description={p.suggested_description} />
+                  {fromFrameio && <form action={regenerateSuggestion}><input type="hidden" name="id" value={id} /><button className="btn ghost">Sugerir outra</button></form>}
+                </div>
+              </div>
+            )}
+          </div>
+        </details>
 
-          <h3>Registro</h3>
-          <ol className="adm-log">
-            {((logs ?? []) as JobLog[]).map(l => (
-              <li key={l.id} className={`lv-${l.level}`}><time>{new Date(l.created_at).toLocaleString("pt-BR")}</time> <b>{l.step}</b> {l.message}</li>
-            ))}
-            {!logs?.length && <li>Sem registros.</li>}
-          </ol>
-        </div>
-
-        <form action={saveProject} className="adm-form">
-          <input type="hidden" name="id" value={id} />
-          <label>Título<input name="title" defaultValue={p.title ?? ""} placeholder={p.suggested_title ?? ""} /></label>
-          <label>Endereço (slug)<input name="slug" defaultValue={p.slug ?? ""} placeholder="gerado a partir do título" /></label>
-          <div className="row2">
-            <label>Nº do portfólio<input name="number" defaultValue={p.number ?? ""} placeholder="03.12" /></label>
-            <label>Ano / período<input name="year" defaultValue={p.year ?? ""} /></label>
-          </div>
-          <label>Cliente<input name="client" defaultValue={p.client ?? ""} /></label>
-          <div className="row2">
-            <label>Frente
-              <select name="category" defaultValue={p.category ?? ""}>
-                <option value="">—</option>
-                {Object.entries(CATS).filter(([k]) => k !== "todos").map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-              </select>
-            </label>
-            <label>Grupo
-              <select name="subgroup" defaultValue={p.subgroup ?? ""}>
-                <option value="">—</option>
-                {Object.entries(SUBS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-              </select>
-            </label>
-          </div>
-          <label>Função<input name="role" defaultValue={p.role ?? ""} placeholder="Direção, montagem…" /></label>
-          <label>Descrição<textarea name="description" rows={4} defaultValue={p.description ?? ""} placeholder={p.suggested_description ?? ""} /></label>
-          <label>Vídeo completo no site (player)
-            <LinkField name="video_url" defaultValue={p.video_url ?? ""} preview={false} placeholder="Link do YouTube/Vimeo que toca na página do projeto" />
-          </label>
-          <label>Fotos extras (uma URL por linha)<textarea name="stills" rows={3} defaultValue={(p.stills || []).join("\n")} /></label>
-          <div className="row2">
-            <label>Ordem<input name="sort_order" type="number" defaultValue={p.sort_order ?? ""} /></label>
-            <label className="check"><input type="checkbox" name="featured" defaultChecked={p.featured} /> Destaque na Home</label>
-          </div>
-          <fieldset>
-            <legend>Resultados (opcional)</legend>
-            <div className="row4">
-              {METRICS.map(([k, label]) => <label key={k}>{label}<input name={`r_${k}`} type="number" min={0} defaultValue={(r as Record<string, number>)[k] ?? ""} /></label>)}
+        {/* 5 · Informações internas (só leitura; nunca vão para o site) */}
+        <details className="ed-block">
+          <summary><span>5</span> Informações internas <em>só leitura · não vai para o site</em></summary>
+          <div className="ed-body">
+            <dl className="ed-dl">
+              <dt>Nome original (Notion)</dt><dd>{txt(db_.titulo_original) ?? "— (rode a migration 0009 para guardar)"}</dd>
+              <dt>Tipo</dt><dd>{txt(db_.tipo_projeto) ?? "—"}</dd>
+              <dt>Status original</dt><dd>{txt(db_.status_origem) ?? "—"}</dd>
+              <dt>Início</dt><dd>{dt(db_.data_inicio)}</dd>
+              <dt>Término</dt><dd>{dt(db_.data_termino)}</dd>
+              <dt>Prazo de entrega</dt><dd>{dt(db_.prazo_entrega)}</dd>
+              <dt>Observação</dt><dd>{txt(db_.observacao) ?? "—"}</dd>
+            </dl>
+            <div className="adm-actions">
+              {notion && <a className="btn" href={notion} target="_blank" rel="noopener noreferrer">Abrir no Notion ↗</a>}
+              {pasta && <a className="btn" href={pasta} target="_blank" rel="noopener noreferrer">Abrir pasta de arquivos ↗</a>}
+              {!notion && !pasta && <small className="mute">Sem links guardados.</small>}
             </div>
-            <label>Fonte<input name="r_fonte" defaultValue={r.fonte ?? ""} placeholder="YouTube, Instagram do cliente…" /></label>
-          </fieldset>
-          <div className="adm-actions">
-            <SubmitButton name="intent" value="save" pendingText="Salvando…">Salvar</SubmitButton>
-            {p.status === "publicado"
-              ? <SubmitButton className="btn ghost" name="intent" value="unpublish">Despublicar</SubmitButton>
-              : <SubmitButton className="btn primary" name="intent" value="publish" disabled={p.status === "processando" || p.status === "falhou"} pendingText="Publicando…">Publicar no site</SubmitButton>}
-            {p.status === "publicado" && p.slug && <Link className="btn ghost" href={`/projeto/${p.slug}`} target="_blank">Ver no site ↗</Link>}
+            <h3>Registro</h3>
+            <ol className="adm-log">
+              {((logs ?? []) as JobLog[]).map(l => (
+                <li key={l.id} className={`lv-${l.level}`}><time>{new Date(l.created_at).toLocaleString("pt-BR")}</time> <b>{l.step}</b> {l.message}</li>
+              ))}
+              {!logs?.length && <li>Sem registros.</li>}
+            </ol>
           </div>
-        </form>
+        </details>
       </div>
     </main>
   );

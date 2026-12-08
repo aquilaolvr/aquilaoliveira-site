@@ -157,7 +157,7 @@ de modelo se houver recusa.
 
 **Entrar:** `/admin/login` — mostrar/esconder senha, aviso de Caps Lock, lembra o último e-mail.
 **Esqueci a senha** envia um link por e-mail → `/admin/redefinir`.
-Quem pode entrar: e-mail listado em `ADMIN_EMAILS`. **Novo operador:** coloque o e-mail em `ADMIN_EMAILS` (Netlify) e peça para a pessoa clicar em **Primeiro acesso** em `/admin/login` — chega um link para ela criar a senha (não precisa criar o usuário no Supabase à mão).
+Quem pode entrar: o dono (`OWNER_EMAILS`), operadores **aprovados** em `/admin/operadores` e quem já está em `ADMIN_EMAILS`. **Novo operador:** peça para a pessoa clicar em **Primeiro acesso** em `/admin/login`; ela cria a senha pelo link do e-mail, mas o painel só abre depois que o dono aprovar em `/admin/operadores`. Bloquear lá vale até para quem está em `ADMIN_EMAILS`.
 
 **Lista de projetos** — agrupada em *Falharam*, *Processando*, *Rascunhos* e *Publicados*.
 A página se atualiza sozinha enquanto algo processa.
@@ -275,7 +275,7 @@ Revisão feita com o método da [security-audit skill da Cloudflare](https://git
 | Fronteira | Proteção |
 |---|---|
 | Visitante → banco | RLS: o público só lê projetos **publicados**; filas, logs e tokens não têm acesso público; funções da fila revogadas para `anon` |
-| Visitante → painel | Toda página e ação do painel chama `requireAdmin()`: sessão válida **+ e-mail confirmado + e-mail em `ADMIN_EMAILS`** |
+| Visitante → painel | Toda página e ação do painel chama `requireAdmin()`: sessão válida **+ e-mail confirmado + (dono em `OWNER_EMAILS`, aprovado em `/admin/operadores` ou em `ADMIN_EMAILS`) e não bloqueado** |
 | Internet → webhook | Assinatura HMAC do Frame.io obrigatória, janela de 5 min contra repetição, evento duplicado não cria projeto |
 | Login → redirecionamento | Depois do login só volta para páginas do `/admin` (nada de mandar para outro site) |
 | Outro site → painel | `X-Frame-Options: DENY` e `frame-ancestors 'none'` (ninguém embute o painel para enganar um clique em "Publicar") |
@@ -346,7 +346,8 @@ Modelo completo em `.env.example`. **Nunca** coloque chaves no código.
 |---|---|---|
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Netlify | Site e login |
 | `SUPABASE_SERVICE_ROLE_KEY` | Netlify + GitHub (secret) | Painel e worker |
-| `ADMIN_EMAILS` | Netlify | E-mails de operadores, separados por vírgula |
+| `OWNER_EMAILS` | Netlify | E-mail do dono (só ele aprova operadores), separados por vírgula |
+| `ADMIN_EMAILS` | Netlify | Operadores já aprovados (opcional), separados por vírgula |
 | `NEXT_PUBLIC_SITE_URL` | Netlify | Endereço final (canonical, Open Graph, sitemap) |
 | `GITHUB_DISPATCH_TOKEN`, `GITHUB_REPOSITORY` | Netlify | Acordar o worker na hora |
 | `FRAMEIO_*` | Netlify + GitHub | Frame.io (ver passo 4) |
