@@ -160,7 +160,7 @@ export default async function Edit({ params, searchParams }: { params: Promise<{
             <SubmitButton name="intent" value="save" pendingText="Salvando…">Salvar</SubmitButton>
             {p.status === "publicado"
               ? <SubmitButton className="btn ghost" name="intent" value="unpublish">Despublicar</SubmitButton>
-              : <SubmitButton className="btn primary" name="intent" value="publish" disabled={p.status === "processando" || p.status === "falhou"} pendingText="Publicando…">Publicar no site</SubmitButton>}
+              : <SubmitButton className="btn primary" name="intent" value="publish" disabled={p.status === "processando" || p.status === "falhou" || !p.video_url} title={!p.video_url ? "Falta o link do projeto final (campo “Vídeo completo no site”). Salve o link e publique." : undefined} pendingText="Publicando…">Publicar no site</SubmitButton>}
             {p.status === "publicado" && p.slug && <Link className="btn ghost" href={`/projeto/${p.slug}`} target="_blank">Ver no site ↗</Link>}
           </div>
         </form>
