@@ -52,6 +52,7 @@ export async function saveProject(form: FormData) {
   if (intent === "publish") {
     if (cur.status === "processando" || cur.status === "falhou") throw new Error("Só dá para publicar um rascunho pronto.");
     if (!patch.title || !patch.category || !patch.slug) throw new Error("Preencha título e frente antes de publicar.");
+    if (!patch.video_url) throw new Error("Falta o link do projeto final: sem ele não dá para publicar.");
     patch.status = "publicado"; patch.published_at = new Date().toISOString();
   } else if (intent === "unpublish") {
     patch.status = "rascunho";
