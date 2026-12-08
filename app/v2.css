@@ -183,6 +183,22 @@
 .v2-light .v2-pill{border-color:#0a0a0a;background:#f0f0f0;color:#0a0a0a}
 .v2-light .v2-pill:hover{background:#0a0a0a;color:#f0f0f0}
 .v2-light + .v2-section{padding-top:18vh}
+/* Luz do carrossel no fundo claro: em cima, a frase em alto-relevo com a sombra laranja projetada por baixo;
+   embaixo, a luz corre na linha da legenda e acende de novo a cada projeto */
+.v2-light .v2-statement-xl{color:#0a0a0a;
+  text-shadow:0 1px 0 #fff,0 .02em 0 #d9d9d9,0 .035em .01em rgba(0,0,0,.12),
+    0 .09em .12em rgba(255,122,69,.55),0 .2em .4em rgba(255,122,69,.32),0 .34em .9em rgba(255,122,69,.18);
+  animation:v2-relevo 6s ease-in-out infinite alternate}
+.v2-light .v2-warp-cap{position:relative;border-top-color:transparent}
+.v2-warp-line{position:absolute;left:0;right:0;top:-1px;height:1px;pointer-events:none;transform-origin:50% 50%;
+  background:linear-gradient(90deg,rgba(0,0,0,.15),#ff7a45 35%,#ff7a45 65%,rgba(0,0,0,.15));
+  animation:v2-linha 1.4s cubic-bezier(.2,.7,.2,1) both}
+.v2-warp-line::after{content:"";position:absolute;left:15%;right:15%;top:-22px;height:44px;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,122,69,.34),rgba(255,122,69,0))}
+@keyframes v2-relevo{from{text-shadow:0 1px 0 #fff,0 .02em 0 #d9d9d9,0 .035em .01em rgba(0,0,0,.12),0 .08em .1em rgba(255,122,69,.45),0 .17em .35em rgba(255,122,69,.26),0 .3em .8em rgba(255,122,69,.14)}
+  to{text-shadow:0 1px 0 #fff,0 .02em 0 #d9d9d9,0 .035em .01em rgba(0,0,0,.12),0 .1em .14em rgba(255,122,69,.6),0 .22em .45em rgba(255,122,69,.36),0 .38em 1em rgba(255,122,69,.2)}}
+@keyframes v2-linha{from{opacity:.3;transform:scaleX(.2)}to{opacity:1;transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.v2-light .v2-statement-xl,.v2-warp-line{animation:none}}
 
 /* ---------- Lista de projetos no estilo ZERO ---------- */
 .v2-zero-list{display:flex;flex-direction:column;gap:10vh}

@@ -74,6 +74,8 @@ export default function FeaturedWarp({ items }: { items: WarpItem[] }) {
       </div>
       {front && (
         <div className="v2-warp-cap" aria-live="polite">
+          {/* luz laranja na linha de baixo: acende de novo a cada projeto que vira para a frente */}
+          <span key={i} className="v2-warp-line" aria-hidden />
           <div>
             <p className="v2-mono v2-dim">{front.client}{front.year ? ` · ${front.year}` : ""}</p>
             <h3>{front.title}</h3>
