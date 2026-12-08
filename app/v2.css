@@ -373,7 +373,7 @@
 .v2-band.is-square .v2-band-track{height:clamp(200px,24vw,340px)}
 .v2-band img{height:100%;width:auto;aspect-ratio:3/4;object-fit:cover;border-radius:18px;background:#111}
 .v2-band.is-square img{aspect-ratio:1}
-.v2-bigphoto{margin:18vh 0 0;height:min(110vh,1100px);overflow:hidden}
+.v2-bigphoto{position:relative;margin:18vh 0 0;height:min(110vh,1100px);overflow:hidden}
 .v2-bigphoto img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}
 .v2-traj-wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:5vw;align-items:start}
 .v2-traj-photo{position:sticky;top:110px;aspect-ratio:1;border-radius:var(--r);overflow:hidden;background:#111}
