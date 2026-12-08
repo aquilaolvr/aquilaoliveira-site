@@ -3,6 +3,23 @@
 Cada tarefa abaixo é **um pedido separado**. Cole uma de cada vez numa sessão nova: sessões curtas gastam menos.
 Antes da 1ª tarefa, anexe o seu **SQL / esquema das tabelas** (a sessão não deve inventar estrutura).
 
+## Situação hoje (8 dez 2026)
+
+**Já feito (não refazer):**
+- Site novo publicado na `main` (PR #2): home, Trabalhos, Sobre (com o mídia kit), páginas de projeto, 404.
+- Mídia kit em link fechado: `/midia-kit` (fora do menu, sitemap e Google).
+- Rádio: playlist R&B/hip-hop/neo soul, só o botão do alto-falante, começa ligada.
+- Login do operador: "Esqueci a senha" visível e **"Primeiro acesso"** (só para e-mails em `ADMIN_EMAILS`).
+- DNS migrando para a Cloudflare; grupo `operacional@aquilaoliveira.com` criado no Google.
+- Tarefas manuais (sem código) estão em `docs/GUIA-OPERACIONAL.md` — essas são suas, não do Sonnet.
+
+**Falta (código) — as tarefas abaixo, nesta ordem:**
+1. Importar a base de projetos (precisa do seu SQL).
+2. Aprovação de operadores pelo seu painel.
+3. Lista de projetos com busca e tag vermelha "SEM PROJETO FINAL".
+4. Página de publicação estilo blog.
+5. Enviar os e-mails do login pelo Google Workspace (opcional; resolve o limite de e-mails do Supabase grátis).
+
 ## Decisões já tomadas
 
 | Assunto | Decisão |
@@ -22,6 +39,7 @@ Antes da 1ª tarefa, anexe o seu **SQL / esquema das tabelas** (a sessão não d
 | 2. Aprovação de operadores | **Opus, esforço médio** + `/security-review` no fim | Acesso e segurança dos dados dos clientes |
 | 3. Lista com tag vermelha | **Sonnet** | Tela e filtros |
 | 4. Página de publicação | **Sonnet** | Formulário e página |
+| 5. E-mails do login | **Sonnet** | Só configuração, com passo a passo |
 
 ---
 
@@ -96,6 +114,19 @@ Na edição do projeto (app/admin/projetos/[id]/):
 2. Botão "Pré-visualizar" abre /projeto/[slug] como vai ficar.
 3. "Publicar" só com: título, capa e link final. Mostra o que falta.
 4. A página pública /projeto/[slug] já existe no visual novo: só passe a ler os campos novos.
+```
+
+## Tarefa 5 — E-mails do login pelo Google Workspace (opcional)
+
+```
+O Supabase grátis manda poucos e-mails por hora (links de "Primeiro acesso" e "Esqueci a senha").
+Quero que esses e-mails saiam pelo meu Google Workspace (domínio aquilaoliveira.com).
+1. Não mude código do site. Me dê o passo a passo, clique por clique, para:
+   a) criar uma senha de app (ou SMTP relay) no Google Workspace para um remetente
+      como nao-responda@aquilaoliveira.com (pode ser um alias/grupo, sem licença nova se possível);
+   b) colocar esses dados em Supabase → Authentication → SMTP Settings.
+2. Diga o que testar depois (Primeiro acesso e Esqueci a senha chegando, sem cair no spam).
+3. Nunca me peça para colar senha no chat.
 ```
 
 ---
