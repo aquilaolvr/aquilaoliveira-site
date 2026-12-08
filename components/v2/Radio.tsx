@@ -5,7 +5,7 @@ type YTPlayer = { playVideo(): void; pauseVideo(): void; nextVideo(): void; setV
 declare global { interface Window { YT?: { Player: new (el: HTMLElement, o: object) => YTPlayer; PlayerState: { PLAYING: number } }; onYouTubeIframeAPIReady?: () => void } }
 
 /** Volume inicial da rádio (0 a 100); a pessoa ajusta na barrinha e fica salvo. */
-const VOLUME = 100;
+const VOLUME = 50;
 
 /** Aceita link de playlist do YouTube ou só o ID. */
 function playlistId(v: string) {
