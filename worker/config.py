@@ -41,6 +41,6 @@ INSTAGRAM_PROJECT_TAG = env("INSTAGRAM_PROJECT_TAG", "#portfolio")  # sem Claude
 ANTHROPIC_API_KEY = env("ANTHROPIC_API_KEY")
 CLAUDE_MODEL = env("CLAUDE_MODEL", "claude-opus-5-5")
 
-# Padrão das thumbs do site: 16:9, 640×360, 25 fps, sem áudio; fallback 1400×788 JPG.
-THUMB_W, THUMB_H, THUMB_FPS = 640, 360, 25
+# Padrão das thumbs do site: 16:9, 1280×720, 25 fps, sem áudio; fallback 1400×788 JPG.
+THUMB_W, THUMB_H, THUMB_FPS = 1280, 720, 25
 POSTER_W, POSTER_H = 1400, 788

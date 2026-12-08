@@ -33,4 +33,3 @@ export function tagsOf(p: Project): string[] {
   return TAGS.filter(t => t.test(p, txt)).map(t => t.key);
 }
 
-export const CAT_EMOJI: Record<string, string> = { tv: "📺", eventos: "🎪", publicidade: "🎬", politica: "🗳️" };

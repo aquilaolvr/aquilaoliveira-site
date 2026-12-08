@@ -21,6 +21,11 @@ export interface Project {
   cover_url: string | null;
   clip_mp4_url: string | null;
   clip_webm_url: string | null;
+  /** Prévia vertical (720×1280), só de material gravado/editado em pé: toca no celular e no carrossel. */
+  clip_v_mp4_url?: string | null;
+  clip_v_webm_url?: string | null;
+  /** "v" = o trabalho é vertical de origem: no computador só aparece no carrossel (sem cortar a imagem). */
+  orientation?: "h" | "v" | null;
   stills: string[];
   video_url: string | null;
   results: Results;

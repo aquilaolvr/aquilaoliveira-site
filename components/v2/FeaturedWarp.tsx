@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { WarpCarousel, type WarpCard } from "@/components/ui/warp-carousel";
 
-export type WarpItem = { slug: string; title: string; client: string; role: string; year: string; cover: string; video?: string; emoji: string };
+export type WarpItem = { slug: string; title: string; client: string; role: string; year: string; cover: string; video?: string };
 
 /** Quebra o título em duas linhas mais ou menos iguais (o cartão mostra 2 linhas no topo). */
 function twoLines(t: string) {
@@ -59,7 +59,6 @@ export default function FeaturedWarp({ items }: { items: WarpItem[] }) {
       </div>
       {front && (
         <div className="v2-warp-cap" aria-live="polite">
-          <span className="v2-emoji" aria-hidden>{front.emoji}</span>
           <div>
             <p className="v2-mono v2-dim">{front.client}{front.year ? ` · ${front.year}` : ""}</p>
             <h3>{front.title}</h3>
