@@ -1,4 +1,5 @@
 /* ---------- Admin ---------- */
+.adm-root{--serif:var(--font-serif),"Times New Roman",serif;--sans:var(--font-sans),system-ui,sans-serif;font-family:var(--sans)}
 .adm{padding:90px var(--gut) 60px;max-width:1400px;margin:0 auto;font-size:14px}
 .adm h1{font-family:var(--serif);font-weight:400;font-size:44px;line-height:1}
 .adm h2{font-family:var(--serif);font-weight:400;font-size:28px;margin:36px 0 14px}
