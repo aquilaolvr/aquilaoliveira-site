@@ -14,8 +14,7 @@ function playlistId(v: string) {
 }
 
 /**
- * Rádio: já começa ligada. Toca uns segundos depois que a página abre (o YouTube é pesado e não deve
- * atrasar a abertura), se o navegador deixar; senão, no primeiro clique/toque.
+ * Rádio: já começa ligada. Toca assim que a página abre, se o navegador deixar; senão, no primeiro clique/toque.
  * Na tela: o botão do alto-falante (clicou, pausa; clicou de novo, volta a tocar), o nome da música
  * passando ao lado e, com o mouse em cima, a barrinha de volume.
  * Com faixas próprias usa <audio>; senão, a playlist do YouTube num player escondido.
@@ -87,8 +86,8 @@ export default function Radio({ youtubePlaylist, tracks }: { youtubePlaylist: st
     else { setWanted(true); play(); } // ligada mas ainda muda (navegador bloqueou): o clique faz tocar
   };
 
-  // Começa ligada: tenta tocar assim que a página abre. Se o navegador bloquear,
-  // toca no primeiro clique/toque/tecla da pessoa em qualquer lugar do site.
+  // Começa ligada: só inicializa o player (e baixa a API do YouTube) na 1ª interação do visitante,
+  // já que navegadores bloqueiam som automático antes de um clique/toque/tecla.
   useEffect(() => {
     if (!useAudio && !list) return;
     let saved: string | null = null;
@@ -98,8 +97,6 @@ export default function Radio({ youtubePlaylist, tracks }: { youtubePlaylist: st
       if (localStorage.getItem("radio-vol") !== null && v >= 0 && v <= 100) { volRef.current = v; setVol(v); }
     } catch {}
     if (saved === "off") { wantRef.current = false; setWant(false); return; } // a pessoa desligou nesta visita
-    // O YouTube é pesado: carrega depois que a página já abriu (ou antes, no primeiro gesto).
-    const late = useAudio ? (play(), 0) : window.setTimeout(() => { if (wantRef.current) play(); }, 3500);
     const first = (e: Event) => {
       if ((e.target as HTMLElement)?.closest?.(".v2-radio")) return; // o próprio botão cuida disso
       if (wantRef.current) play();
@@ -107,7 +104,7 @@ export default function Radio({ youtubePlaylist, tracks }: { youtubePlaylist: st
     };
     const evs = ["pointerdown", "keydown", "touchend"];
     evs.forEach(ev => window.addEventListener(ev, first, { passive: true }));
-    return () => { clearTimeout(late); evs.forEach(ev => window.removeEventListener(ev, first)); };
+    return () => evs.forEach(ev => window.removeEventListener(ev, first));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [useAudio, list]);
 

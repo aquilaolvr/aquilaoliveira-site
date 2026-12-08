@@ -42,7 +42,6 @@ export default async function Projeto({ params }: { params: Promise<{ slug: stri
 
   return (
     <main className="v2-page">
-      {p.cover_url && <link rel="preload" as="image" href={p.cover_url} fetchPriority="high" />}
       <JsonLd data={{ "@context": "https://schema.org", "@graph": [
         { "@type": "CreativeWork", "@id": `${SITE_URL}/projeto/${p.slug}#obra`, name: p.title, description: describe(p),
           url: `${SITE_URL}/projeto/${p.slug}`, image: new URL(ogImageFor(p.cover_url), SITE_URL).toString(),

@@ -1,7 +1,10 @@
 "use client";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { WarpCarousel, type WarpCard } from "@/components/ui/warp-carousel";
+import type { WarpCard } from "@/components/ui/warp-carousel";
+
+const WarpCarousel = dynamic(() => import("@/components/ui/warp-carousel").then(mod => mod.WarpCarousel), { ssr: false });
 
 export type WarpItem = { slug: string; title: string; client: string; role: string; year: string; cover: string; video?: string; emoji: string };
 
@@ -21,24 +24,22 @@ function twoLines(t: string) {
 export default function FeaturedWarp({ items }: { items: WarpItem[] }) {
   const [i, setI] = useState(0);
   const [font, setFont] = useState<string | undefined>();
-  // No celular o carrossel mostra só as capas: vídeo dentro do 3D pesa demais no processador.
-  const [lite] = useState(() => typeof window !== "undefined" && window.matchMedia("(hover: none), (max-width: 760px)").matches);
-
-  // O 3D é a parte mais pesada da home: só monta quando a pessoa chega perto dele.
+  const [lite, setLite] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
-  const [near, setNear] = useState(false);
+
   useEffect(() => {
     const el = stage.current;
-    if (!el || near) return;
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setNear(true); io.disconnect(); } }, { rootMargin: "600px 0px" });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [near]);
-
-  // O canvas não enxerga variáveis CSS: lê a família real da fonte da v2 (Inter Tight via next/font).
-  useEffect(() => {
-    const el = document.querySelector(".v2");
-    if (el) setFont(getComputedStyle(el).fontFamily);
+    if (!el) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      // No celular o carrossel mostra só as capas: vídeo dentro do 3D pesa demais no processador.
+      setLite(window.matchMedia("(hover: none), (max-width: 760px)").matches);
+      // O canvas precisa do nome real da fonte, inclusive quando vem de next/font.
+      setFont(getComputedStyle(el).fontFamily);
+      observer.disconnect();
+    }, { rootMargin: "600px 0px" });
+    observer.observe(el);
+    return () => observer.disconnect();
   }, []);
 
   const cards = useMemo<WarpCard[]>(() => items.map((p, n) => ({
@@ -58,7 +59,7 @@ export default function FeaturedWarp({ items }: { items: WarpItem[] }) {
   return (
     <div className="v2-warp">
       <div ref={stage} className="v2-warp-stage">
-        {!near ? <div style={{ minHeight: 460, height: "100%", background: "#f0f0f0" }} aria-hidden /> : <WarpCarousel
+        {font && <WarpCarousel
           cards={cards}
           index={i}
           onIndexChange={setI}
