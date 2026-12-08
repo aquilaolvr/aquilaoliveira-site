@@ -190,7 +190,7 @@ export default function Editor({ p }: { p: EditorProject }) {
           {det?.warn && <small className="op-warn">{det.warn}</small>}
           {det?.embed && <div className="video link-prev"><iframe src={det.embed} title="Prévia do vídeo" allowFullScreen loading="lazy" /></div>}
           {det && !det.embed && <small className="mute">Sem prévia para este tipo de link — ele fica salvo e é aberto pelo visitante.</small>}
-          <small className="mute">O vídeo completo fica no YouTube/Vimeo. Nunca suba vídeo grande no site.</small>
+          <small className="mute">O vídeo completo fica no YouTube/Vimeo. Nunca suba vídeo grande no site. Para trocar a fonte (YouTube, Vimeo, Drive, Frame.io…), cole o novo link e salve.</small>
           {det && <button type="button" className="btn" disabled={ocupado} onClick={capaDoVideo}>Usar a imagem deste vídeo como capa</button>}
         </div>
       </details>

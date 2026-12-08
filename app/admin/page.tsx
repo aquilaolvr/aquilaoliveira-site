@@ -3,6 +3,7 @@ import { requireAdmin } from "@/lib/admin";
 import { serviceKeyProblem } from "@/lib/env";
 import { serviceClient } from "@/lib/supabase/server";
 import { CATS } from "@/lib/content";
+import { detect } from "@/lib/plataforma";
 import type { Project, ProjectStatus } from "@/lib/types";
 import AdminBar from "@/components/admin/AdminBar";
 import AutoRefresh from "@/components/admin/AutoRefresh";
@@ -26,7 +27,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   const q = String(qRaw ?? "").replace(/[,()%*_\\":.]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
   const st = ORDER.some(([k]) => k === status) ? (status as ProjectStatus) : null;
   let query = serviceClient().from("projects")
-    .select("id, slug, number, title, client, year, category, role, video_url, status, error, source, cover_url, clip_mp4_url, frameio_file_name, suggested_title, link_info, updated_at")
+    .select("id, slug, number, title, client, year, category, role, video_url, thumb_source_url, status, error, source, cover_url, clip_mp4_url, frameio_file_name, suggested_title, link_info, updated_at")
     .order("updated_at", { ascending: false }).limit(1000);
   if (st) query = query.eq("status", st);
   if (q) query = query.or(`title.ilike.%${q}%,client.ilike.%${q}%,year.ilike.%${q}%`);
@@ -90,8 +91,11 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
                     {p.status === "falhou" && <small className="adm-err">{p.error}</small>}
                   </span>
                   <span className="adm-tags">
-                    {semFinal(p) && p.status !== "processando" && <span className="badge b-semfinal" title="Falta o link do projeto final: sem ele não dá para publicar.">SEM PROJETO FINAL</span>}
+                    {/* a etiqueta vermelha é só para o que falta resolver: quem já está publicado não leva */}
+                    {semFinal(p) && p.status !== "processando" && p.status !== "publicado" && <span className="badge b-semfinal" title="Falta o link do projeto final: sem ele não dá para publicar.">SEM PROJETO FINAL</span>}
+                    {p.video_url && <span className="badge b-fonte" title={p.video_url}>{detect(p.video_url)?.name ?? "Link"}</span>}
                     <span className={`badge b-${p.status}`}>{p.status}</span>
+                    <span className="btn ghost sm adm-edit">Editar</span>
                   </span>
                 </Link>
               ))}
