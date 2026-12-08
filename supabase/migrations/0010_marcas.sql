@@ -28,7 +28,8 @@ drop policy if exists "logos aprovados são públicos" on public.marcas;
 create policy "logos aprovados são públicos" on public.marcas
   for select using (mostrar_no_site and logo_status = 'aprovado' and logo_url is not null);
 
--- Marcas e artistas que já estão no site (mídia kit e faixa de clientes): marcadas para o site.
+-- Marcas e artistas que já estão no site (mídia kit e faixa de clientes).
+-- Só empresas e agências vão para a faixa de logos; artistas ficam fora (mostrar_no_site = false).
 insert into public.marcas (nome, site, mostrar_no_site, ordem) values
   ('Governo Federal', 'gov.br', true, 1),
   ('Sony Music', 'sonymusic.com', true, 2),
@@ -45,26 +46,26 @@ insert into public.marcas (nome, site, mostrar_no_site, ordem) values
   ('UniFTC', 'uniftc.edu.br', true, 13),
   ('Afrolatin Travels', null, true, 14),
   ('Confederação Baiana de Triathlon', null, true, 15),
-  ('Anitta', null, true, 16),
-  ('Ludmilla', null, true, 17),
-  ('Xande de Pilares', null, true, 18),
-  ('Xanddy Harmonia', null, true, 19),
-  ('Tony Salles', null, true, 20),
-  ('Parangolé', null, true, 21),
-  ('Olodum', null, true, 22),
-  ('Filhos de Jorge', null, true, 23),
-  ('Dellacruz', null, true, 24),
-  ('Italo Melo', null, true, 25),
+  ('Anitta', null, false, 16),
+  ('Ludmilla', null, false, 17),
+  ('Xande de Pilares', null, false, 18),
+  ('Xanddy Harmonia', null, false, 19),
+  ('Tony Salles', null, false, 20),
+  ('Parangolé', null, false, 21),
+  ('Olodum', null, false, 22),
+  ('Filhos de Jorge', null, false, 23),
+  ('Dellacruz', null, false, 24),
+  ('Italo Melo', null, false, 25),
   ('Rede Bahia', 'redebahia.com.br', true, 26),
   ('Globo Esporte', 'ge.globo', true, 27),
   ('Sony', 'sony.com', true, 28),
   ('Budweiser', 'budweiser.com', true, 29),
   ('Hiperideal', 'hiperideal.com.br', true, 30),
   ('UNEX', 'unex.edu.br', true, 31),
-  ('É o Tchan', null, true, 32),
-  ('Harmonia do Samba', null, true, 33),
-  ('Delacruz', null, true, 34),
-  ('Igor Kannário', null, true, 35),
+  ('É o Tchan', null, false, 32),
+  ('Harmonia do Samba', null, false, 33),
+  ('Delacruz', null, false, 34),
+  ('Igor Kannário', null, false, 35),
   ('Governo da Bahia', 'ba.gov.br', true, 36),
   ('SECULT-BA', null, true, 37)
 on conflict do nothing;
@@ -81,3 +82,9 @@ update public.projects p
    set marca_id = m.id
   from public.marcas m
  where p.marca_id is null and p.client is not null and lower(trim(p.client)) = lower(m.nome);
+
+-- Artistas não têm logo no site: só empresas e agências. (Vale também se você já rodou esta migration antes.)
+update public.marcas set mostrar_no_site = false
+ where lower(nome) in ('anitta','ludmilla','xande de pilares','xanddy harmonia','tony salles','parangolé',
+                       'olodum','filhos de jorge','dellacruz','delacruz','italo melo','é o tchan',
+                       'harmonia do samba','igor kannário');

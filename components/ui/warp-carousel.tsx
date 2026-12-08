@@ -55,6 +55,8 @@ export interface WarpCarouselProps {
   background?: string;
   /** Overrides every card's own glow colour for the top and bottom glows. */
   glow?: string;
+  /** Draw the top and bottom glows at all. Turn off on light stages, where they read as a muddy smudge. */
+  glows?: boolean;
   /** Strength of the wide-lens flare at the left and right edges, 0 to 1. */
   warp?: number;
   /** Font stack for all card copy. */
@@ -930,13 +932,14 @@ function drawFallback(
   canvases: HTMLCanvasElement[],
   bg: string,
   glows: [number, number, number][],
+  showGlows = true,
 ) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, w, h);
   // top and bottom glow bands: one whole soft ellipse per card that faces the viewer, as in the WebGL path
   const gH = Math.min(h / 2 / unit, 288);
-  for (const p of poses) {
+  for (const p of (showGlows ? poses : [])) {
     if (p.layer < 0) continue;
     const [mu, r, amp] = glowShape(p.pose);
     const a = Math.min(1, amp) * 0.9;
@@ -1080,6 +1083,7 @@ export function WarpCarousel({
   step = 2,
   background = "#f0f0f0",
   glow,
+  glows = true,
   warp = 1,
   font = DEFAULT_FONT,
   seconds,
@@ -1352,7 +1356,7 @@ export function WarpCarousel({
         glowArr[j * 3] = gc[0] / 255;
         glowArr[j * 3 + 1] = gc[1] / 255;
         glowArr[j * 3 + 2] = gc[2] / 255;
-        const gs = s.layer >= 0 ? glowShape(s.pose) : [0, 1, 0];
+        const gs = glows && s.layer >= 0 ? glowShape(s.pose) : [0, 1, 0];
         shapeArr[j * 3] = gs[0];
         shapeArr[j * 3 + 1] = gs[1];
         shapeArr[j * 3 + 2] = gs[2];
@@ -1385,10 +1389,10 @@ export function WarpCarousel({
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       } else if (ctx2d) {
         const css = `rgb(${bg[0]}, ${bg[1]}, ${bg[2]})`;
-        drawFallback(ctx2d, W, H, unit, setA, cardCanvases, css, glowCols);
+        drawFallback(ctx2d, W, H, unit, setA, cardCanvases, css, glowCols, glows);
         if (setB) {
           ctx2d.globalAlpha = mix;
-          drawFallback(ctx2d, W, H, unit, setB, cardCanvases, css, glowCols);
+          drawFallback(ctx2d, W, H, unit, setB, cardCanvases, css, glowCols, glows);
           ctx2d.globalAlpha = 1;
         }
       }
@@ -1511,7 +1515,7 @@ export function WarpCarousel({
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [list, background, glow, warp, font, N]);
+  }, [list, background, glow, glows, warp, font, N]);
 
   React.useEffect(() => {
     if (seconds !== undefined) handles.current.draw();

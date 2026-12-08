@@ -64,6 +64,7 @@ export default function FeaturedWarp({ items }: { items: WarpItem[] }) {
           index={i}
           onIndexChange={setI}
           background="#f0f0f0"
+          glows={false}
           font={font}
           interval={4.2}
           step={1}
