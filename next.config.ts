@@ -27,6 +27,8 @@ const config: NextConfig = {
     return [
       { source: "/v2", destination: "/", permanent: true },
       { source: "/v2/:path*", destination: "/:path*", permanent: true },
+      // a página "Trabalhos" virou "Projetos"
+      { source: "/trabalhos", destination: "/projetos", permanent: true },
     ];
   },
   images: {

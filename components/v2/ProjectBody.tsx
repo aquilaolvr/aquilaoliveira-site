@@ -1,3 +1,4 @@
+import { ArrowLeft, Play } from "./Icon";
 import Image from "next/image";
 import Link from "next/link";
 import { CATS, METRICS, SUBS, vimeoId, youtubeId } from "@/lib/content";
@@ -21,7 +22,7 @@ export default function ProjectBody({ p }: { p: Project }) {
   return (
     <>
       <section className="v2-works-head v2-p-head">
-        <Link href="/trabalhos" className="v2-mono v2-dim v2-back">← Trabalhos</Link>
+        <Link href="/projetos" className="v2-mono v2-dim v2-back v2-ico"><ArrowLeft aria-hidden />Projetos</Link>
         <p className="v2-mono"><span className="v2-acc">{p.number}</span> · {p.category ? CATS[p.category] : ""}</p>
         <h1 className="v2-p-title">{p.title}</h1>
       </section>
@@ -38,7 +39,7 @@ export default function ProjectBody({ p }: { p: Project }) {
               {p.clip_webm_url && <source src={p.clip_webm_url} type="video/webm" />}
             </video>
           )}
-          {views && <span className="v2-views v2-mono">▶ {views} views</span>}
+          {views && <span className="v2-views v2-mono v2-ico"><Play weight="fill" aria-hidden />{views} views</span>}
         </div>
       </section>
 

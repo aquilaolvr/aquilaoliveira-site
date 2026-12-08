@@ -68,8 +68,8 @@
     "role_en": "Head of the editing team",
     "year": "Atual",
     "cover_url": "/media/images/projetos/02-01-frame-hd.webp",
-    "clip_mp4_url": "/media/video/mosaico-baiano-hd.mp4",
-    "clip_webm_url": "/media/video/mosaico-baiano-hd.webm",
+    "clip_mp4_url": "/media/video/mosaico-baiano-clean.mp4",
+    "clip_webm_url": "/media/video/mosaico-baiano-clean.webm",
     "stills": [
       "/media/images/projetos/mosaico-baiano-01.webp",
       "/media/images/projetos/mosaico-baiano-02.webp",
@@ -82,7 +82,9 @@
     "sort_order": 1,
     "status": "publicado",
     "source": "manual",
-    "description": "Programas semanais da Rede Bahia. Direção da equipe de edição."
+    "description": "Quadro Garimpô, do Mosaico Baiano (TV Bahia): moda circular, da customização de jeans ao upcycling, com as apresentadoras em campo e a edição dando ritmo às peças. Direção da equipe de edição.",
+    "clip_v_mp4_url": "/media/video/mosaico-baiano-v.mp4",
+    "clip_v_webm_url": "/media/video/mosaico-baiano-v.webm"
   },
   {
     "slug": "conexao-bahia",
@@ -95,8 +97,8 @@
     "role_en": "Head of the editing team",
     "year": "Atual",
     "cover_url": "/media/images/projetos/02-02-hd.webp",
-    "clip_mp4_url": "/media/video/conexao-bahia.mp4",
-    "clip_webm_url": "/media/video/conexao-bahia.webm",
+    "clip_mp4_url": "/media/video/conexao-bahia-clean.mp4",
+    "clip_webm_url": "/media/video/conexao-bahia-clean.webm",
     "stills": [
       "/media/images/projetos/conexao-bahia-01.webp",
       "/media/images/projetos/conexao-bahia-02.webp",
@@ -109,7 +111,9 @@
     "sort_order": 2,
     "status": "publicado",
     "source": "manual",
-    "description": "Programas semanais da Rede Bahia. Direção da equipe de edição."
+    "description": "Conexão Bahia (TV Bahia): reportagens e entrevistas sobre cultura, memória e bem-viver, com a apresentadora em campo, do Zumvi Arquivo Afro Fotográfico ao Recôncavo. Direção da equipe de edição.",
+    "clip_v_mp4_url": "/media/video/conexao-bahia-v.mp4",
+    "clip_v_webm_url": "/media/video/conexao-bahia-v.webm"
   },
   {
     "slug": "resenha-ge",
@@ -177,7 +181,9 @@
     "featured": true,
     "sort_order": 5,
     "status": "publicado",
-    "source": "manual"
+    "source": "manual",
+    "clip_v_mp4_url": "/media/video/olodum-v.mp4",
+    "clip_v_webm_url": "/media/video/olodum-v.webm"
   },
   {
     "slug": "alfao-pedrvso-bem-quisto",
@@ -207,7 +213,9 @@
     "sort_order": 5,
     "status": "publicado",
     "source": "manual",
-    "description": "Videoclipe oficial de BEM QUISTO, de ALFÃO com instrumental de pedrvso, com participação da Primeira Capital. Ficha técnica: Áquila Oliveira (direção, direção de fotografia e montagem), Marcelo Augusto (assistência de direção e edição), Caputo (finalização e VFX), Bruno Batista (produção executiva do clipe)."
+    "description": "Videoclipe oficial de BEM QUISTO, de ALFÃO com instrumental de pedrvso, com participação da Primeira Capital. Ficha técnica: Áquila Oliveira (direção, direção de fotografia e montagem), Marcelo Augusto (assistência de direção e edição), Caputo (finalização e VFX), Bruno Batista (produção executiva do clipe).",
+    "clip_v_mp4_url": "/media/video/alfao-bem-quisto-v.mp4",
+    "clip_v_webm_url": "/media/video/alfao-bem-quisto-v.webm"
   },
   {
     "slug": "alfao-rv",
@@ -220,8 +228,8 @@
     "role_en": "Music video · direction, script and editing",
     "year": "2023",
     "cover_url": "/media/images/projetos/alfao-rv.webp",
-    "clip_mp4_url": "/media/video/alfao-rv.mp4",
-    "clip_webm_url": "/media/video/alfao-rv.webm",
+    "clip_mp4_url": "/media/video/alfao-rv-clean.mp4",
+    "clip_webm_url": "/media/video/alfao-rv-clean.webm",
     "stills": [
       "/media/images/projetos/alfao-rv-01.webp",
       "/media/images/projetos/alfao-rv-02.webp",
@@ -237,7 +245,9 @@
     "sort_order": 5,
     "status": "publicado",
     "source": "manual",
-    "description": "Videoclipe de RV, do rapper ALFÃO (prod. Doizã), gravado em Salvador. Direção, roteiro e edição: Áquila Oliveira."
+    "description": "Videoclipe de RV, do rapper ALFÃO (prod. Doizã), gravado em Salvador. Direção, roteiro e edição: Áquila Oliveira.",
+    "clip_v_mp4_url": "/media/video/alfao-rv-v.mp4",
+    "clip_v_webm_url": "/media/video/alfao-rv-v.webm"
   },
   {
     "slug": "parangole",
@@ -384,8 +394,8 @@
     "role_en": "Graphic animation for the official pre-launch, TV spots and commercials",
     "year": "2023 e 2025",
     "cover_url": "/media/images/projetos/03-01-frame-hd.webp",
-    "clip_mp4_url": "/media/video/festival-de-verao-hd.mp4",
-    "clip_webm_url": "/media/video/festival-de-verao-hd.webm",
+    "clip_mp4_url": "/media/video/festival-de-verao-clean.mp4",
+    "clip_webm_url": "/media/video/festival-de-verao-clean.webm",
     "stills": [
       "/media/images/projetos/festival-de-verao-01.webp",
       "/media/images/projetos/festival-de-verao-02.webp",
@@ -399,8 +409,8 @@
     "status": "publicado",
     "source": "manual",
     "description": "Divulgação do Festival de Verão Salvador em duas edições. FV23: VT \"clipão\" com animação gráfica para a TV Bahia (Somos Mundo, line-up e vendas). FV25: abertura de campanha da Rede Bahia e os clipes de artistas, como Ivete Sangalo e Léo Santana.",
-    "clip_v_mp4_url": "/media/video/festival-de-verao-v.mp4",
-    "clip_v_webm_url": "/media/video/festival-de-verao-v.webm"
+    "clip_v_mp4_url": "/media/video/festival-de-verao-v-clean.mp4",
+    "clip_v_webm_url": "/media/video/festival-de-verao-v-clean.webm"
   },
   {
     "slug": "afropunk-experience-2026",
@@ -413,8 +423,8 @@
     "role_en": "Promo spots for the Experience editions",
     "year": "2026",
     "cover_url": "/media/images/projetos/afropunk-experience-2026.webp",
-    "clip_mp4_url": "/media/video/afropunk-experience-2026.mp4",
-    "clip_webm_url": "/media/video/afropunk-experience-2026.webm",
+    "clip_mp4_url": "/media/video/afropunk-experience-2026-clean.mp4",
+    "clip_webm_url": "/media/video/afropunk-experience-2026-clean.webm",
     "stills": [
       "/media/images/projetos/afropunk-experience-2026-01.webp",
       "/media/images/projetos/afropunk-experience-2026-02.webp",
@@ -440,8 +450,8 @@
     "role_en": "Pre-launch graphic animation, TV features and stage videos since the first edition",
     "year": "2022 – 2026",
     "cover_url": "/media/images/projetos/03-02-frame-hd.webp",
-    "clip_mp4_url": "/media/video/afropunk-brasil-hd.mp4",
-    "clip_webm_url": "/media/video/afropunk-brasil-hd.webm",
+    "clip_mp4_url": "/media/video/afropunk-brasil-clean.mp4",
+    "clip_webm_url": "/media/video/afropunk-brasil-clean.webm",
     "stills": [
       "/media/images/projetos/afropunk-brasil-01.webp",
       "/media/images/projetos/afropunk-brasil-02.webp",
@@ -1090,7 +1100,9 @@
     "sort_order": 41,
     "status": "publicado",
     "source": "manual",
-    "description": "Filme do cortejo Pelos Caminhos da Independência, no 2 de Julho de 2026, pelo Pelourinho: baianas, blocos afro, fanfarras, capoeira e o povo nas ruas do Centro Histórico. Realização da QVOM, a mesma do Arte e Identidade."
+    "description": "Filme do cortejo Pelos Caminhos da Independência, no 2 de Julho de 2026, pelo Pelourinho: baianas, blocos afro, fanfarras, capoeira e o povo nas ruas do Centro Histórico. Realização da QVOM, a mesma do Arte e Identidade.",
+    "clip_v_mp4_url": "/media/video/cortejo-da-independencia-2026-v.mp4",
+    "clip_v_webm_url": "/media/video/cortejo-da-independencia-2026-v.webm"
   },
   {
     "slug": "feira-arte-e-identidade",
@@ -1103,8 +1115,8 @@
     "role_en": "Project film",
     "year": "2025",
     "cover_url": "/media/images/projetos/feira-arte-e-identidade.webp",
-    "clip_mp4_url": "/media/video/feira-arte-e-identidade.mp4",
-    "clip_webm_url": "/media/video/feira-arte-e-identidade.webm",
+    "clip_mp4_url": "/media/video/feira-arte-e-identidade-clean.mp4",
+    "clip_webm_url": "/media/video/feira-arte-e-identidade-clean.webm",
     "stills": [
       "/media/images/projetos/feira-arte-e-identidade-01.webp",
       "/media/images/projetos/feira-arte-e-identidade-02.webp",
@@ -1118,7 +1130,9 @@
     "sort_order": 41,
     "status": "publicado",
     "source": "manual",
-    "description": "Filme da quinta edição do Arte e Identidade, realizado pela QVOM: literatura, música, oficinas e encontros com estudantes, artistas e mestres da cultura no Centro Histórico de Salvador."
+    "description": "Filme da quinta edição do Arte e Identidade, realizado pela QVOM: literatura, música, oficinas e encontros com estudantes, artistas e mestres da cultura no Centro Histórico de Salvador.",
+    "clip_v_mp4_url": "/media/video/feira-arte-e-identidade-v.mp4",
+    "clip_v_webm_url": "/media/video/feira-arte-e-identidade-v.webm"
   },
   {
     "slug": "secult-ba",

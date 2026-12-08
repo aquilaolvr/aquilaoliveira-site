@@ -1,4 +1,5 @@
 "use client";
+import { ArrowRight, Play } from "./Icon";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -7,6 +8,8 @@ import { useVertical } from "@/lib/useVertical";
 
 export type ZeroItem = {
   slug: string; title: string; client: string; line: string; cover: string; stills?: string[]; views?: string | null;
+  /** descrição curta, mostrada ao lado do vídeo */
+  desc?: string;
   /** prévia horizontal (16:9) */
   video?: string;
   /** prévia vertical (9:16) */
@@ -42,20 +45,23 @@ function ZeroCard({ p, tall }: { p: ZeroItem; tall: boolean }) {
 
   return (
     <article className="v2-zero-item">
-      <Link href={`/projeto/${p.slug}`} className={`v2-zero-card${tall ? " is-tall" : ""}`}>
+      <Link href={`/projeto/${p.slug}`} className={`v2-zero-card${tall ? " is-tall" : ""}`} aria-label={p.title}>
         {!src && p.stills && p.stills.length > 1
           ? <Slides imgs={[p.cover, ...p.stills.filter(s => s !== p.cover)]} every={2200} eager={false} />
-          : <Image src={p.cover} alt="" fill sizes="100vw" unoptimized={!p.cover.startsWith("/media/")} />}
+          : <Image src={p.cover} alt="" fill sizes="(max-width: 820px) 100vw, 760px" unoptimized={!p.cover.startsWith("/media/")} />}
         {src && (
           <video ref={vid} className={playingFrame ? "is-ready" : ""} muted loop playsInline preload="none" src={src}
             onPlaying={() => setPlayingFrame(true)} />
         )}
-        <div className="v2-zero-over">
-          <span className="v2-mono">{p.client}</span>
-          <strong>{p.line}</strong>
-        </div>
-        {p.views && <span className="v2-views v2-mono">▶ {p.views} views</span>}
+        {p.views && <span className="v2-views v2-mono v2-ico"><Play weight="fill" aria-hidden />{p.views} views</span>}
       </Link>
+      <div className="v2-zero-info">
+        <span className="v2-mono v2-acc">{p.client}</span>
+        <h3><Link href={`/projeto/${p.slug}`}>{p.title}</Link></h3>
+        <p className="v2-mono v2-dim">{p.line}</p>
+        {p.desc && <p className="v2-zero-desc">{p.desc}</p>}
+        <Link href={`/projeto/${p.slug}`} className="v2-pill v2-pill-sm" tabIndex={-1}>Ver projeto <ArrowRight aria-hidden /></Link>
+      </div>
     </article>
   );
 }

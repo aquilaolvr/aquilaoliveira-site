@@ -1,3 +1,4 @@
+import { ArrowRight } from "@/components/v2/Icon";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Foot from "@/components/v2/Foot";
@@ -51,7 +52,7 @@ export default async function Projeto({ params }: { params: Promise<{ slug: stri
           inLanguage: "pt-BR" },
         { "@type": "BreadcrumbList", itemListElement: [
           { "@type": "ListItem", position: 1, name: "Início", item: SITE_URL },
-          { "@type": "ListItem", position: 2, name: "Trabalhos", item: `${SITE_URL}/trabalhos` },
+          { "@type": "ListItem", position: 2, name: "Projetos", item: `${SITE_URL}/projetos` },
           { "@type": "ListItem", position: 3, name: p.title, item: `${SITE_URL}/projeto/${p.slug}` }] },
         personSchema,
       ] }} />
@@ -59,7 +60,7 @@ export default async function Projeto({ params }: { params: Promise<{ slug: stri
 
       <Link className="v2-next" href={`/projeto/${next.slug}`}>
         <span className="v2-mono v2-dim">Próximo projeto · {next.number}</span>
-        <span className="v2-p-title">{next.title} →</span>
+        <span className="v2-p-title v2-ico">{next.title} <ArrowRight aria-hidden /></span>
       </Link>
 
       <Foot imgs={setPhotos(all).map(x => x.img)} />
