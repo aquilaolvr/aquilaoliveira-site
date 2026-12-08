@@ -1215,9 +1215,9 @@ export function WarpCarousel({
     };
     list.forEach((c, idx) => c.image && loadImage(c.image, () => onImage(idx)));
 
-    // Only the cards being drawn need a playing video. Keep the elements for reuse when they rotate back.
+    // Only the front card needs a playing video. Keep the elements for reuse when they rotate back.
     const videos = new Map<string, HTMLVideoElement>();
-    let activeVideos = new Set<string>();
+    let activeVideo: string | null = null;
     const hasVideo = list.some((card) => card.video);
     const L = live.current;
     const videoFor = (src: string) => {
@@ -1234,36 +1234,34 @@ export function WarpCarousel({
       return v;
     };
     let lastVid = 0;
-    const refreshVideos = (set: { pose: Pose; layer: number }[], now: number) => {
-      if (!L.visible || !hasVideo || now - lastVid < 1 / 30 || !cardCanvases.length || !scrimCanvas) return;
+    const refreshVideos = (front: { pose: Pose; layer: number } | undefined, now: number) => {
+      if (!L.visible || !hasVideo || now - lastVid < 1 / 24 || !cardCanvases.length || !scrimCanvas) return;
       lastVid = now;
-      let changed = false;
-      const visibleVideos = new Set<string>();
-      for (const it of set) {
-        if (it.layer < 0) continue;
-        const card = list[it.layer];
-        if (!card.video) continue;
-        const v = videoFor(card.video);
-        if (!activeVideos.has(card.video) && !visibleVideos.has(card.video)) v.play().catch(() => {});
-        visibleVideos.add(card.video);
-        const cv = cardCanvases[it.layer];
-        const ov = overlayCanvases[it.layer];
-        if (!cv || !ov || v.readyState < 2 || !v.videoWidth) continue;
-        if (v.currentTime === lastVideoTime[it.layer]) continue;
-        lastVideoTime[it.layer] = v.currentTime;
-        paintCard(cv, card, ov, scrimCanvas, v);
-        if (gls) {
-          const { gl } = gls;
-          gl.bindTexture(gl.TEXTURE_2D_ARRAY, gls.tex);
-          gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, it.layer, cv.width, cv.height, 1, gl.RGBA, gl.UNSIGNED_BYTE, cv);
-        }
-        changed = true;
+      const layer = front && front.layer >= 0 ? front.layer : -1;
+      const card = layer >= 0 ? list[layer] : undefined;
+      const src = card?.video ?? null;
+      if (activeVideo && activeVideo !== src) {
+        videos.get(activeVideo)?.pause();
       }
-      activeVideos.forEach((src) => {
-        if (!visibleVideos.has(src)) videos.get(src)?.pause();
-      });
-      activeVideos = visibleVideos;
-      if (changed && gls) gls.gl.generateMipmap(gls.gl.TEXTURE_2D_ARRAY);
+      if (!card || !src) {
+        activeVideo = null;
+        return;
+      }
+      const v = videoFor(src);
+      if (activeVideo !== src) v.play().catch(() => {});
+      activeVideo = src;
+      const cv = cardCanvases[layer];
+      const ov = overlayCanvases[layer];
+      if (!cv || !ov || v.readyState < 2 || !v.videoWidth) return;
+      if (v.currentTime === lastVideoTime[layer]) return;
+      lastVideoTime[layer] = v.currentTime;
+      paintCard(cv, card, ov, scrimCanvas, v);
+      if (gls) {
+        const { gl } = gls;
+        gl.bindTexture(gl.TEXTURE_2D_ARRAY, gls.tex);
+        gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, layer, cv.width, cv.height, 1, gl.RGBA, gl.UNSIGNED_BYTE, cv);
+        gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
+      }
     };
 
     const paintAll = (w: number) => {
@@ -1294,7 +1292,7 @@ export function WarpCarousel({
       if (canvas.height !== H) canvas.height = H;
       // the 720 unit stage fills the width; short, wide boxes shrink it so the cards always fit the height
       unit = Math.min(W / 720, H / 440);
-      const want = Math.min(1024, Math.max(256, Math.round(CW * unit * 1.25)));
+      const want = Math.min(640, Math.max(256, Math.round(CW * unit * 1.25)));
       if (want !== texW) paintAll(want);
     };
 
@@ -1366,7 +1364,7 @@ export function WarpCarousel({
       const { P, Pb, mix } = progressAt(now);
       const setA = poseSet(P);
       const setB = mix > 0 ? poseSet(Pb) : null;
-      refreshVideos(setB ? [...setA, ...setB] : setA, now);
+      refreshVideos(setA[0], now);
       if (gls) {
         const { gl, prog, loc } = gls;
         gl.viewport(0, 0, W, H);
@@ -1451,9 +1449,9 @@ export function WarpCarousel({
       }
       L.visible = vis;
       if (vis) kick();
-      else {
-        activeVideos.forEach((src) => videos.get(src)?.pause());
-        activeVideos.clear();
+      else if (activeVideo) {
+        videos.get(activeVideo)?.pause();
+        activeVideo = null;
       }
     };
     let inView = false;
