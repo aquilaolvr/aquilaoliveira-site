@@ -1,0 +1,81 @@
+import Link from "next/link";
+import { CATS, METRICS, SUBS, vimeoId, youtubeId } from "@/lib/content";
+import type { Project } from "@/lib/types";
+import { fmtViews } from "@/lib/v2";
+
+/** Player embutido (YouTube/Vimeo) ou arquivo de vídeo hospedado. */
+export function embedOf(p: Pick<Project, "video_url">) {
+  const yt = youtubeId(p.video_url), vm = vimeoId(p.video_url);
+  const embed = yt ? `https://www.youtube.com/embed/${yt}?rel=0` : vm ? `https://player.vimeo.com/video/${vm}` : null;
+  const hosted = !embed && p.video_url && /\.(mp4|webm|mov)(\?|$)/i.test(p.video_url) ? p.video_url : null;
+  return { embed, hosted };
+}
+
+/** Corpo da página do projeto: igual na página pública e na prévia do painel. */
+export default function ProjectBody({ p }: { p: Project }) {
+  const { embed, hosted } = embedOf(p);
+  const clip = p.clip_webm_url || p.clip_mp4_url;
+  const views = fmtViews(p.results?.views);
+  const metrics = METRICS.filter(([k]) => typeof p.results?.[k as keyof typeof p.results] === "number");
+  return (
+    <>
+      <section className="v2-works-head v2-p-head">
+        <Link href="/trabalhos" className="v2-mono v2-dim v2-back">← Trabalhos</Link>
+        <p className="v2-mono"><span className="v2-acc">{p.number}</span> · {p.category ? CATS[p.category] : ""}</p>
+        <h1 className="v2-p-title">{p.title}</h1>
+      </section>
+
+      <section className="v2-p-hero">
+        <div className="v2-media">
+          {clip
+            ? <video muted loop playsInline autoPlay preload="metadata" poster={p.cover_url ?? undefined}>
+                {p.clip_webm_url && <source src={p.clip_webm_url} type="video/webm" />}
+                {p.clip_mp4_url && <source src={p.clip_mp4_url} type="video/mp4" />}
+              </video>
+            /* eslint-disable-next-line @next/next/no-img-element */
+            : p.cover_url && <img src={p.cover_url} alt={p.title ?? ""} fetchPriority="high" />}
+          {views && <span className="v2-views v2-mono">▶ {views} views</span>}
+        </div>
+      </section>
+
+      <section className="v2-ficha">
+        <div><span className="v2-mono v2-dim">Cliente</span><p>{p.client || "—"}</p></div>
+        <div><span className="v2-mono v2-dim">Grupo</span><p>{p.subgroup ? SUBS[p.subgroup] : "—"}</p></div>
+        <div><span className="v2-mono v2-dim">Função</span><p>{p.role || "—"}</p></div>
+        <div><span className="v2-mono v2-dim">Ano</span><p>{p.year || "—"}</p></div>
+      </section>
+
+      <section className="v2-p-body">
+        <p className="v2-p-desc">{p.description || p.role}</p>
+        {p.ficha_tecnica && (
+          <div className="v2-p-ficha">
+            <p className="v2-mono v2-dim">Ficha técnica</p>
+            {p.ficha_tecnica.split("\n").filter(Boolean).map((l, i) => <p key={i}>{l}</p>)}
+          </div>
+        )}
+        {embed && <div className="v2-embed"><iframe src={embed} title={p.title ?? ""} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen loading="lazy" /></div>}
+        {hosted && <div className="v2-embed"><video src={hosted} controls playsInline poster={p.cover_url ?? undefined} /></div>}
+        {p.stills.length > 0 && (
+          <div className="v2-stills">{p.stills.map(s => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={s} src={s} alt={`${p.title} — imagem`} loading="lazy" decoding="async" />
+          ))}</div>
+        )}
+        {!embed && !hosted && p.stills.length === 0 && <p className="v2-mono v2-dim">Vídeo e imagens em breve.</p>}
+      </section>
+
+      {metrics.length > 0 && (
+        <section className="v2-section v2-numbers" aria-label="Resultados">
+          <p className="v2-mono v2-dim">Resultados</p>
+          <div className="v2-num-grid">
+            {metrics.map(([k, label]) => {
+              const v = p.results[k as keyof typeof p.results] as number;
+              return <div key={k} className="v2-num"><strong data-count={v}>{v.toLocaleString("pt-BR")}</strong><span className="v2-mono v2-dim">{label}</span></div>;
+            })}
+          </div>
+          {p.results.fonte && <p className="v2-mono v2-dim">Fonte: {p.results.fonte}</p>}
+        </section>
+      )}
+    </>
+  );
+}
