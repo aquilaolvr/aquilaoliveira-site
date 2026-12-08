@@ -6,6 +6,8 @@ export type Results = Partial<Record<
   number
 >> & { fonte?: string };
 
+export type FichaItem = { label: string; value: string };
+
 export interface Project {
   id?: string;
   slug: string;
@@ -18,6 +20,10 @@ export interface Project {
   role_en?: string | null;
   year: string | null;
   description?: string | null;
+  /** Texto da página: parágrafos separados por linha em branco. */
+  page_text?: string | null;
+  /** Ficha técnica: pares função/nome, na ordem em que aparecem. */
+  ficha?: FichaItem[] | null;
   cover_url: string | null;
   clip_mp4_url: string | null;
   clip_webm_url: string | null;

@@ -114,3 +114,19 @@
 .sk-item{height:70px}
 .sk-media{aspect-ratio:16/9}
 .op-foot-links{display:flex;gap:18px;flex-wrap:wrap}
+
+/* Página do projeto (editor) */
+.adm-pagina{gap:18px}
+.adm-sub{display:grid;gap:8px}
+.stills-list{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:8px}
+.stills-list li{display:grid;grid-template-columns:96px 28px 1fr;align-items:center;gap:10px;border:1px solid var(--line);border-radius:6px;padding:6px}
+.stills-list img{width:96px;aspect-ratio:16/10;object-fit:cover;border-radius:4px;background:#111}
+.stills-n{color:var(--mute);font-size:12px}
+.stills-btns{display:flex;gap:6px;justify-content:flex-end}
+.stills-add{display:flex;gap:8px}.stills-add input{flex:1}
+.ficha-ed{display:grid;gap:8px}
+.ficha-row{display:grid;grid-template-columns:1fr 1.4fr auto auto auto;gap:6px}
+.pub-gate{display:grid;gap:8px}
+.pub-gate ul{margin:4px 0 0;padding-left:18px}
+.previa-bar{position:sticky;top:0;z-index:50;display:flex;justify-content:space-between;gap:16px;padding:10px var(--g,24px);background:#f0b46a;color:#111;font-size:13px}
+.previa-bar a{color:#111;text-decoration:underline}

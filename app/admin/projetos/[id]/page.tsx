@@ -7,7 +7,10 @@ import { serviceClient } from "@/lib/supabase/server";
 import type { JobLog, Project } from "@/lib/types";
 import AdminBar from "@/components/admin/AdminBar";
 import AutoRefresh from "@/components/admin/AutoRefresh";
+import FichaEditor from "@/components/admin/FichaEditor";
 import LinkField from "@/components/admin/LinkField";
+import PublishGate from "@/components/admin/PublishGate";
+import StillsEditor from "@/components/admin/StillsEditor";
 import SubmitButton from "@/components/admin/SubmitButton";
 import { regenerateSuggestion, regenerateThumb, retryIngest, saveProject, thumbFromLink } from "../../actions";
 import UseSuggestion from "./UseSuggestion";
@@ -140,11 +143,30 @@ export default async function Edit({ params, searchParams }: { params: Promise<{
             </label>
           </div>
           <label>Função<input name="role" defaultValue={p.role ?? ""} placeholder="Direção, montagem…" /></label>
-          <label>Descrição<textarea name="description" rows={4} defaultValue={p.description ?? ""} placeholder={p.suggested_description ?? ""} /></label>
-          <label>Vídeo completo no site (player)
-            <LinkField name="video_url" defaultValue={p.video_url ?? ""} preview={false} placeholder="Link do YouTube/Vimeo que toca na página do projeto" />
-          </label>
-          <label>Fotos extras (uma URL por linha)<textarea name="stills" rows={3} defaultValue={(p.stills || []).join("\n")} /></label>
+          <label>Descrição curta (abre a página e vai no Google)<textarea name="description" rows={3} defaultValue={p.description ?? ""} placeholder={p.suggested_description ?? ""} /></label>
+
+          <fieldset className="adm-pagina">
+            <legend>Página do projeto</legend>
+            <label>Texto (parágrafos simples — deixe uma linha em branco entre um e outro)
+              <textarea name="page_text" rows={8} defaultValue={p.page_text ?? ""} placeholder={"Primeiro parágrafo…\n\nSegundo parágrafo…"} />
+            </label>
+            <div className="adm-sub">
+              <span className="cap">Vídeo final</span>
+              <LinkField name="video_url" defaultValue={p.video_url ?? ""} preview={false} placeholder="Link final do YouTube/Vimeo/.mp4 que toca na página" />
+            </div>
+            <div className="adm-sub">
+              <span className="cap">Fotos (stills) — a ordem daqui é a da página</span>
+              <StillsEditor initial={p.stills || []} />
+            </div>
+            <div className="adm-sub">
+              <span className="cap">Ficha técnica</span>
+              <FichaEditor initial={p.ficha || []} />
+            </div>
+            <div className="adm-actions">
+              <Link className="btn ghost" href={`/admin/projetos/${id}/previa`} target="_blank">Pré-visualizar ↗</Link>
+              <small className="mute">Mostra o que está salvo — clique em Salvar antes para ver as mudanças.</small>
+            </div>
+          </fieldset>
           <div className="row2">
             <label>Ordem<input name="sort_order" type="number" defaultValue={p.sort_order ?? ""} /></label>
             <label className="check"><input type="checkbox" name="featured" defaultChecked={p.featured} /> Destaque na Home</label>
@@ -160,7 +182,7 @@ export default async function Edit({ params, searchParams }: { params: Promise<{
             <SubmitButton name="intent" value="save" pendingText="Salvando…">Salvar</SubmitButton>
             {p.status === "publicado"
               ? <SubmitButton className="btn ghost" name="intent" value="unpublish">Despublicar</SubmitButton>
-              : <SubmitButton className="btn primary" name="intent" value="publish" disabled={p.status === "processando" || p.status === "falhou"} pendingText="Publicando…">Publicar no site</SubmitButton>}
+              : <PublishGate coverUrl={p.cover_url} blocked={p.status === "processando" || p.status === "falhou"} />}
             {p.status === "publicado" && p.slug && <Link className="btn ghost" href={`/projeto/${p.slug}`} target="_blank">Ver no site ↗</Link>}
           </div>
         </form>

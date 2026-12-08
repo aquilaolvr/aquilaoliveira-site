@@ -379,3 +379,4 @@
   .v2-bigphoto{height:80vh}
 }
 .v2-num strong{white-space:nowrap;font-size:clamp(40px,5vw,84px)}
+.v2-p-text{margin:0;font-size:clamp(17px,1.3vw,20px);line-height:1.6;max-width:58ch;opacity:.86}

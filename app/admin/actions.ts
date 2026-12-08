@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { requireAdmin, slugify } from "@/lib/admin";
 import { serviceClient, sessionClient } from "@/lib/supabase/server";
 import { dispatchWorker } from "@/lib/worker";
+import { missingForPublish, parseFicha } from "@/lib/page-fields";
 import type { Results } from "@/lib/types";
 
 const METRIC_KEYS = ["views", "alcance", "impressoes", "publico", "curtidas", "comentarios", "compartilhamentos", "salvamentos"] as const;
@@ -30,7 +31,7 @@ export async function saveProject(form: FormData) {
   const id = String(form.get("id"));
   const intent = String(form.get("intent") || "save"); // save | publish | unpublish
   const db = serviceClient();
-  const { data: cur, error: e0 } = await db.from("projects").select("status, slug, video_url, clip_mp4_url, frameio_file_id").eq("id", id).single();
+  const { data: cur, error: e0 } = await db.from("projects").select("status, slug, video_url, cover_url, clip_mp4_url, frameio_file_id").eq("id", id).single();
   if (e0 || !cur) throw new Error("Projeto não encontrado");
 
   const results: Results = {};
@@ -42,7 +43,8 @@ export async function saveProject(form: FormData) {
     title, slug: str(form, "slug") || (title ? slugify(title) : cur.slug),
     number: str(form, "number"), client: str(form, "client"), category: str(form, "category"),
     subgroup: str(form, "subgroup"), role: str(form, "role"), year: str(form, "year"),
-    description: str(form, "description"), video_url: str(form, "video_url") ? cleanUrl(str(form, "video_url")) : null,
+    description: str(form, "description"), page_text: str(form, "page_text"), ficha: parseFicha(form.get("ficha")),
+    video_url: str(form, "video_url") ? cleanUrl(str(form, "video_url")) : null,
     stills: String(form.get("stills") ?? "").split("\n").map(s => s.trim()).filter(Boolean),
     featured: form.get("featured") === "on",
     sort_order: str(form, "sort_order") ? Number(form.get("sort_order")) : null,
@@ -51,7 +53,8 @@ export async function saveProject(form: FormData) {
 
   if (intent === "publish") {
     if (cur.status === "processando" || cur.status === "falhou") throw new Error("Só dá para publicar um rascunho pronto.");
-    if (!patch.title || !patch.category || !patch.slug) throw new Error("Preencha título e frente antes de publicar.");
+    const faltam = missingForPublish({ title: patch.title as string | null, cover_url: cur.cover_url, video_url: patch.video_url as string | null });
+    if (faltam.length) throw new Error(`Para publicar falta: ${faltam.join(", ")}.`);
     patch.status = "publicado"; patch.published_at = new Date().toISOString();
   } else if (intent === "unpublish") {
     patch.status = "rascunho";
