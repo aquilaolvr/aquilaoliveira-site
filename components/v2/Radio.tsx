@@ -86,8 +86,8 @@ export default function Radio({ youtubePlaylist, tracks }: { youtubePlaylist: st
     else { setWanted(true); play(); } // ligada mas ainda muda (navegador bloqueou): o clique faz tocar
   };
 
-  // Começa ligada: tenta tocar assim que a página abre. Se o navegador bloquear,
-  // toca no primeiro clique/toque/tecla da pessoa em qualquer lugar do site.
+  // Começa ligada: só inicializa o player (e baixa a API do YouTube) na 1ª interação do visitante,
+  // já que navegadores bloqueiam som automático antes de um clique/toque/tecla.
   useEffect(() => {
     if (!useAudio && !list) return;
     let saved: string | null = null;
@@ -97,7 +97,6 @@ export default function Radio({ youtubePlaylist, tracks }: { youtubePlaylist: st
       if (localStorage.getItem("radio-vol") !== null && v >= 0 && v <= 100) { volRef.current = v; setVol(v); }
     } catch {}
     if (saved === "off") { wantRef.current = false; setWant(false); return; } // a pessoa desligou nesta visita
-    play();
     const first = (e: Event) => {
       if ((e.target as HTMLElement)?.closest?.(".v2-radio")) return; // o próprio botão cuida disso
       if (wantRef.current) play();

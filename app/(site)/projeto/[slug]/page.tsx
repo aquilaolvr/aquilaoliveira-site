@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Foot from "@/components/v2/Foot";
-import { CATS, METRICS, SUBS, vimeoId, youtubeId } from "@/lib/content";
+import ProjectBody, { embedOf } from "@/components/v2/ProjectBody";
 import type { Metadata } from "next";
 import JsonLd from "@/components/JsonLd";
 import { getPublished } from "@/lib/projects";
 import { ogImageFor, personSchema, SITE_URL } from "@/lib/site";
 import type { Project } from "@/lib/types";
-import { fmtViews, setPhotos } from "@/lib/v2";
+import { setPhotos } from "@/lib/v2";
 
 export const revalidate = 60;
 
@@ -38,16 +38,10 @@ export default async function Projeto({ params }: { params: Promise<{ slug: stri
   const i = all.findIndex(x => x.slug === slug);
   if (i < 0) notFound();
   const p = all[i], next = all[(i + 1) % all.length];
-  const yt = youtubeId(p.video_url), vm = vimeoId(p.video_url);
-  const embed = yt ? `https://www.youtube.com/embed/${yt}?rel=0` : vm ? `https://player.vimeo.com/video/${vm}` : null;
-  const hosted = !embed && p.video_url && /\.(mp4|webm|mov)(\?|$)/i.test(p.video_url) ? p.video_url : null;
-  const clip = p.clip_webm_url || p.clip_mp4_url;
-  const views = fmtViews(p.results?.views);
-  const metrics = METRICS.filter(([k]) => typeof p.results?.[k as keyof typeof p.results] === "number");
+  const { embed } = embedOf(p);
 
   return (
     <main className="v2-page">
-      {p.cover_url && <link rel="preload" as="image" href={p.cover_url} fetchPriority="high" />}
       <JsonLd data={{ "@context": "https://schema.org", "@graph": [
         { "@type": "CreativeWork", "@id": `${SITE_URL}/projeto/${p.slug}#obra`, name: p.title, description: describe(p),
           url: `${SITE_URL}/projeto/${p.slug}`, image: new URL(ogImageFor(p.cover_url), SITE_URL).toString(),
@@ -61,57 +55,7 @@ export default async function Projeto({ params }: { params: Promise<{ slug: stri
           { "@type": "ListItem", position: 3, name: p.title, item: `${SITE_URL}/projeto/${p.slug}` }] },
         personSchema,
       ] }} />
-      <section className="v2-works-head v2-p-head">
-        <Link href="/trabalhos" className="v2-mono v2-dim v2-back">← Trabalhos</Link>
-        <p className="v2-mono"><span className="v2-acc">{p.number}</span> · {p.category ? CATS[p.category] : ""}</p>
-        <h1 className="v2-p-title">{p.title}</h1>
-      </section>
-
-      <section className="v2-p-hero">
-        <div className="v2-media">
-          {clip
-            ? <video muted loop playsInline autoPlay preload="metadata" poster={p.cover_url ?? undefined}>
-                {p.clip_webm_url && <source src={p.clip_webm_url} type="video/webm" />}
-                {p.clip_mp4_url && <source src={p.clip_mp4_url} type="video/mp4" />}
-              </video>
-            /* eslint-disable-next-line @next/next/no-img-element */
-            : p.cover_url && <img src={p.cover_url} alt={p.title ?? ""} fetchPriority="high" />}
-          {views && <span className="v2-views v2-mono">▶ {views} views</span>}
-        </div>
-      </section>
-
-      <section className="v2-ficha">
-        <div><span className="v2-mono v2-dim">Cliente</span><p>{p.client || "—"}</p></div>
-        <div><span className="v2-mono v2-dim">Grupo</span><p>{p.subgroup ? SUBS[p.subgroup] : "—"}</p></div>
-        <div><span className="v2-mono v2-dim">Função</span><p>{p.role || "—"}</p></div>
-        <div><span className="v2-mono v2-dim">Ano</span><p>{p.year || "—"}</p></div>
-      </section>
-
-      <section className="v2-p-body">
-        <p className="v2-p-desc">{p.description || p.role}</p>
-        {embed && <div className="v2-embed"><iframe src={embed} title={p.title ?? ""} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen loading="lazy" /></div>}
-        {hosted && <div className="v2-embed"><video src={hosted} controls playsInline poster={p.cover_url ?? undefined} /></div>}
-        {p.stills.length > 0 && (
-          <div className="v2-stills">{p.stills.map(s => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img key={s} src={s} alt={`${p.title} — imagem`} loading="lazy" decoding="async" />
-          ))}</div>
-        )}
-        {!embed && !hosted && p.stills.length === 0 && <p className="v2-mono v2-dim">Vídeo e imagens em breve.</p>}
-      </section>
-
-      {metrics.length > 0 && (
-        <section className="v2-section v2-numbers" aria-label="Resultados">
-          <p className="v2-mono v2-dim">Resultados</p>
-          <div className="v2-num-grid">
-            {metrics.map(([k, label]) => {
-              const v = p.results[k as keyof typeof p.results] as number;
-              return <div key={k} className="v2-num"><strong data-count={v}>{v.toLocaleString("pt-BR")}</strong><span className="v2-mono v2-dim">{label}</span></div>;
-            })}
-          </div>
-          {p.results.fonte && <p className="v2-mono v2-dim">Fonte: {p.results.fonte}</p>}
-        </section>
-      )}
+      <ProjectBody p={p} />
 
       <Link className="v2-next" href={`/projeto/${next.slug}`}>
         <span className="v2-mono v2-dim">Próximo projeto · {next.number}</span>

@@ -37,6 +37,8 @@ export interface Project {
   suggested_title?: string | null;
   suggested_description?: string | null;
   thumb_source_url?: string | null;
+  dados_base?: Record<string, unknown>;
+  ficha_tecnica?: string | null;
   link_info?: Record<string, string | number>;
   frameio_file_id?: string | null;
   frameio_file_name?: string | null;

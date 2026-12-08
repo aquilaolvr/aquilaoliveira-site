@@ -29,6 +29,9 @@ const config: NextConfig = {
       { source: "/v2/:path*", destination: "/:path*", permanent: true },
     ];
   },
-  images: { remotePatterns: supabaseHost ? [{ protocol: "https", hostname: supabaseHost }] : [] },
+  images: {
+    formats: ["image/avif", "image/webp"],
+    remotePatterns: supabaseHost ? [{ protocol: "https", hostname: supabaseHost }] : [],
+  },
 };
 export default config;

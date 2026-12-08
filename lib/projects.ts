@@ -16,9 +16,12 @@ const PUBLIC_COLUMNS = "slug, number, title, client, category, subgroup, role, y
  */
 export const getPublished = cache(async (): Promise<Project[]> => {
   if (!hasSupabase) return SEED;
-  const { data, error } = await publicClient()
-    .from("projects").select(PUBLIC_COLUMNS).eq("status", "publicado")
+  const ler = (cols: string) => publicClient()
+    .from("projects").select(cols).eq("status", "publicado")
     .order("sort_order", { ascending: true, nullsFirst: false }).order("published_at", { ascending: false });
+  // ficha_tecnica vem da migration 0009: se ela ainda não rodou, o site segue sem a ficha (em vez de cair)
+  let { data, error } = await ler(`${PUBLIC_COLUMNS}, ficha_tecnica`);
+  if (error?.code === "42703" || error?.code === "42501") ({ data, error } = await ler(PUBLIC_COLUMNS));
   if (error) { console.error("[projects] erro ao ler do Supabase, usando dados de exemplo:", error.message); return SEED; }
   return (data ?? []) as unknown as Project[];
 });

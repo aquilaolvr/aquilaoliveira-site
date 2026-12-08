@@ -47,7 +47,7 @@ export default async function Home() {
           slug: p.slug, title: p.title ?? "", client: p.client ?? "", role: p.role ?? "", year: p.year ?? "",
           cover: p.cover_url ?? "",
           // cartões em pé: prévia vertical quando existe (sem cortar), senão a horizontal
-          video: p.clip_v_webm_url ?? p.clip_v_mp4_url ?? p.clip_webm_url ?? p.clip_mp4_url ?? undefined,
+          video: p.clip_v_mp4_url ?? p.clip_v_webm_url ?? p.clip_mp4_url ?? p.clip_webm_url ?? undefined,
         }))} />
       </section>
 

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import JsonLd from "@/components/JsonLd";
 import Foot from "@/components/v2/Foot";
 import PhotoBand from "@/components/v2/PhotoBand";
@@ -33,8 +34,8 @@ export default async function Sobre() {
 
       {/* Abertura: retrato + quem é, em uma frase */}
       <section className="v2-about">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="v2-about-img" src="/media/images/retrato.webp" alt="Retrato de Áquila Oliveira" loading="eager" />
+        <Image className="v2-about-img" src="/media/images/retrato.webp" alt="Retrato de Áquila Oliveira"
+          width={1058} height={1500} preload sizes="(max-width: 820px) 100vw, 42vw" style={{ height: "auto" }} />
         <div className="v2-about-col">
           <p className="v2-lede v2-lede-xl">{T.aboutTxt}</p>
         </div>
@@ -68,8 +69,7 @@ export default async function Sobre() {
 
       {/* A foto da capa do portfólio, grande */}
       <figure className="v2-bigphoto">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={K.cover} alt="Áquila Oliveira" loading="lazy" decoding="async" />
+        <Image src={K.cover} alt="Áquila Oliveira" fill sizes="100vw" unoptimized={!K.cover.startsWith("/media/")} />
       </figure>
 
       {/* Trajetória: resumo curto antes, depois os tópicos */}
@@ -110,8 +110,8 @@ export default async function Sobre() {
         <div className="v2-highlights">
           {topPosts(6).map(it => (
             <a key={it.img} href={K.instagram} target="_blank" rel="noopener">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={it.img} alt="Áquila Oliveira em cena" loading="lazy" decoding="async" width={558} height={558} />
+              <Image src={it.img} alt="Áquila Oliveira em cena" width={558} height={558}
+                sizes="(max-width: 820px) 50vw, 33vw" unoptimized={!it.img.startsWith("/media/")} />
               <span className="v2-mono v2-dim">{it.likes} curtidas{it.video ? " · vídeo" : ""}</span>
             </a>
           ))}
