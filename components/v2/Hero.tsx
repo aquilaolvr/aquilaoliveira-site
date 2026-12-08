@@ -1,6 +1,7 @@
 "use client";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { useVertical } from "@/lib/useVertical";
 
 export type HeroClip = { src: string; poster?: string; label?: string };
 
@@ -16,8 +17,17 @@ const FADE_MS = 900;
  * Abertura da v2: vídeo principal em tela cheia com a marca por cima.
  * Com um vídeo só (o corte de 1 a 1min30 dos melhores trabalhos), ele fica em loop.
  * Enquanto esse corte não existe, passa pelos clipes atuais em sequência.
+ * Tela em pé (celular) usa as prévias verticais (`vclips`), sem cortar; tela deitada usa as horizontais (`clips`).
+ * Girou o aparelho: o reel recomeça no formato novo.
  */
-export default function Hero({ clips }: { clips: HeroClip[] }) {
+export default function Hero({ clips, vclips = [] }: { clips: HeroClip[]; vclips?: HeroClip[] }) {
+  const vertical = useVertical();
+  const useV = vertical === true && vclips.length > 0;
+  // Antes de saber o formato da tela (primeiro quadro), mostra só a capa: nenhum vídeo começa a baixar à toa.
+  return <HeroPlayer key={useV ? "v" : "h"} clips={useV ? vclips : clips} ready={vertical !== null} />;
+}
+
+function HeroPlayer({ clips, ready }: { clips: HeroClip[]; ready: boolean }) {
   const [playback, setPlayback] = useState<Playback>({ current: 0, previous: null, next: "idle" });
   const [muted, setMuted] = useState(true);
   const [visible, setVisible] = useState(true);
@@ -108,7 +118,7 @@ export default function Hero({ clips }: { clips: HeroClip[] }) {
           className="v2-hero2-poster"
         />
       )}
-      {layers.map(index => (
+      {(ready ? layers : []).map(index => (
         <video
           key={index}
           ref={el => {

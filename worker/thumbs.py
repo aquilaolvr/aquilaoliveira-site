@@ -1,5 +1,5 @@
 """Thumb animada: 5 trechos de 1 s sorteados (fora dos 5% iniciais e finais) → clipe de 5 s,
-sem áudio, em loop, MP4 (H.264) + WebM (VP9) 640×360, mais um JPG estático de fallback 1400×788.
+sem áudio, em loop, MP4 (H.264) + WebM (VP9) 1280×720, mais um JPG estático de fallback 1400×788.
 
 Teste sozinho, sem banco nem Frame.io:
     python -m worker thumb-test caminho/do/video.mp4 [pasta_saida]
@@ -92,10 +92,10 @@ def build(src: Path, out_dir: Path, seed: int | None = None) -> ThumbResult:
 
     mp4, webm, poster = out_dir / "thumb.mp4", out_dir / "thumb.webm", out_dir / "poster.jpg"
     _run(["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", graph, "-map", "[out]", "-an",
-          "-c:v", "libx264", "-preset", "slow", "-crf", "30", "-profile:v", "high", "-pix_fmt", "yuv420p",
+          "-c:v", "libx264", "-preset", "slow", "-crf", "26", "-maxrate", "2M", "-bufsize", "4M", "-profile:v", "high", "-pix_fmt", "yuv420p",
           "-movflags", "+faststart", str(mp4)])
     # WebM a partir do MP4 já montado (mesmos trechos).
-    _run(["ffmpeg", "-v", "error", "-y", "-i", str(mp4), "-an", "-c:v", "libvpx-vp9", "-b:v", "0", "-crf", "38",
+    _run(["ffmpeg", "-v", "error", "-y", "-i", str(mp4), "-an", "-c:v", "libvpx-vp9", "-b:v", "1600k", "-crf", "34",
           "-row-mt", "1", "-deadline", "good", "-cpu-used", "4", str(webm)])
 
     # Fallback estático: quadro do meio do trecho central, em 1400×788.

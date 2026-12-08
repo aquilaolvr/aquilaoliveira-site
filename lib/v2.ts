@@ -8,6 +8,27 @@ import type { Project } from "./types";
  */
 export const MAIN_REEL = { ready: false, src: "/media/video/reel-principal.mp4", poster: "/media/images/reel-principal.webp" };
 
+/** Trabalhos que não aparecem na página inicial (continuam em /trabalhos). */
+export const HOME_HIDE = ["hiperideal", "salesiano"];
+
+/**
+ * Ordem da página inicial: o que está aqui vem primeiro (VTs atuais e com movimento), o resto segue a ordem do portfólio.
+ * Padrão de formato:
+ *  - tela em pé (celular): prévias verticais primeiro, sem cortar a imagem;
+ *  - tela deitada (computador): só material horizontal (YouTube, VTs). Trabalho vertical de origem aparece só no carrossel.
+ */
+export const HOME_ORDER = [
+  "afropunk-experience-2026", "afropunk-brasil", "festival-de-verao", "alfao-pedrvso-bem-quisto", "alfao-rv",
+  "o-encontro-2026", "olodum", "sesi-escola-de-herois-2026", "cortejo-da-independencia-2026", "mosaico-baiano",
+];
+
+/** Projetos da página inicial: sem os escondidos e na ordem de HOME_ORDER. */
+export function homeProjects(all: Project[]): Project[] {
+  const rank = (p: Project) => { const k = HOME_ORDER.indexOf(p.slug); return k < 0 ? HOME_ORDER.length : k; };
+  return all.filter(p => !HOME_HIDE.includes(p.slug))
+    .map((p, n) => ({ p, n })).sort((a, b) => rank(a.p) - rank(b.p) || a.n - b.n).map(x => x.p);
+}
+
 /** Fotos de bastidor e o trabalho de cada uma (lib/site-content.json → set, mais as fotos de palco). */
 const EXTRA = [
   { img: "/media/images/hero-home.webp", to: "sobre", label: "Áquila Oliveira" },

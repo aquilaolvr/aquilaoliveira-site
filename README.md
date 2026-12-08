@@ -198,7 +198,7 @@ tamanho em `MAX_DOWNLOAD_GB`. O que foi digitado à mão nunca é sobrescrito; a
 
 1. `ffprobe` lê a duração. A janela útil vai de **5% a 95%** do vídeo.
 2. A janela é dividida em 5 faixas e um trecho de **1 s** é sorteado dentro de cada uma (aleatório, sem sobrepor, em ordem).
-3. Um único `ffmpeg` junta os trechos: **5 s, sem áudio, 640×360 (16:9), 25 fps**, em loop.
+3. Um único `ffmpeg` junta os trechos: **5 s, sem áudio, 1280×720 (16:9), 25 fps**, em loop.
 4. Saídas: `thumb.mp4` (H.264, `+faststart`), `thumb.webm` (VP9), capa `poster.webp` + `poster.jpg` (1400×788).
 5. Tudo vai para o bucket `media` do Supabase Storage, com nome novo a cada geração (sem cache velho).
 
