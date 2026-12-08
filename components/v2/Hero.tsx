@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
 export type HeroClip = { src: string; poster?: string; label?: string };
@@ -20,6 +21,7 @@ export default function Hero({ clips }: { clips: HeroClip[] }) {
   const [playback, setPlayback] = useState<Playback>({ current: 0, previous: null, next: "idle" });
   const [muted, setMuted] = useState(true);
   const [visible, setVisible] = useState(true);
+  const [hasFrame, setHasFrame] = useState(false);
   const section = useRef<HTMLElement>(null);
   const videos = useRef(new Map<number, HTMLVideoElement>());
   const hasClips = clips.length > 0;
@@ -52,7 +54,13 @@ export default function Hero({ clips }: { clips: HeroClip[] }) {
     const video = videos.current.get(playing);
     if (!video) return;
     if (visible && !video.ended) {
-      video.play().catch(() => {});
+      video.play().catch(() => {
+        if (!video.muted) {
+          video.muted = true;
+          setMuted(true);
+          video.play().catch(() => {});
+        }
+      });
     } else {
       video.pause();
     }
@@ -85,8 +93,21 @@ export default function Hero({ clips }: { clips: HeroClip[] }) {
     }
   }
 
+  const firstPoster = clips[0]?.poster;
+
   return (
     <section ref={section} className="v2-hero2" aria-label="Vídeo dos melhores trabalhos">
+      {!hasFrame && firstPoster && (
+        <Image
+          src={firstPoster}
+          alt=""
+          fill
+          preload
+          sizes="100vw"
+          unoptimized={!firstPoster.startsWith("/media/")}
+          className="v2-hero2-poster"
+        />
+      )}
       {layers.map(index => (
         <video
           key={index}
@@ -100,7 +121,6 @@ export default function Hero({ clips }: { clips: HeroClip[] }) {
           loop={single}
           autoPlay={index === current && visible}
           preload="auto"
-          poster={index === 0 ? clips[index].poster : undefined}
           onTimeUpdate={event => {
             if (single || index !== current || previous !== null || playback.next !== "idle") return;
             const { duration, currentTime } = event.currentTarget;
@@ -112,8 +132,17 @@ export default function Hero({ clips }: { clips: HeroClip[] }) {
             if (!single && index === current) setPlayback(state => ({ ...state, previous: null, next: "play" }));
           }}
           onPlaying={() => {
+            if (!hasFrame) setHasFrame(true);
             if (playback.next === "play" && index === next) {
               setPlayback({ current: next, previous: current, next: "idle" });
+            }
+          }}
+          onError={() => {
+            if (single) return;
+            if (index === next && playback.next === "play") {
+              setPlayback({ current: (next + 1) % clips.length, previous: null, next: "idle" });
+            } else if (index === current) {
+              setPlayback({ current: next, previous: null, next: "idle" });
             }
           }}
           src={clips[index].src}
