@@ -13,9 +13,21 @@ function ZeroCard({ p }: { p: ZeroItem }) {
   useEffect(() => {
     const v = vid.current;
     if (!v) return;
-    const io = new IntersectionObserver(([e]) => (e.intersectionRatio >= 0.25 ? v.play().catch(() => {}) : v.pause()), { threshold: 0.25 });
+    let inView = false;
+    const sync = () => {
+      if (inView && document.visibilityState === "visible") v.play().catch(() => {});
+      else v.pause();
+    };
+    const io = new IntersectionObserver(([e]) => {
+      inView = e.intersectionRatio >= 0.25;
+      sync();
+    }, { threshold: 0.25 });
     io.observe(v);
-    return () => io.disconnect();
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      io.disconnect();
+      document.removeEventListener("visibilitychange", sync);
+    };
   }, [p.video]);
 
   return (
