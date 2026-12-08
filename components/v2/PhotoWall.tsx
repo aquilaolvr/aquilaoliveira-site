@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
@@ -10,6 +11,8 @@ const SPEED = 30;
 const RESUME = 1800;
 /** Cópias da faixa: começa na do meio para dar para girar para os dois lados sem fim. */
 const COPIES = 3;
+// A folga mantém a nitidez das fotos horizontais no recorte vertical.
+const PHOTO_SIZES = "(max-width: 916px) 320px, (max-width: 1583px) 35vw, 550px";
 
 /**
  * Galeria de fotos de bastidor logo depois do vídeo: rolagem infinita de lado.
@@ -118,7 +121,7 @@ export default function PhotoWall({ photos }: { photos: Photo[] }) {
                 onPointerEnter={() => setHover(p)}
                 onFocus={() => setHover(p)}
               >
-                <img src={p.img} alt={copy ? "" : p.label} loading={c === 1 && k < 4 ? "eager" : "lazy"} decoding="async" draggable={false} />
+                <Image src={p.img} alt={copy ? "" : p.label} fill sizes={PHOTO_SIZES} fetchPriority="low" draggable={false} />
                 <span className="v2-photo-cap v2-mono">{p.label}</span>
               </Link>
             );

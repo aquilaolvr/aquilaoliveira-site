@@ -3,46 +3,120 @@ import { useEffect, useRef, useState } from "react";
 
 export type HeroClip = { src: string; poster?: string; label?: string };
 
+type Playback = {
+  current: number;
+  previous: number | null;
+  next: "idle" | "preload" | "play";
+};
+
+const FADE_MS = 900;
+
 /**
  * Abertura da v2: vídeo principal em tela cheia com a marca por cima.
  * Com um vídeo só (o corte de 1 a 1min30 dos melhores trabalhos), ele fica em loop.
  * Enquanto esse corte não existe, passa pelos clipes atuais em sequência.
  */
 export default function Hero({ clips }: { clips: HeroClip[] }) {
-  const [i, setI] = useState(0);
+  const [playback, setPlayback] = useState<Playback>({ current: 0, previous: null, next: "idle" });
   const [muted, setMuted] = useState(true);
-  const refs = useRef<(HTMLVideoElement | null)[]>([]);
+  const [visible, setVisible] = useState(true);
+  const section = useRef<HTMLElement>(null);
+  const videos = useRef(new Map<number, HTMLVideoElement>());
+  const hasClips = clips.length > 0;
   const single = clips.length === 1;
+  const current = hasClips ? playback.current % clips.length : 0;
+  const next = hasClips ? (current + 1) % clips.length : 0;
+  const playing = !single && playback.next === "play" ? next : current;
+  const playingSrc = clips[playing]?.src;
+  const previous = playback.previous;
 
   useEffect(() => {
-    refs.current.forEach((v, k) => {
-      if (!v) return;
-      if (k === i) { v.currentTime = 0; v.play().catch(() => {}); } else v.pause();
+    const hero = section.current;
+    if (!hero) return;
+    let inView = true;
+    const update = () => setVisible(inView && document.visibilityState === "visible");
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      update();
     });
-  }, [i]);
+    observer.observe(hero);
+    document.addEventListener("visibilitychange", update);
+    update();
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", update);
+    };
+  }, [hasClips]);
 
   useEffect(() => {
-    refs.current.forEach(v => { if (v) v.muted = muted; });
-  }, [muted]);
+    const video = videos.current.get(playing);
+    if (!video) return;
+    if (visible && !video.ended) {
+      video.play().catch(() => {});
+    } else {
+      video.pause();
+    }
+  }, [playing, playingSrc, visible]);
 
-  if (!clips.length) return null;
-  const c = clips[i];
+  useEffect(() => {
+    if (previous === null) return;
+    // Mantém o último quadro por baixo do clipe novo durante a transição do CSS.
+    const timer = window.setTimeout(() => {
+      setPlayback(state => ({ ...state, previous: null }));
+    }, FADE_MS);
+    return () => window.clearTimeout(timer);
+  }, [previous]);
+
+  if (!hasClips) return null;
+  const layers = [current];
+  if (previous !== null && previous !== current && clips[previous]) {
+    layers.unshift(previous);
+  } else if (!single && playback.next !== "idle") {
+    layers.push(next);
+  }
+
+  function toggleSound() {
+    const nextMuted = !muted;
+    setMuted(nextMuted);
+    const video = videos.current.get(playing);
+    if (video) {
+      video.muted = nextMuted;
+      if (visible && !video.ended) video.play().catch(() => {});
+    }
+  }
 
   return (
-    <section className="v2-hero2" aria-label="Vídeo dos melhores trabalhos">
-      {clips.map((clip, k) => (
+    <section ref={section} className="v2-hero2" aria-label="Vídeo dos melhores trabalhos">
+      {layers.map(index => (
         <video
-          key={clip.src}
-          ref={el => { refs.current[k] = el; }}
-          className={k === i ? "is-on" : ""}
-          muted
+          key={index}
+          ref={el => {
+            if (el) videos.current.set(index, el);
+            else videos.current.delete(index);
+          }}
+          className={index === current ? "is-on" : index === previous ? "is-previous" : ""}
+          muted={muted}
           playsInline
           loop={single}
-          autoPlay={k === 0}
-          preload={k <= 1 ? "auto" : "metadata"}
-          poster={clip.poster}
-          onEnded={() => setI(n => (n + 1) % clips.length)}
-          src={clip.src}
+          autoPlay={index === current && visible}
+          preload="auto"
+          poster={index === 0 ? clips[index].poster : undefined}
+          onTimeUpdate={event => {
+            if (single || index !== current || previous !== null || playback.next !== "idle") return;
+            const { duration, currentTime } = event.currentTarget;
+            if (duration - currentTime <= Math.min(2, duration / 2)) {
+              setPlayback(state => state.next === "idle" ? { ...state, next: "preload" } : state);
+            }
+          }}
+          onEnded={() => {
+            if (!single && index === current) setPlayback(state => ({ ...state, previous: null, next: "play" }));
+          }}
+          onPlaying={() => {
+            if (playback.next === "play" && index === next) {
+              setPlayback({ current: next, previous: current, next: "idle" });
+            }
+          }}
+          src={clips[index].src}
         />
       ))}
       <div className="v2-hero2-shade" aria-hidden />
@@ -51,8 +125,8 @@ export default function Hero({ clips }: { clips: HeroClip[] }) {
         <span>ÁQUILA</span>
       </h1>
       <div className="v2-hero2-bar v2-mono">
-        <span>{single ? "Reel 2014 — 2026" : `Reel · ${c.label ?? ""}`}</span>
-        <button className="v2-pill v2-pill-sm" onClick={() => setMuted(m => !m)} aria-pressed={!muted}>
+        <span>{single ? "Reel 2014 — 2026" : `Reel · ${clips[current].label ?? ""}`}</span>
+        <button className="v2-pill v2-pill-sm" onClick={toggleSound} aria-pressed={!muted}>
           {muted ? "Ligar som" : "Desligar som"}
         </button>
       </div>

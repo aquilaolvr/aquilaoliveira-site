@@ -1164,34 +1164,39 @@ export function WarpCarousel({
     };
     list.forEach((c) => c.image && loadImage(c.image, onImage));
 
-    // card videos: one muted, looping element per source; visible cards are repainted from it ~30 times a second
+    // Only the cards being drawn need a playing video. Keep the elements for reuse when they rotate back.
     const videos = new Map<string, HTMLVideoElement>();
-    list.forEach((c) => {
-      if (!c.video || videos.has(c.video)) return;
+    let activeVideos = new Set<string>();
+    const hasVideo = list.some((card) => card.video);
+    const L = live.current;
+    const videoFor = (src: string) => {
+      const existing = videos.get(src);
+      if (existing) return existing;
       const v = document.createElement("video");
       v.muted = true;
       v.loop = true;
       v.playsInline = true;
       v.preload = "auto";
       v.setAttribute("muted", "");
-      v.setAttribute("playsinline", "");
-      v.src = c.video;
-      videos.set(c.video, v);
-    });
-    const hasVideo = videos.size > 0;
-    const playAll = (on: boolean) => videos.forEach((v) => (on ? v.play().catch(() => {}) : v.pause()));
-    playAll(true);
+      v.src = src;
+      videos.set(src, v);
+      return v;
+    };
     let lastVid = 0;
     const refreshVideos = (set: { pose: Pose; layer: number }[], now: number) => {
-      if (!hasVideo || now - lastVid < 1 / 30 || !cardCanvases.length) return;
+      if (!L.visible || !hasVideo || now - lastVid < 1 / 30 || !cardCanvases.length) return;
       lastVid = now;
       let changed = false;
+      const visibleVideos = new Set<string>();
       for (const it of set) {
         if (it.layer < 0) continue;
         const card = list[it.layer];
-        const v = card.video ? videos.get(card.video) : undefined;
+        if (!card.video) continue;
+        const v = videoFor(card.video);
+        if (!activeVideos.has(card.video) && !visibleVideos.has(card.video)) v.play().catch(() => {});
+        visibleVideos.add(card.video);
         const cv = cardCanvases[it.layer];
-        if (!v || !cv || v.readyState < 2 || !v.videoWidth) continue;
+        if (!cv || v.readyState < 2 || !v.videoWidth) continue;
         paintCard(cv, card, font, v);
         if (gls) {
           const { gl } = gls;
@@ -1200,6 +1205,10 @@ export function WarpCarousel({
         }
         changed = true;
       }
+      activeVideos.forEach((src) => {
+        if (!visibleVideos.has(src)) videos.get(src)?.pause();
+      });
+      activeVideos = visibleVideos;
       if (changed && gls) gls.gl.generateMipmap(gls.gl.TEXTURE_2D_ARRAY);
     };
 
@@ -1238,7 +1247,6 @@ export function WarpCarousel({
       return ids.map(({ c, q }) => (Math.abs(q) > 2.05 ? { pose: [0, 0, 0] as Pose, layer: -1 } : { pose: poseAt(q), layer: c }));
     };
 
-    const L = live.current;
     const progressAt = (now: number) => {
       const p = props.current;
       if (p.seconds !== undefined) {
@@ -1299,13 +1307,14 @@ export function WarpCarousel({
       if (disposed) return;
       const { P, Pb, mix } = progressAt(now);
       const setA = poseSet(P);
-      refreshVideos(setA, now);
+      const setB = mix > 0 ? poseSet(Pb) : null;
+      refreshVideos(setB ? [...setA, ...setB] : setA, now);
       if (gls) {
         const { gl, prog, loc } = gls;
         gl.viewport(0, 0, W, H);
         gl.useProgram(prog);
         fill(setA, 0);
-        if (mix > 0) fill(poseSet(Pb), 4);
+        if (setB) fill(setB, 4);
         gl.activeTexture(gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_2D_ARRAY, gls.tex);
         gl.uniform1i(loc.uTex, 0);
@@ -1321,9 +1330,9 @@ export function WarpCarousel({
       } else if (ctx2d) {
         const css = `rgb(${bg[0]}, ${bg[1]}, ${bg[2]})`;
         drawFallback(ctx2d, W, H, unit, setA, cardCanvases, css, glowCols);
-        if (mix > 0) {
+        if (setB) {
           ctx2d.globalAlpha = mix;
-          drawFallback(ctx2d, W, H, unit, poseSet(Pb), cardCanvases, css, glowCols);
+          drawFallback(ctx2d, W, H, unit, setB, cardCanvases, css, glowCols);
           ctx2d.globalAlpha = 1;
         }
       }
@@ -1350,6 +1359,8 @@ export function WarpCarousel({
 
     // the reference opens mid-rest, a moment before its first spin
     const t0 = performance.now() / 1000;
+    L.visible = false;
+    L.hiddenAt = t0;
     if (props.current.autoplay && !props.current.reduced && props.current.seconds === undefined) {
       L.from = current - props.current.stepN + DRIFT;
       L.to = current + DRIFT;
@@ -1381,10 +1392,13 @@ export function WarpCarousel({
         L.lastT = now;
       }
       L.visible = vis;
-      playAll(vis);
       if (vis) kick();
+      else {
+        activeVideos.forEach((src) => videos.get(src)?.pause());
+        activeVideos.clear();
+      }
     };
-    let inView = true;
+    let inView = false;
     const io = new IntersectionObserver((ents) => {
       inView = ents.some((e) => e.isIntersecting);
       setVisible(inView && document.visibilityState === "visible");
