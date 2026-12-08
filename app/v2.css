@@ -210,8 +210,9 @@
 /* ---------- Fotos no set (galeria ligada aos trabalhos) ---------- */
 .v2-photos{position:relative;padding:14vh 0 0;cursor:none}
 .v2-photos-head{display:flex;justify-content:space-between;gap:12px;padding:0 var(--g) 22px}
-.v2-photos-view{overflow:hidden}
-.v2-photos-track{display:flex;width:max-content;will-change:transform;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.v2-photos-view{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.v2-photos-view::-webkit-scrollbar{display:none}
+.v2-photos-track{display:flex;width:max-content;user-select:none;-webkit-user-select:none}
 .v2-photo{position:relative;flex:none;margin-right:14px;-webkit-touch-callout:none;width:clamp(220px,24vw,380px);aspect-ratio:3/4;border-radius:18px;overflow:hidden;background:#111}
 .v2-photo img{width:100%;height:100%;object-fit:cover;filter:grayscale(.25);transition:transform 1s cubic-bezier(.2,.8,.2,1),filter .5s}
 .v2-photo:hover img,.v2-photo:focus-visible img{transform:scale(1.05);filter:none}
