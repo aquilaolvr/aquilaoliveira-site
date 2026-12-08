@@ -157,7 +157,10 @@ de modelo se houver recusa.
 
 **Entrar:** `/admin/login` — mostrar/esconder senha, aviso de Caps Lock, lembra o último e-mail.
 **Esqueci a senha** envia um link por e-mail → `/admin/redefinir`.
-Quem pode entrar: e-mail listado em `ADMIN_EMAILS`. **Novo operador:** coloque o e-mail em `ADMIN_EMAILS` (Netlify) e peça para a pessoa clicar em **Primeiro acesso** em `/admin/login` — chega um link para ela criar a senha (não precisa criar o usuário no Supabase à mão).
+Quem pode entrar: o **dono** (`OWNER_EMAILS`), quem está em `ADMIN_EMAILS` (tratados como já aprovados) e quem o dono **aprovou** em `/admin/operadores`.
+**Novo operador:** a pessoa clica em **Primeiro acesso** em `/admin/login` (qualquer e-mail pode pedir) — chega o link para criar a senha, mas o painel mostra
+"Seu acesso está aguardando aprovação" até o dono clicar em **Aprovar** em `/admin/operadores` (só o dono vê essa tela). **Bloquear** vale também para quem está em `ADMIN_EMAILS`.
+Pré-requisito: aplicar `supabase/migrations/0006_operators.sql` no Supabase.
 
 **Lista de projetos** — agrupada em *Falharam*, *Processando*, *Rascunhos* e *Publicados*.
 A página se atualiza sozinha enquanto algo processa.
@@ -275,7 +278,7 @@ Revisão feita com o método da [security-audit skill da Cloudflare](https://git
 | Fronteira | Proteção |
 |---|---|
 | Visitante → banco | RLS: o público só lê projetos **publicados**; filas, logs e tokens não têm acesso público; funções da fila revogadas para `anon` |
-| Visitante → painel | Toda página e ação do painel chama `requireAdmin()`: sessão válida **+ e-mail confirmado + e-mail em `ADMIN_EMAILS`** |
+| Visitante → painel | Toda página e ação do painel chama `requireAdmin()`: sessão válida **+ e-mail confirmado + (dono, `ADMIN_EMAILS` ou aprovado em `operators`) e não bloqueado** — um link de senha vazado só dá sessão, nunca acesso |
 | Internet → webhook | Assinatura HMAC do Frame.io obrigatória, janela de 5 min contra repetição, evento duplicado não cria projeto |
 | Login → redirecionamento | Depois do login só volta para páginas do `/admin` (nada de mandar para outro site) |
 | Outro site → painel | `X-Frame-Options: DENY` e `frame-ancestors 'none'` (ninguém embute o painel para enganar um clique em "Publicar") |
@@ -287,7 +290,7 @@ Revisão feita com o método da [security-audit skill da Cloudflare](https://git
 **Configuração que só você pode garantir** (fora do código):
 
 - Supabase: **cadastro público desligado** e **confirmação de e-mail ligada** (padrão).
-- Operadores: senhas fortes; remova de `ADMIN_EMAILS` quem sair da equipe.
+- Operadores: senhas fortes; bloqueie em `/admin/operadores` (e remova de `ADMIN_EMAILS`) quem sair da equipe.
 - Chaves (`SUPABASE_SERVICE_ROLE_KEY`, Frame.io, Anthropic) só nos painéis da Netlify/GitHub, nunca no código ou no chat.
 - Risco aceito: links do YouTube/Vimeo são baixados pelo yt-dlp, que segue redirecionamentos por conta própria — só operadores
   (usuários confiáveis) conseguem enviar links.
@@ -346,7 +349,8 @@ Modelo completo em `.env.example`. **Nunca** coloque chaves no código.
 |---|---|---|
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Netlify | Site e login |
 | `SUPABASE_SERVICE_ROLE_KEY` | Netlify + GitHub (secret) | Painel e worker |
-| `ADMIN_EMAILS` | Netlify | E-mails de operadores, separados por vírgula |
+| `OWNER_EMAILS` | Netlify | Dono do painel (só você): sempre entra e vê `/admin/operadores` |
+| `ADMIN_EMAILS` | Netlify | Operadores já aprovados, separados por vírgula (sem a aprovação pelo painel) |
 | `NEXT_PUBLIC_SITE_URL` | Netlify | Endereço final (canonical, Open Graph, sitemap) |
 | `GITHUB_DISPATCH_TOKEN`, `GITHUB_REPOSITORY` | Netlify | Acordar o worker na hora |
 | `FRAMEIO_*` | Netlify + GitHub | Frame.io (ver passo 4) |

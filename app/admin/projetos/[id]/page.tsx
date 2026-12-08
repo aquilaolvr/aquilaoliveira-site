@@ -23,7 +23,7 @@ const OK: Record<string, string> = {
 };
 
 export default async function Edit({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string; erro?: string }> }) {
-  const { email } = await requireAdmin();
+  const { email, owner } = await requireAdmin();
   const { id } = await params; const { ok, erro } = await searchParams;
   const db = serviceClient();
   // as três consultas saem juntas (em paralelo), não uma esperando a outra
@@ -42,7 +42,7 @@ export default async function Edit({ params, searchParams }: { params: Promise<{
 
   return (
     <main className="adm">
-      <AdminBar email={email} />
+      <AdminBar email={email} owner={owner} />
       <p><Link href="/admin" className="cap">← Projetos</Link></p>
       <div className="adm-top">
         <h1>{p.title || p.suggested_title || p.frameio_file_name || "Sem título"}</h1>
