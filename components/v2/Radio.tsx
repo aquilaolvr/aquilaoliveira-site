@@ -4,10 +4,10 @@ import { useEffect, useRef, useState } from "react";
 type YTPlayer = { playVideo(): void; pauseVideo(): void; nextVideo(): void; setVolume(v: number): void; getVideoData(): { title?: string } };
 declare global { interface Window { YT?: { Player: new (el: HTMLElement, o: object) => YTPlayer; PlayerState: { PLAYING: number } }; onYouTubeIframeAPIReady?: () => void } }
 
-/** Aceita link de playlist do YouTube ou só o ID. */
-/** Volume da rádio (0 a 100). */
+/** Volume inicial da rádio (0 a 100); a pessoa ajusta na barrinha e fica salvo. */
 const VOLUME = 100;
 
+/** Aceita link de playlist do YouTube ou só o ID. */
 function playlistId(v: string) {
   const m = v.match(/[?&]list=([\w-]+)/);
   return m ? m[1] : v.trim();
@@ -15,7 +15,8 @@ function playlistId(v: string) {
 
 /**
  * Rádio: já começa ligada. Toca assim que a página abre, se o navegador deixar; senão, no primeiro clique/toque.
- * Na tela fica só um botão com o alto-falante: clicou, pausa; clicou de novo, volta a tocar.
+ * Na tela: o botão do alto-falante (clicou, pausa; clicou de novo, volta a tocar), o nome da música
+ * passando ao lado e, com o mouse em cima, a barrinha de volume.
  * Com faixas próprias usa <audio>; senão, a playlist do YouTube num player escondido.
  */
 export default function Radio({ youtubePlaylist, tracks }: { youtubePlaylist: string; tracks: { src: string; title: string }[] }) {
@@ -23,6 +24,9 @@ export default function Radio({ youtubePlaylist, tracks }: { youtubePlaylist: st
   const [want, setWant] = useState(true);
   const [playing, setPlaying] = useState(false);
   const [i, setI] = useState(0);
+  const [title, setTitle] = useState("");
+  const [vol, setVol] = useState(VOLUME);
+  const volRef = useRef(VOLUME);
   const audio = useRef<HTMLAudioElement>(null);
   const host = useRef<HTMLDivElement>(null);
   const yt = useRef<YTPlayer | null>(null);
@@ -37,8 +41,12 @@ export default function Radio({ youtubePlaylist, tracks }: { youtubePlaylist: st
         width: 1, height: 1, host: "https://www.youtube-nocookie.com",
         playerVars: { listType: "playlist", list, autoplay: 1, controls: 0, playsinline: 1, rel: 0 },
         events: {
-          onReady: (e: { target: YTPlayer }) => { e.target.setVolume(VOLUME); if (wantRef.current) e.target.playVideo(); },
-          onStateChange: (e: { data: number }) => setPlaying(e.data === window.YT!.PlayerState.PLAYING),
+          onReady: (e: { target: YTPlayer }) => { e.target.setVolume(volRef.current); if (wantRef.current) e.target.playVideo(); },
+          onStateChange: (e: { data: number }) => {
+            const on = e.data === window.YT!.PlayerState.PLAYING;
+            setPlaying(on);
+            if (on) { try { setTitle(yt.current?.getVideoData().title ?? ""); } catch {} }
+          },
         },
       });
     };
@@ -56,7 +64,7 @@ export default function Radio({ youtubePlaylist, tracks }: { youtubePlaylist: st
     try { sessionStorage.setItem("radio", v ? "on" : "off"); } catch {}
   };
   const play = () => {
-    if (useAudio) { const a = audio.current; if (a) { a.volume = VOLUME / 100; a.play().then(() => setPlaying(true)).catch(() => {}); } }
+    if (useAudio) { const a = audio.current; if (a) { a.volume = volRef.current / 100; a.play().then(() => setPlaying(true)).catch(() => {}); } }
     else if (yt.current) { try { yt.current.playVideo(); } catch {} } // antes do onReady o player ainda não tem os métodos
     else startYT();
   };
@@ -66,6 +74,12 @@ export default function Radio({ youtubePlaylist, tracks }: { youtubePlaylist: st
   };
   const next = () => {
     if (useAudio) setI(n => (n + 1) % tracks.length); else yt.current?.nextVideo();
+  };
+  const changeVol = (v: number) => {
+    volRef.current = v; setVol(v);
+    if (useAudio) { if (audio.current) audio.current.volume = v / 100; }
+    else { try { yt.current?.setVolume(v); } catch {} }
+    try { localStorage.setItem("radio-vol", String(v)); } catch {}
   };
   const toggle = () => {
     if (want && playing) { setWanted(false); pause(); }
@@ -77,7 +91,11 @@ export default function Radio({ youtubePlaylist, tracks }: { youtubePlaylist: st
   useEffect(() => {
     if (!useAudio && !list) return;
     let saved: string | null = null;
-    try { saved = sessionStorage.getItem("radio"); } catch {}
+    try {
+      saved = sessionStorage.getItem("radio");
+      const v = Number(localStorage.getItem("radio-vol"));
+      if (localStorage.getItem("radio-vol") !== null && v >= 0 && v <= 100) { volRef.current = v; setVol(v); }
+    } catch {}
     if (saved === "off") { wantRef.current = false; setWant(false); return; } // a pessoa desligou nesta visita
     play();
     const first = (e: Event) => {
@@ -92,6 +110,8 @@ export default function Radio({ youtubePlaylist, tracks }: { youtubePlaylist: st
   }, [useAudio, list]);
 
   useEffect(() => { if (useAudio && playing) audio.current?.play().catch(() => {}); }, [i]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => { if (useAudio) setTitle(tracks[i]?.title ?? ""); }, [useAudio, i, tracks]);
 
   if (!useAudio && !list) return null;
 
@@ -108,6 +128,16 @@ export default function Radio({ youtubePlaylist, tracks }: { youtubePlaylist: st
             : <><path d="m16 9 5 6" /><path d="m21 9-5 6" /></>}
         </svg>
       </button>
+      <div className="v2-radio-info">
+        {title && (
+          <div className="v2-radio-title v2-mono" title={title}>
+            <span>{title}<i aria-hidden>{title}</i></span>
+          </div>
+        )}
+        <input className="v2-radio-vol" type="range" min={0} max={100} step={1} value={vol}
+          onChange={e => changeVol(Number(e.target.value))} aria-label="Volume da música"
+          style={{ "--v": `${vol}%` } as React.CSSProperties} />
+      </div>
     </div>
   );
 }
