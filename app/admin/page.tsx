@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin";
+import { serviceKeyProblem } from "@/lib/env";
 import { serviceClient } from "@/lib/supabase/server";
 import { CATS } from "@/lib/content";
 import type { Project, ProjectStatus } from "@/lib/types";
@@ -65,7 +66,14 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
       </form>
       {filtrando && <p className="mute">{all.length} {all.length === 1 ? "projeto encontrado" : "projetos encontrados"}.</p>}
       {list.some(p => p.status === "processando") && <AutoRefresh />}
-      {error && <p className="adm-err">Erro ao ler o banco: {error.message}</p>}
+      {error && (
+        <p className="adm-err">
+          Erro ao ler o banco: {error.message}.{" "}
+          {serviceKeyProblem()
+            ? <>A variável SUPABASE_SERVICE_ROLE_KEY da Netlify parece ser a chave pública (“{serviceKeyProblem()}”). Troque pela chave <b>service_role / secret</b> (Supabase → Project Settings → API Keys) e faça o Trigger deploy.</>
+            : error.code === "42501" ? <>Sem permissão de leitura: rode no Supabase o SQL <code>grant all on all tables in schema public to service_role;</code></> : null}
+        </p>
+      )}
       {ORDER.map(([stKey, label]) => {
         const items = list.filter(p => p.status === stKey);
         if (!items.length) return null;
