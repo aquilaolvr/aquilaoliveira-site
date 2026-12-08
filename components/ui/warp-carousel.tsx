@@ -1172,7 +1172,7 @@ export function WarpCarousel({
       v.muted = true;
       v.loop = true;
       v.playsInline = true;
-      v.preload = "auto";
+      v.preload = "none"; // só baixa quando o carrossel aparece na tela (play() abaixo)
       v.setAttribute("muted", "");
       v.setAttribute("playsinline", "");
       v.src = c.video;
@@ -1180,7 +1180,6 @@ export function WarpCarousel({
     });
     const hasVideo = videos.size > 0;
     const playAll = (on: boolean) => videos.forEach((v) => (on ? v.play().catch(() => {}) : v.pause()));
-    playAll(true);
     let lastVid = 0;
     const refreshVideos = (set: { pose: Pose; layer: number }[], now: number) => {
       if (!hasVideo || now - lastVid < 1 / 30 || !cardCanvases.length) return;
@@ -1388,6 +1387,7 @@ export function WarpCarousel({
     const io = new IntersectionObserver((ents) => {
       inView = ents.some((e) => e.isIntersecting);
       setVisible(inView && document.visibilityState === "visible");
+      playAll(inView && document.visibilityState === "visible");
     });
     io.observe(wrap);
     const onVis = () => setVisible(inView && document.visibilityState === "visible");
