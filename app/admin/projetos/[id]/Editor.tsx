@@ -283,7 +283,7 @@ export default function Editor({ p }: { p: EditorProject }) {
             </label>
           </div>
           <label>Função / serviços<input name="role" defaultValue={p.role} placeholder="Direção, edição, motion…" /></label>
-          <label htmlFor="campo-descricao">Descrição
+          <label htmlFor="campo-descricao">Descrição <small>(texto da página — linha em branco separa parágrafos)</small>
             <textarea id="campo-descricao" name="description" rows={5} value={description} onChange={e => setDescription(e.target.value)} />
           </label>
           <label>Ficha técnica <small>(uma linha por item — ex.: Direção: Áquila)</small>

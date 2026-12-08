@@ -309,6 +309,8 @@
   .v2-stills{grid-template-columns:1fr}
 }
 .v2-acc{color:var(--acc)}
+.v2-p-ficha{display:grid;gap:8px;max-width:58ch;border-top:1px solid var(--line);padding-top:18px}
+.v2-p-ficha p{margin:0;font-size:clamp(16px,1.3vw,19px);line-height:1.4}
 .v2-p-desc{margin:0;font-size:clamp(19px,1.7vw,26px);line-height:1.45;letter-spacing:-.015em;max-width:58ch;white-space:pre-line}
 
 
