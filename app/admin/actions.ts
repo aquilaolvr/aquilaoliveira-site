@@ -52,6 +52,7 @@ export async function saveProject(form: FormData) {
   if (intent === "publish") {
     if (cur.status === "processando" || cur.status === "falhou") throw new Error("Só dá para publicar um rascunho pronto.");
     if (!patch.title || !patch.category || !patch.slug) throw new Error("Preencha título e frente antes de publicar.");
+    if (!patch.video_url) throw new Error("Sem link do projeto final: cole o link do vídeo final antes de publicar.");
     patch.status = "publicado"; patch.published_at = new Date().toISOString();
   } else if (intent === "unpublish") {
     patch.status = "rascunho";
@@ -68,6 +69,22 @@ export async function saveProject(form: FormData) {
   }
   refresh(String(patch.slug)); if (cur.slug !== patch.slug) refresh(cur.slug);
   redirect(`/admin/projetos/${id}?ok=${auto ? "auto" : intent}`);
+}
+
+/** Lista do painel → "Publicar": publica o rascunho sem abrir o editor (exige título, frente e link final). */
+export async function publishProject(form: FormData) {
+  const { email } = await requireAdmin();
+  const id = String(form.get("id"));
+  const db = serviceClient();
+  const { data: cur } = await db.from("projects").select("status, slug, title, category, video_url").eq("id", id).single();
+  if (!cur) throw new Error("Projeto não encontrado");
+  if (cur.status !== "rascunho") throw new Error("Só dá para publicar um rascunho pronto.");
+  if (!cur.video_url) throw new Error("Sem link do projeto final: não dá para publicar.");
+  if (!cur.title || !cur.category || !cur.slug) throw new Error("Preencha título e frente antes de publicar.");
+  const { error } = await db.from("projects").update({ status: "publicado", published_at: new Date().toISOString() }).eq("id", id);
+  if (error) throw new Error(error.message);
+  await log(id, "admin", `Publicado por ${email}`);
+  refresh(cur.slug);
 }
 
 /** Põe na fila a thumb a partir de um link. Devolve false se já houver uma em andamento. */
