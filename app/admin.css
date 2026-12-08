@@ -114,3 +114,5 @@
 .sk-item{height:70px}
 .sk-media{aspect-ratio:16/9}
 .op-foot-links{display:flex;gap:18px;flex-wrap:wrap}
+.adm-op{grid-template-columns:1fr auto auto;padding:12px 14px}.adm-op-btns{display:flex;gap:8px}
+.b-op-aprovado{color:#8fe3a8;border-color:#2f6b41}.b-op-pendente{color:#f0b46a;border-color:#7a5524}.b-op-bloqueado{color:#ff8a7a;border-color:#7a2c24}

@@ -4,3 +4,7 @@ export const hasServiceRole = hasSupabase && Boolean(process.env.SUPABASE_SERVIC
 
 export const adminEmails = (process.env.ADMIN_EMAILS || "")
   .split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
+
+/** Dono do painel: sempre entra e é o único que vê /admin/operadores. */
+export const ownerEmails = (process.env.OWNER_EMAILS || "")
+  .split(",").map(s => s.trim().toLowerCase()).filter(Boolean);

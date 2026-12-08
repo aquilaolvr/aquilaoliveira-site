@@ -17,7 +17,7 @@ const PAGE = 60;
 export default async function Admin({ searchParams }: { searchParams: Promise<{ erro?: string; n?: string }> }) {
   const { erro, n } = await searchParams;
   const limit = Math.min(Math.max(Number(n) || PAGE, PAGE), 1000);
-  const { email } = await requireAdmin();
+  const { email, owner } = await requireAdmin();
   const { data, error } = await serviceClient().from("projects")
     .select("id, slug, number, title, status, error, source, cover_url, clip_mp4_url, frameio_file_name, suggested_title, link_info, updated_at")
     .order("updated_at", { ascending: false }).limit(limit + 1);
@@ -26,7 +26,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
 
   return (
     <main className="adm">
-      <AdminBar email={email} />
+      <AdminBar email={email} owner={owner} />
       <div className="adm-top"><h1>Projetos</h1></div>
 
       <section className="adm-new">
