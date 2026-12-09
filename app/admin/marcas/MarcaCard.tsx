@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { logoParaPng } from "@/lib/imagem";
 import { browserClient } from "@/lib/supabase/browser";
-import { aprovarLogo, buscarLogo, confirmarLogo, pedirUploadLogo, salvarMarca } from "./actions";
+import { aprovarLogo, buscarLogo, confirmarLogo, logoDoLink, pedirUploadLogo, salvarMarca } from "./actions";
 
 export type MarcaUI = { id: string; nome: string; site: string; logo_url: string; logo_status: string; mostrar_no_site: boolean; ordem: string; projetos: number };
 
@@ -39,6 +39,13 @@ export default function MarcaCard({ m }: { m: MarcaUI }) {
     await enviar(await logoParaPng(f), "aprovado");     // subido à mão = já aprovado
     setMsg({ ok: true, t: "Logo enviado e aprovado." });
   });
+  const [link, setLink] = useState("");
+  const doLink = () => link.trim() && faz("Baixando…", async () => {
+    const r = await logoDoLink(m.id, link); if (!r.ok) throw new Error(r.erro);
+    await enviar(await logoParaPng(r.dataUrl), "aprovado");   // você escolheu o link = já aprovado
+    setLink("");
+    setMsg({ ok: true, t: "Logo baixado, fundo limpo e aprovado." });
+  });
   const salvar = () => faz("Salvando…", async () => {
     const r = await salvarMarca(m.id, d); if (!r.ok) throw new Error(r.erro);
     setMsg({ ok: true, t: "Salvo." });
@@ -60,6 +67,10 @@ export default function MarcaCard({ m }: { m: MarcaUI }) {
         {logo && status !== "aprovado" && <button type="button" className="btn primary sm" disabled={!!busy} onClick={() => faz("…", async () => { await aprovarLogo(m.id, true); setStatus("aprovado"); })}>Aprovar</button>}
         {logo && <button type="button" className="btn ghost sm" disabled={!!busy} onClick={() => faz("…", async () => { await aprovarLogo(m.id, false); setLogo(""); setStatus("pendente"); })}>Remover logo</button>}
       </div>
+      <form className="mc-link" onSubmit={e => { e.preventDefault(); doLink(); }}>
+        <input value={link} onChange={e => setLink(e.target.value)} placeholder="ou cole o link da imagem do logo" disabled={!!busy} aria-label="Link da imagem do logo" />
+        <button className="btn sm" disabled={!!busy || !link.trim()}>Baixar</button>
+      </form>
       <details className="mc-edit">
         <summary>Editar nome, site e ordem</summary>
         <label>Nome<input value={d.nome} onChange={e => setD({ ...d, nome: e.target.value })} /></label>
