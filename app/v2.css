@@ -572,3 +572,4 @@ html,body{overflow-x:clip}
 @keyframes v2-espia{0%,100%{transform:none}50%{transform:translateX(-6px) rotate(-6deg)}}
 @media (hover:none){.v2-aba-sobre.on{transform:translateX(calc(100% - 150px))}}
 @media (prefers-reduced-motion:reduce){.v2-aba-sobre{transition:opacity .3s}.v2-aba-sobre.on img{animation:none}}
+.v2-p-hero .v2-views-line{grid-column:auto;margin:10px 0 0}
