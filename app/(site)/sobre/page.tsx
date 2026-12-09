@@ -6,6 +6,7 @@ import LogoWall from "@/components/v2/LogoWall";
 import { getMarcasSite } from "@/lib/marcas";
 import JsonLd from "@/components/JsonLd";
 import Foot from "@/components/v2/Foot";
+import { getFotosLivres } from "@/lib/fotos";
 import PhotoBand from "@/components/v2/PhotoBand";
 import PhotoWall from "@/components/v2/PhotoWall";
 import Slides from "@/components/v2/Slides";
@@ -28,7 +29,7 @@ export const metadata: Metadata = {
 const PORTFOLIO_2026 = ["/media/images/set/trajetoria-pb.webp", "/media/images/retrato-2026.webp", "/media/images/set/estudio-entrevista.webp", "/media/images/set/primeira-capital-oficina.webp"];
 
 export default async function Sobre() {
-  const photos = setPhotos(await getPublished());
+  const photos = setPhotos(await getPublished(), await getFotosLivres());
   const marcas = await getMarcasSite();
   const grupo = (t: string) => marcas.filter(m => m.tipo === t);
   const agencias = grupo("agencia");

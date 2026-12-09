@@ -3,6 +3,7 @@ import JsonLd from "@/components/JsonLd";
 import FeaturedWarp from "@/components/v2/FeaturedWarp";
 import Hero from "@/components/v2/Hero";
 import Foot from "@/components/v2/Foot";
+import { getFotosLivres } from "@/lib/fotos";
 import FaixaMarcas from "@/components/v2/FaixaMarcas";
 import { CARROSSEL, FESTIVAIS, HERO_MODE, HERO_SKIP, MAIN_REEL, homeProjects, setPhotos } from "@/lib/v2";
 import SectionHead from "@/components/v2/SectionHead";
@@ -21,7 +22,7 @@ export default async function Home() {
   const hClip = (p: typeof all[number]) => p.clip_mp4_url ?? p.clip_webm_url ?? undefined;
   const vClip = (p: typeof all[number]) => p.clip_v_mp4_url ?? p.clip_v_webm_url ?? undefined;
   const withClip = rest.filter(p => hClip(p) || vClip(p));
-  const photos = setPhotos(all);
+  const photos = setPhotos(all, await getFotosLivres());
 
   return (
     <main className="v2-page">
