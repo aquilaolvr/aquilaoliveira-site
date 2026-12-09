@@ -208,3 +208,33 @@
 .hg-soltas{margin-top:36px;padding-top:18px;border-top:1px solid var(--line)}
 .hg-soltas h2{font-size:16px;font-weight:500;margin:0 0 6px}
 @media (max-width:700px){.hg-depois{grid-template-columns:1fr}}
+/* Dashboard */
+.db-atual{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap}
+.db-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:22px 0}
+.db-kpi{background:#0e0e0e;padding:18px 18px 16px;display:flex;flex-direction:column;gap:6px}
+.db-kpi span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.db-kpi b{font-size:34px;font-weight:500;letter-spacing:-.03em;line-height:1}
+.db-kpi small{font-size:12px;color:var(--mute)}
+.db-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.db-card{border:1px solid var(--line);border-radius:8px;padding:18px;background:#0c0c0c;min-width:0}
+.db-largo{grid-column:1/-1}
+.db-card h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;font-weight:500;margin:0 0 14px;color:var(--mute)}
+.db-barras{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.db-barras li{display:grid;grid-template-columns:minmax(90px,38%) 1fr auto;gap:12px;align-items:center}
+.db-rot{display:flex;flex-direction:column;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.db-rot small,.db-tit small{color:var(--mute);font-size:11px}
+.db-trilho{height:8px;background:#1c1c1c;border-radius:99px;overflow:hidden;display:block}
+.db-trilho span{display:block;height:100%;background:#ff7a45;border-radius:99px;min-width:2px}
+.db-val{font-variant-numeric:tabular-nums;text-align:right}
+.db-val small{color:var(--mute)}
+.db-top{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.db-top li{display:grid;grid-template-columns:24px 64px minmax(0,1.3fr) minmax(80px,1fr) 70px;gap:12px;align-items:center}
+.db-top img,.db-ig img,.db-semcapa{width:64px;height:40px;object-fit:cover;border-radius:4px;background:#1c1c1c;display:block}
+.db-n{color:var(--mute);font-size:12px;font-variant-numeric:tabular-nums}
+.db-tit{display:flex;flex-direction:column;min-width:0}
+.db-tit a{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.db-top b{text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
+.db-ig{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.db-ig li{display:grid;grid-template-columns:64px minmax(0,1fr) auto auto;gap:12px;align-items:center}
+.db-par{font-size:12px;white-space:nowrap}
+@media (max-width:800px){.db-grid{grid-template-columns:1fr}.db-top li{grid-template-columns:22px 52px minmax(0,1fr) 60px}.db-top .db-trilho{display:none}.db-top img,.db-semcapa{width:52px}}

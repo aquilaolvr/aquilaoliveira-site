@@ -5,6 +5,7 @@ on:
     types: [worker-run]        # disparado pelo webhook e pelo admin (GITHUB_DISPATCH_TOKEN)
   schedule:
     - cron: "*/5 * * * *"      # a cada 5 min: pega o que ficou na fila (e faz o polling se FRAMEIO_POLL=true)
+    - cron: "17 9 * * *"       # 1x por dia (6h17 em Salvador): atualiza views/curtidas para o dashboard
   workflow_dispatch: {}
 
 permissions:
@@ -25,7 +26,7 @@ jobs:
           python-version: "3.12"
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - run: pip install -r worker/requirements.txt
-      - run: python -m worker once
+      - run: python -m worker ${{ (github.event.schedule == '17 9 * * *' || github.event.client_payload.reason == 'metricas') && 'metricas' || 'once' }}
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
