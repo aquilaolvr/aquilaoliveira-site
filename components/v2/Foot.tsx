@@ -1,11 +1,13 @@
 import { BehanceLogo, InstagramLogo, LinkedinLogo, WhatsappLogo, YoutubeLogo } from "@/components/v2/Icon";
 import FootPhotos from "@/components/v2/FootPhotos";
+import AbaSobre from "@/components/v2/AbaSobre";
 
 /** Contato + redes: fecha todas as páginas públicas. */
 export default function Foot({ imgs }: { imgs: string[] }) {
   return (
     <footer id="contato" className="v2-foot">
       <FootPhotos imgs={imgs} />
+      <AbaSobre />
       <p className="v2-mono v2-dim v2-foot-call">Vamos fazer algo juntos?</p>
       <a className="v2-giant v2-mail" href="mailto:contato@aquilaoliveira.com">contato@aquilaoliveira.com</a>
       <a className="v2-pill v2-pill-acc v2-whats" href="https://wa.me/5571986744015" target="_blank" rel="noopener"><WhatsappLogo aria-hidden /> WhatsApp</a>
