@@ -2,6 +2,7 @@ import { ArrowRight } from "@/components/v2/Icon";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Foot from "@/components/v2/Foot";
+import FaixaMarcas from "@/components/v2/FaixaMarcas";
 import ProjectBody, { embedOf } from "@/components/v2/ProjectBody";
 import type { Metadata } from "next";
 import JsonLd from "@/components/JsonLd";
@@ -63,6 +64,7 @@ export default async function Projeto({ params }: { params: Promise<{ slug: stri
         <span className="v2-p-title v2-ico">{next.title} <ArrowRight aria-hidden /></span>
       </Link>
 
+      <FaixaMarcas />
       <Foot imgs={setPhotos(all).map(x => x.img)} />
     </main>
   );

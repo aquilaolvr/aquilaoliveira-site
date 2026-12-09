@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import JsonLd from "@/components/JsonLd";
 import Foot from "@/components/v2/Foot";
+import FaixaMarcas from "@/components/v2/FaixaMarcas";
 import Gallery from "@/components/v2/Gallery";
 import Memories from "@/components/v2/Memories";
 import SectionHead from "@/components/v2/SectionHead";
@@ -63,6 +64,7 @@ export default async function Projetos() {
       </section>
       <Gallery items={items} main={MAIN_FILTERS} more={MORE_FILTERS} tags={tags} />
 
+      <FaixaMarcas />
       <Foot imgs={setPhotos(all).map(p => p.img)} />
     </main>
   );

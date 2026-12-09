@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Shell from "@/components/v2/Shell";
+import LogoWall from "@/components/v2/LogoWall";
+import { getMarcasSite } from "@/lib/marcas";
 import { kitNumbers, MIDIA_KIT as K, topPosts } from "@/lib/midia-kit";
 import T from "@/lib/texts.json";
 
@@ -11,7 +13,11 @@ export const metadata: Metadata = {
   alternates: { canonical: null },
 };
 
-export default function MidiaKit() {
+export const revalidate = 60;
+
+export default async function MidiaKit() {
+  const marcas = await getMarcasSite();
+  const logos = (t: string) => marcas.filter(m => m.tipo === t && m.logo).map(m => ({ nome: m.nome, logo_url: m.logo! }));
   const top = topPosts(6);
   const numbers = kitNumbers();
 
@@ -50,6 +56,8 @@ export default function MidiaKit() {
 
         <section className="mk-row">
           <h2 className="v2-mono">Marcas</h2>
+          {logos("agencia").length > 0 && <LogoWall logos={logos("agencia")} cor />}
+          {logos("marca").length > 0 && <LogoWall logos={logos("marca")} />}
           <p className="mk-names">{K.brands.join(" · ")}</p>
         </section>
         <section className="mk-row">

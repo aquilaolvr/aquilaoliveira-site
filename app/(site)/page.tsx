@@ -3,6 +3,7 @@ import JsonLd from "@/components/JsonLd";
 import FeaturedWarp from "@/components/v2/FeaturedWarp";
 import Hero from "@/components/v2/Hero";
 import Foot from "@/components/v2/Foot";
+import FaixaMarcas from "@/components/v2/FaixaMarcas";
 import { CARROSSEL, FESTIVAIS, HERO_MODE, HERO_SKIP, MAIN_REEL, homeProjects, setPhotos } from "@/lib/v2";
 import SectionHead from "@/components/v2/SectionHead";
 import { ArrowRight } from "@/components/v2/Icon";
@@ -55,6 +56,7 @@ export default async function Home() {
         </ul>
       </nav>
 
+      <FaixaMarcas />
       <Foot imgs={photos.map(p => p.img)} />
     </main>
   );
