@@ -23,7 +23,7 @@ export async function criarMarca(form: FormData) {
   refresh();
 }
 
-export async function salvarMarca(id: string, d: { nome: string; site: string; mostrar_no_site: boolean; ordem: string }): Promise<{ ok: true } | Falha> {
+export async function salvarMarca(id: string, d: { nome: string; site: string; mostrar_no_site: boolean; ordem: string; tipo?: string }): Promise<{ ok: true } | Falha> {
   await requireAdmin();
   if (!UUID.test(id)) return { ok: false, erro: "Marca inválida." };
   const nome = String(d.nome ?? "").trim().slice(0, 120);
@@ -32,6 +32,7 @@ export async function salvarMarca(id: string, d: { nome: string; site: string; m
   const { error } = await serviceClient().from("marcas").update({
     nome, site: dominio(d.site), mostrar_no_site: Boolean(d.mostrar_no_site),
     ordem: ordem && !isNaN(Number(ordem)) ? Math.trunc(Number(ordem)) : null,
+    ...(["marca", "agencia", "artista"].includes(String(d.tipo)) ? { tipo: d.tipo } : {}),
   }).eq("id", id);
   if (error) return { ok: false, erro: error.code === "23505" ? "Já existe uma marca com esse nome." : "Não consegui salvar." };
   refresh();

@@ -4,19 +4,19 @@ import { logoParaPng } from "@/lib/imagem";
 import { browserClient } from "@/lib/supabase/browser";
 import { aprovarLogo, buscarLogo, confirmarLogo, logoDoLink, pedirUploadLogo, salvarMarca } from "./actions";
 
-export type MarcaUI = { id: string; nome: string; site: string; logo_url: string; logo_status: string; mostrar_no_site: boolean; ordem: string; projetos: number };
+export type MarcaUI = { id: string; nome: string; site: string; logo_url: string; logo_status: string; mostrar_no_site: boolean; ordem: string; tipo: string; projetos: number };
 
 const STATUS: Record<string, [string, string]> = {
   pendente: ["sem logo", "b-falhou"], automatico: ["achado — aprovar?", "b-rascunho"], aprovado: ["aprovado", "b-publicado"],
 };
 
 export default function MarcaCard({ m }: { m: MarcaUI }) {
-  const [d, setD] = useState({ nome: m.nome, site: m.site, mostrar_no_site: m.mostrar_no_site, ordem: m.ordem });
+  const [d, setD] = useState({ nome: m.nome, site: m.site, mostrar_no_site: m.mostrar_no_site, ordem: m.ordem, tipo: m.tipo });
   const [logo, setLogo] = useState(m.logo_url);
   const [status, setStatus] = useState(m.logo_status);
   const [busy, setBusy] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
-  const mudou = d.nome !== m.nome || d.site !== m.site || d.mostrar_no_site !== m.mostrar_no_site || d.ordem !== m.ordem;
+  const mudou = d.nome !== m.nome || d.site !== m.site || d.mostrar_no_site !== m.mostrar_no_site || d.ordem !== m.ordem || d.tipo !== m.tipo;
 
   async function faz(nome: string, fn: () => Promise<void>) {
     setBusy(nome); setMsg(null);
@@ -77,6 +77,13 @@ export default function MarcaCard({ m }: { m: MarcaUI }) {
         <label>Site (para achar o logo)<input value={d.site} placeholder="ex.: globo.com" onChange={e => setD({ ...d, site: e.target.value })} /></label>
         <label>Ordem<input type="number" value={d.ordem} onChange={e => setD({ ...d, ordem: e.target.value })} /></label>
       </details>
+      <label className="mc-tipo">Tipo
+        <select value={d.tipo} onChange={e => setD({ ...d, tipo: e.target.value })}>
+          <option value="marca">Marca / instituição</option>
+          <option value="agencia">Agência / produtora</option>
+          <option value="artista">Artista</option>
+        </select>
+      </label>
       <label className="mc-check"><input type="checkbox" checked={d.mostrar_no_site} onChange={e => setD({ ...d, mostrar_no_site: e.target.checked })} /> Mostrar no site</label>
       {mudou && <button type="button" className="btn primary sm" disabled={!!busy} onClick={salvar}>Salvar</button>}
       {busy && <small className="mute">{busy}</small>}

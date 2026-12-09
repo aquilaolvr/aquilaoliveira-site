@@ -7,23 +7,23 @@ import MarcaCard, { type MarcaUI } from "./MarcaCard";
 
 export const dynamic = "force-dynamic";
 
-const FILTROS = [["", "Todas"], ["site", "No site"], ["pendente", "Sem logo"], ["automatico", "Para aprovar"], ["aprovado", "Aprovadas"]] as const;
+const FILTROS = [["", "Todas"], ["agencia", "Agências e produtoras"], ["site", "No site"], ["pendente", "Sem logo"], ["automatico", "Para aprovar"], ["aprovado", "Aprovadas"]] as const;
 
 export default async function Marcas({ searchParams }: { searchParams: Promise<{ f?: string }> }) {
   const { f } = await searchParams;
   const { email, isOwner } = await requireAdmin();
   const db = serviceClient();
   const [{ data, error }, { data: projs }] = await Promise.all([
-    db.from("marcas").select("id, nome, site, logo_url, logo_status, mostrar_no_site, ordem").order("mostrar_no_site", { ascending: false }).order("ordem", { ascending: true, nullsFirst: false }).order("nome"),
+    db.from("marcas").select("*").order("mostrar_no_site", { ascending: false }).order("ordem", { ascending: true, nullsFirst: false }).order("nome"),
     db.from("projects").select("marca_id").not("marca_id", "is", null),
   ]);
   const conta = new Map<string, number>();
   for (const p of projs ?? []) conta.set(p.marca_id as string, (conta.get(p.marca_id as string) ?? 0) + 1);
   const todas = (data ?? []).map(m => ({
     id: m.id, nome: m.nome, site: m.site ?? "", logo_url: m.logo_url ?? "", logo_status: m.logo_status,
-    mostrar_no_site: m.mostrar_no_site, ordem: m.ordem == null ? "" : String(m.ordem), projetos: conta.get(m.id) ?? 0,
+    mostrar_no_site: m.mostrar_no_site, ordem: m.ordem == null ? "" : String(m.ordem), tipo: m.tipo ?? "marca", projetos: conta.get(m.id) ?? 0,
   })) as MarcaUI[];
-  const lista = todas.filter(m => !f ? true : f === "site" ? m.mostrar_no_site : m.logo_status === f);
+  const lista = todas.filter(m => !f ? true : f === "site" ? m.mostrar_no_site : f === "agencia" ? m.tipo === "agencia" : m.logo_status === f);
   const noSite = todas.filter(m => m.mostrar_no_site && m.logo_status === "aprovado").length;
 
   return (

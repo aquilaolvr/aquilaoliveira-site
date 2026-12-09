@@ -240,3 +240,5 @@
 @media (max-width:800px){.db-grid{grid-template-columns:1fr}.db-top li{grid-template-columns:22px 52px minmax(0,1fr) 60px}.db-top .db-trilho{display:none}.db-top img,.db-semcapa{width:52px}}
 .mc-link{display:flex;gap:6px;margin-top:8px}
 .mc-link input{flex:1;min-width:0;font:inherit;font-size:12px;color:var(--fg);background:#121212;border:1px solid var(--line);border-radius:4px;padding:6px 8px}
+.mc-tipo{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute);margin-top:8px}
+.mc-tipo select{font:inherit;font-size:12px;color:var(--fg);background:#121212;border:1px solid var(--line);border-radius:4px;padding:5px 6px}

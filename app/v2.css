@@ -418,6 +418,9 @@ html,body{overflow-x:clip}
 .v2-logos.anim li{opacity:0;transform:scale(.55);transition:opacity .6s ease calc(var(--i) * 55ms),transform .7s cubic-bezier(.2,.9,.25,1.25) calc(var(--i) * 55ms)}
 .v2-logos.anim.in li{opacity:1;transform:none}
 @media (max-width:640px){ .v2-logos{grid-template-columns:repeat(3,1fr)} }
+.v2-logos.cor img{filter:none;opacity:1}
+.v2-logos-grupo{margin:4vh 0 0}
+.v2-logos-grupo .v2-logos{margin:18px 0 26px}
 
 /* =====================================================================
    DESIGN SYSTEM — peças que se repetem em todo o site
