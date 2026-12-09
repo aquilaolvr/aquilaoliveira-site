@@ -4,13 +4,14 @@ import Effects from "@/components/Effects";
 import WebVitals from "@/components/WebVitals";
 import { OG_IMAGE, SITE_DESC, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
+import { mediaSrc } from "@/lib/media";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: `${SITE_NAME} — Diretor Audiovisual`, template: `%s — ${SITE_NAME}` },
   description: SITE_DESC,
   alternates: { canonical: "/" },
-  icons: { icon: "/media/images/favicon.png" },
+  icons: { icon: mediaSrc("/media/images/favicon.png") },
   openGraph: {
     type: "website", locale: "pt_BR", siteName: SITE_NAME, url: "/",
     title: `${SITE_NAME} — Diretor Audiovisual`, description: SITE_DESC,

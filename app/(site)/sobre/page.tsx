@@ -16,6 +16,7 @@ import { getPublished } from "@/lib/projects";
 import { OG_IMAGE, personSchema } from "@/lib/site";
 import T from "@/lib/texts.json";
 import { HIGHLIGHTS, setPhotos } from "@/lib/v2";
+import { canOptimize, mediaSrc } from "@/lib/media";
 
 export const revalidate = 60;
 export const metadata: Metadata = {
@@ -26,7 +27,7 @@ export const metadata: Metadata = {
 };
 
 /** Fotos do portfólio 2026 (PDF) que entram na trajetória, antes das do Instagram. */
-const PORTFOLIO_2026 = ["/media/images/set/trajetoria-pb.webp", "/media/images/retrato-2026.webp", "/media/images/set/estudio-entrevista.webp", "/media/images/set/primeira-capital-oficina.webp"];
+const PORTFOLIO_2026 = ["/media/images/set/trajetoria-pb.webp", "/media/images/retrato-2026.webp", "/media/images/set/estudio-entrevista.webp", "/media/images/set/primeira-capital-oficina.webp"].map(s => mediaSrc(s));
 
 export default async function Sobre() {
   const photos = setPhotos(await getPublished(), await getFotosLivres());
@@ -51,7 +52,7 @@ export default async function Sobre() {
       {/* Retrato + quem é, em uma frase */}
       <section id="sobre" className="v2-section">
         <div className="v2-about v2-about-in">
-          <Image className="v2-about-img" src="/media/images/sobre-cadeira.webp" alt="Áquila Oliveira sentado em uma cadeira, em frente a uma estante de livros"
+          <Image className="v2-about-img" src={mediaSrc("/media/images/sobre-cadeira.webp")} alt="Áquila Oliveira sentado em uma cadeira, em frente a uma estante de livros"
             width={973} height={1600} preload sizes="(max-width: 820px) 100vw, 42vw" style={{ height: "auto" }} />
           <div className="v2-about-col">
             <p className="v2-lede v2-lede-xl">{T.aboutTxt}</p>
@@ -138,7 +139,7 @@ export default async function Sobre() {
           {topPosts(6).map(it => (
             <a key={it.img} href={K.instagram} target="_blank" rel="noopener">
               <Image src={it.img} alt="Áquila Oliveira em cena" width={558} height={558}
-                sizes="(max-width: 820px) 50vw, 33vw" unoptimized={!it.img.startsWith("/media/")} />
+                sizes="(max-width: 820px) 50vw, 33vw" unoptimized={!canOptimize(it.img)} />
               <span className="v2-mono v2-dim v2-ico"><Heart aria-hidden />{it.likes} curtidas{it.video ? " · vídeo" : ""}</span>
             </a>
           ))}

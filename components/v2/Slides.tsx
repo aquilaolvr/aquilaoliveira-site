@@ -1,6 +1,7 @@
 "use client";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { canOptimize } from "@/lib/media";
 
 /** Carrossel do Instagram (ou várias fotos de um trabalho) passando sozinho, como um GIF, com fusão suave. */
 export default function Slides({ imgs, every = 1800, run = true, alt = "", eager = true, sizes = "100vw" }: {
@@ -46,7 +47,7 @@ export default function Slides({ imgs, every = 1800, run = true, alt = "", eager
     <div ref={root} className="v2-slides">
       {list.map((src, k) => (
         <Image key={src} src={src} alt={k === 0 ? alt : ""} className={k === i ? "is-on" : ""}
-          fill sizes={sizes} loading={eager && k === 0 ? "eager" : "lazy"} unoptimized={!src.startsWith("/media/")} />
+          fill sizes={sizes} loading={eager && k === 0 ? "eager" : "lazy"} unoptimized={!canOptimize(src)} />
       ))}
     </div>
   );

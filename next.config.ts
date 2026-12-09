@@ -1,6 +1,12 @@
+import { existsSync } from "node:fs";
 import type { NextConfig } from "next";
 
 const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname : undefined;
+// Mídia no Cloudflare R2 (docs/GUIA-CLOUDFLARE-R2.md). O domínio fixo entra sempre; outro, se a variável apontar para ele.
+const mediaUrl = (process.env.NEXT_PUBLIC_MEDIA_URL || "").replace(/\/$/, "");
+const mediaHosts = [...new Set(["media.aquilaoliveira.com", ...(mediaUrl ? [new URL(mediaUrl).hostname] : [])])];
+// Depois da migração, quando public/media sai do repositório, endereços antigos /media/… redirecionam para o R2.
+const redirectLocalMedia = !!mediaUrl && !existsSync("public/media");
 
 const config: NextConfig = {
   poweredByHeader: false,
@@ -29,11 +35,19 @@ const config: NextConfig = {
       { source: "/v2/:path*", destination: "/:path*", permanent: true },
       // a página "Trabalhos" virou "Projetos"
       { source: "/trabalhos", destination: "/projetos", permanent: true },
+      ...(redirectLocalMedia ? [{ source: "/media/:path*", destination: `${mediaUrl}/site/:path*`, permanent: true }] : []),
     ];
   },
   images: {
     formats: ["image/avif", "image/webp"],
-    remotePatterns: supabaseHost ? [{ protocol: "https", hostname: supabaseHost }] : [],
+    remotePatterns: [
+      ...mediaHosts.map(hostname => ({ protocol: "https" as const, hostname })),
+      ...(supabaseHost ? [{ protocol: "https" as const, hostname: supabaseHost }] : []),
+    ],
+    // 75 = padrão; 85 = imagens de tela cheia (capa do projeto, abertura). O Next 16 só aceita as qualidades listadas.
+    qualities: [75, 85],
+    // os arquivos de mídia nunca mudam de nome (data/hora ou sorteio no nome): a versão otimizada vale por 1 ano
+    minimumCacheTTL: 31536000,
   },
 };
 export default config;

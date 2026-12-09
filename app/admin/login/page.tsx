@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { browserClient } from "@/lib/supabase/browser";
 import { criarAcesso } from "./actions";
+import { mediaSrc } from "@/lib/media";
 
 const CLIPS = ["olodum", "festival-de-verao", "afropunk-brasil", "festival-de-verao-uniftc", "salesiano"];
 
@@ -132,7 +133,7 @@ export default function Page() {
     <main className="op">
       <aside className="op-visual" aria-hidden>
         {CLIPS.map((c, n) => (
-          <video key={c} className={n === i ? "on" : ""} src={`/media/video/${c}.mp4`} muted loop playsInline autoPlay preload={n === i ? "auto" : "none"} />
+          <video key={c} className={n === i ? "on" : ""} src={mediaSrc(`/media/video/${c}.mp4`)} muted loop playsInline autoPlay preload={n === i ? "auto" : "none"} />
         ))}
         <div className="op-visual-txt">
           <span className="cap">Portfólio · painel interno</span>

@@ -12,7 +12,7 @@ export const SOCIAL = [
 
 /** Imagem para WhatsApp/redes: usa o JPG irmão do WebP (WebP não é aceito em todo lugar). */
 export const ogImageFor = (url: string | null | undefined) =>
-  !url ? OG_IMAGE : /^\/media\/|\/storage\/v1\/object\/public\//.test(url) ? url.replace(/\.webp$/, ".jpg") : url;
+  !url ? OG_IMAGE : /^\/media\/|^https:\/\/media\.aquilaoliveira\.com\/|\/storage\/v1\/object\/public\//.test(url) ? url.replace(/\.webp$/, ".jpg") : url;
 
 export const personSchema = {
   "@type": "Person",

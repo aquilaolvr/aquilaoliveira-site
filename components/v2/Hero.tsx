@@ -4,6 +4,7 @@ import { ArrowRight, SpeakerSimpleHigh, SpeakerSimpleSlash } from "./Icon";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { useVertical } from "@/lib/useVertical";
+import { canOptimize } from "@/lib/media";
 
 export type HeroClip = { src: string; poster?: string; label?: string };
 
@@ -117,7 +118,8 @@ function HeroPlayer({ clips, ready, center }: { clips: HeroClip[]; ready: boolea
           fill
           preload
           sizes="100vw"
-          unoptimized={!firstPoster.startsWith("/media/")}
+          quality={85}
+          unoptimized={!canOptimize(firstPoster)}
           className="v2-hero2-poster"
         />
       )}

@@ -412,6 +412,8 @@ function loadImage(src: string, done: () => void): HTMLImageElement {
   if (!img) {
     img = new Image();
     img.decoding = "async";
+    // de outro domínio (R2): pede com CORS, senão o canvas fica "contaminado" e a textura WebGL falha
+    if (/^https?:/.test(src)) img.crossOrigin = "anonymous";
     img.src = src;
     IMAGES.set(src, img);
   }
@@ -1236,6 +1238,7 @@ export function WarpCarousel({
       v.playsInline = true;
       v.preload = "auto";
       v.setAttribute("muted", "");
+      if (/^https?:/.test(src)) v.crossOrigin = "anonymous";
       v.src = src;
       videos.set(src, v);
       return v;

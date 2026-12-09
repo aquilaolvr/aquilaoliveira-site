@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { hasSupabase } from "./env";
+import { mediaSrc } from "./media";
 import { publicClient } from "./supabase/server";
 import type { FotoLivre } from "./v2";
 
@@ -9,5 +10,5 @@ export const getFotosLivres = cache(async (): Promise<FotoLivre[]> => {
   const { data, error } = await publicClient().from("fotos").select("url, legenda, ordem, criado_em")
     .order("ordem", { ascending: true, nullsFirst: false }).order("criado_em", { ascending: false }).limit(60);
   if (error) return [];
-  return (data ?? []).map(f => ({ url: String(f.url), legenda: f.legenda ?? null }));
+  return (data ?? []).map(f => ({ url: mediaSrc(String(f.url)), legenda: f.legenda ?? null }));
 });

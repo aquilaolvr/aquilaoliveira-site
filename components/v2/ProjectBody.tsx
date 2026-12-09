@@ -4,6 +4,7 @@ import Link from "next/link";
 import { CATS, METRICS, SUBS, vimeoId, youtubeId } from "@/lib/content";
 import type { Project } from "@/lib/types";
 import { fmtViews } from "@/lib/v2";
+import { canOptimize } from "@/lib/media";
 
 /** Player embutido (YouTube/Vimeo) ou arquivo de vídeo hospedado. */
 export function embedOf(p: Pick<Project, "video_url">) {
@@ -38,8 +39,8 @@ export default function ProjectBody({ p }: { p: Project }) {
         ) : (
         <div className="v2-media">
           {p.cover_url && (
-            <Image src={p.cover_url} alt={clip ? "" : (p.title ?? "")} fill preload sizes="100vw"
-              unoptimized={!p.cover_url.startsWith("/media/")} />
+            <Image src={p.cover_url} alt={clip ? "" : (p.title ?? "")} fill preload sizes="100vw" quality={85}
+              unoptimized={!canOptimize(p.cover_url)} />
           )}
           {clip && (
             <video muted loop playsInline autoPlay preload="metadata">
@@ -72,7 +73,7 @@ export default function ProjectBody({ p }: { p: Project }) {
           <div className="v2-stills">{p.stills.map((s, idx) => (
             <Image key={s} src={s} alt={`${p.title} — imagem`} width={1280} height={720}
               sizes={idx === 0 && p.stills.length % 2 === 1 ? "100vw" : "(max-width: 820px) 100vw, 50vw"}
-              unoptimized={!s.startsWith("/media/")} style={{ height: "auto" }} />
+              quality={85} unoptimized={!canOptimize(s)} style={{ height: "auto" }} />
           ))}</div>
         )}
         {!embed && !hosted && p.stills.length === 0 && <p className="v2-mono v2-dim">Vídeo e imagens em breve.</p>}
