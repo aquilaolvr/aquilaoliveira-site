@@ -9,6 +9,7 @@ import { browserClient } from "@/lib/supabase/browser";
 import { slugify, sugerirTitulo } from "@/lib/titulo";
 import { saveProject } from "../../actions";
 import { confirmarUpload, imagemDoVideo, pedirUpload, slugExiste } from "./media-actions";
+import QuadroDoVideo from "./QuadroDoVideo";
 
 export type EditorProject = {
   id: string; status: string; slug: string; title: string; number: string; year: string; client: string;
@@ -123,6 +124,15 @@ export default function Editor({ p }: { p: EditorProject }) {
     setCover(await enviar("capa", blob, ext));
     setMsg({ tipo: "ok", texto: "Capa criada a partir do vídeo. Clique em Salvar rascunho para guardar." });
   });
+  const capaDoQuadro = (b: Blob) => tarefa("Criando a capa do quadro…", async () => {
+    const { blob, ext } = await imagemParaWebp(b, 1600);
+    setCover(await enviar("capa", blob, ext));
+    setMsg({ tipo: "ok", texto: "Capa criada com o quadro escolhido. Clique em Salvar rascunho para guardar." });
+  });
+  const fontesQuadro = [
+    ...(clip ? [{ nome: "Clipe do projeto", url: clip }] : []),
+    ...(/\.(mp4|webm|mov|m4v)(\?|$)/i.test(video.trim()) ? [{ nome: "Vídeo do link", url: video.trim() }] : []),
+  ];
   const subirClipe = (f: File | undefined) => f && tarefa("Enviando o clipe…", async () => {
     if (f.type !== "video/mp4" && !/\.mp4$/i.test(f.name)) throw new Error("O clipe precisa ser um arquivo .mp4.");
     if (f.size > 1048576) throw new Error(`Este arquivo tem ${(f.size / 1048576).toFixed(1)} MB e o máximo é 1 MB. Reduza para até 5 segundos (640×360) e envie de novo — clipe grande deixa o site lento.`);
@@ -211,6 +221,10 @@ export default function Editor({ p }: { p: EditorProject }) {
               {cover && <button type="button" className="btn ghost" onClick={() => { setCover(""); setDirty(true); }}>Remover</button>}
             </div>
             <small className="mute">A imagem é convertida para webp e reduzida para no máximo 1600 px automaticamente.</small>
+            <details className="ed-quadro-box">
+              <summary>Capa de um momento do vídeo</summary>
+              <QuadroDoVideo fontes={fontesQuadro} onQuadro={capaDoQuadro} ocupado={ocupado} />
+            </details>
           </div>
 
           <div className="ed-sub">

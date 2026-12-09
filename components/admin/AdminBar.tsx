@@ -6,7 +6,9 @@ export default function AdminBar({ email, isOwner }: { email: string; isOwner?: 
     <div className="adm-bar">
       <Link href="/admin" className="adm-bar-brand"><span className="op-dot" /> Painel</Link>
       <nav>
+        <Link href="/admin/dashboard">Dashboard</Link>
         <Link href="/admin">Projetos</Link>
+        <Link href="/admin/fotos">Fotos</Link>
         <Link href="/admin/marcas">Marcas</Link>
         <Link href="/admin/higienizacao">Higienizar</Link>
         {isOwner && <Link href="/admin/operadores">Operadores</Link>}

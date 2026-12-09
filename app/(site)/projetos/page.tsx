@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import JsonLd from "@/components/JsonLd";
 import Foot from "@/components/v2/Foot";
+import { getFotosLivres } from "@/lib/fotos";
+import FaixaMarcas from "@/components/v2/FaixaMarcas";
 import Gallery from "@/components/v2/Gallery";
 import Memories from "@/components/v2/Memories";
 import SectionHead from "@/components/v2/SectionHead";
@@ -52,7 +54,6 @@ export default async function Projetos() {
       </section>
       <Gallery items={items} main={MAIN_FILTERS} more={MORE_FILTERS} tags={tags} />
 
-
       {/* Selecionados: vídeo tocando, menor e centralizado, com a descrição ao lado (em pé no celular quando há prévia vertical) */}
       <section className="v2-section">
         <SectionHead n="03" label="Selecionados" aside="Em vídeo" />
@@ -64,7 +65,8 @@ export default async function Projetos() {
         }))} />
       </section>
 
-      <Foot imgs={setPhotos(all).map(p => p.img)} />
+      <FaixaMarcas />
+      <Foot imgs={setPhotos(all, await getFotosLivres()).map(p => p.img)} />
     </main>
   );
 }

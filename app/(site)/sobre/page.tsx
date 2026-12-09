@@ -3,9 +3,10 @@ import { ArrowUpRight, Heart, InstagramLogo } from "@/components/v2/Icon";
 import type { Metadata } from "next";
 import Image from "next/image";
 import LogoWall from "@/components/v2/LogoWall";
-import { getLogos } from "@/lib/marcas";
+import { getMarcasSite } from "@/lib/marcas";
 import JsonLd from "@/components/JsonLd";
 import Foot from "@/components/v2/Foot";
+import { getFotosLivres } from "@/lib/fotos";
 import PhotoBand from "@/components/v2/PhotoBand";
 import PhotoWall from "@/components/v2/PhotoWall";
 import Slides from "@/components/v2/Slides";
@@ -28,8 +29,14 @@ export const metadata: Metadata = {
 const PORTFOLIO_2026 = ["/media/images/set/trajetoria-pb.webp", "/media/images/retrato-2026.webp", "/media/images/set/estudio-entrevista.webp", "/media/images/set/primeira-capital-oficina.webp"];
 
 export default async function Sobre() {
-  const photos = setPhotos(await getPublished());
-  const logos = await getLogos();
+  const photos = setPhotos(await getPublished(), await getFotosLivres());
+  const marcas = await getMarcasSite();
+  const grupo = (t: string) => marcas.filter(m => m.tipo === t);
+  const agencias = grupo("agencia");
+  // marcas: do banco; enquanto o banco não tiver nenhuma, usa a lista do mídia kit
+  const marcasSite = grupo("marca").length ? grupo("marca") : K.brands.map(nome => ({ nome, logo: null as string | null, tipo: "marca" as const }));
+  const logosDe = (l: typeof marcas) => l.filter(m => m.logo).map(m => ({ nome: m.nome, logo_url: m.logo! }));
+  const nomesSem = (l: typeof marcas) => l.filter(m => !m.logo).map(m => m.nome);
   const kit = K.sections.flatMap(s => s.items.map(i => i.img)).filter((x, i, a) => a.indexOf(x) === i);
   const bastidores = K.sections.find(s => s.title === "Bastidores")!.items.map(i => i.img);
   const trajetoria = K.sections.find(s => s.title === "Trajetória")!.items.map(i => i.img);
@@ -64,13 +71,22 @@ export default async function Sobre() {
         </div>
       </section>
 
-      {/* 05 Com quem já trabalhei: marcas e artistas */}
+      {/* 05 Com quem já trabalhei: agências e produtoras, marcas e instituições, artistas */}
       <section className="v2-section">
-        <SectionHead n="05" label="Com quem já trabalhei" aside="Marcas e artistas" />
-        {logos.length > 0 && <LogoWall logos={logos} />}
+        <SectionHead n="05" label="Com quem já trabalhei" aside="Agências, marcas e artistas" />
         <div className="v2-names">
-          <p className="v2-mono v2-dim">Marcas e instituições</p>
-          <ul className="v2-clients-list">{K.brands.map(c => <li key={c}>{c}</li>)}</ul>
+          {agencias.length > 0 && (
+            <div className="v2-logos-grupo">
+              <p className="v2-mono v2-dim">Agências e produtoras</p>
+              {logosDe(agencias).length > 0 && <LogoWall logos={logosDe(agencias)} cor />}
+              {nomesSem(agencias).length > 0 && <ul className="v2-clients-list">{nomesSem(agencias).map(c => <li key={c}>{c}</li>)}</ul>}
+            </div>
+          )}
+          <div className="v2-logos-grupo">
+            <p className="v2-mono v2-dim">Marcas e instituições</p>
+            {logosDe(marcasSite).length > 0 && <LogoWall logos={logosDe(marcasSite)} />}
+            {nomesSem(marcasSite).length > 0 && <ul className="v2-clients-list">{nomesSem(marcasSite).map(c => <li key={c}>{c}</li>)}</ul>}
+          </div>
           <p className="v2-mono v2-dim">Artistas</p>
           <ul className="v2-clients-list">{K.artists.map(c => <li key={c}>{c}</li>)}</ul>
         </div>

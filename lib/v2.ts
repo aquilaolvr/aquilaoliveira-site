@@ -78,15 +78,27 @@ const EXTRA = [
 
 export type V2Photo = { img: string; href: string; label: string; cta: string };
 
-/** Liga cada foto ao trabalho; se o trabalho ainda não está publicado, a foto leva à galeria. */
-export function setPhotos(published: Project[]): V2Photo[] {
+export type FotoLivre = { url: string; legenda: string | null };
+
+/**
+ * Fotos da galeria. Regra: primeiro as fotos internas (stills) dos projetos publicados, até 2 por projeto,
+ * cada uma levando ao seu projeto; depois as fotos livres (painel → Fotos); por fim as fotos de bastidor fixas.
+ */
+export function setPhotos(published: Project[], livres: FotoLivre[] = []): V2Photo[] {
   const bySlug = new Map(published.map(p => [p.slug, p]));
+  const out: V2Photo[] = [];
+  const visto = new Set<string>();
+  const add = (f: V2Photo) => { if (f.img && !visto.has(f.img)) { visto.add(f.img); out.push(f); } };
+  for (const p of published) for (const img of (p.stills ?? []).slice(0, 2))
+    add({ img, href: `/projeto/${p.slug}`, label: p.title ?? "", cta: "Ver projeto" });
+  for (const f of livres) add({ img: f.url, href: "/projetos", label: f.legenda || "Bastidores", cta: "Ver projetos" });
   const set = (content.set as { img: string; to: string; label?: string }[]).concat(EXTRA);
-  return set.map(s => {
+  for (const s of set) {
     const p = bySlug.get(s.to);
-    if (p) return { img: s.img, href: `/projeto/${p.slug}`, label: s.label ?? p.title ?? "", cta: "Ver projeto" };
-    return { img: s.img, href: "/projetos", label: s.label ?? "Bastidores", cta: "Ver projetos" };
-  });
+    add(p ? { img: s.img, href: `/projeto/${p.slug}`, label: s.label ?? p.title ?? "", cta: "Ver projeto" }
+      : { img: s.img, href: "/projetos", label: s.label ?? "Bastidores", cta: "Ver projetos" });
+  }
+  return out.slice(0, 48);
 }
 
 /** 1234567 → "1,2 mi"; 45300 → "45,3 mil"; 812 → "812". */

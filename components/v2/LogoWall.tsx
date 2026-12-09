@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import type { LogoMarca } from "@/lib/marcas";
 
 /** Faixa de logos: brancos, ganham cor no mouse e surgem crescendo, um depois do outro, ao entrar na tela. */
-export default function LogoWall({ logos }: { logos: LogoMarca[] }) {
+export default function LogoWall({ logos, cor = false }: { logos: LogoMarca[]; cor?: boolean }) {
   const ref = useRef<HTMLUListElement>(null);
   const [anim, setAnim] = useState(false);   // sem JavaScript os logos aparecem direto
   const [dentro, setDentro] = useState(false);
@@ -16,7 +16,7 @@ export default function LogoWall({ logos }: { logos: LogoMarca[] }) {
     return () => io.disconnect();
   }, []);
   return (
-    <ul ref={ref} className={`v2-logos${anim ? " anim" : ""}${dentro ? " in" : ""}`}>
+    <ul ref={ref} className={`v2-logos${cor ? " cor" : ""}${anim ? " anim" : ""}${dentro ? " in" : ""}`}>
       {logos.map((m, i) => (
         <li key={m.nome} style={{ "--i": i } as React.CSSProperties}>
           {/* eslint-disable-next-line @next/next/no-img-element */}

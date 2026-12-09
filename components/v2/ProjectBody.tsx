@@ -28,6 +28,14 @@ export default function ProjectBody({ p }: { p: Project }) {
       </section>
 
       <section className="v2-p-hero">
+        {(embed || hosted) ? (
+          // o próprio vídeo já entra no topo (começa sem som; o player tem o botão de som)
+          <div className="v2-embed v2-p-player">
+            {embed && <iframe src={`${embed}${embed.includes("?") ? "&" : "?"}autoplay=1&mute=1&muted=1&playsinline=1`} title={p.title ?? ""}
+              allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen />}
+            {hosted && <video src={hosted} controls autoPlay muted playsInline preload="metadata" poster={p.cover_url ?? undefined} />}
+          </div>
+        ) : (
         <div className="v2-media">
           {p.cover_url && (
             <Image src={p.cover_url} alt={clip ? "" : (p.title ?? "")} fill preload sizes="100vw"
@@ -41,6 +49,8 @@ export default function ProjectBody({ p }: { p: Project }) {
           )}
           {views && <span className="v2-views v2-mono v2-ico"><Play weight="fill" aria-hidden />{views} views</span>}
         </div>
+        )}
+        {(embed || hosted) && views && <p className="v2-views-line v2-mono v2-dim v2-ico"><Play weight="fill" aria-hidden />{views} views</p>}
       </section>
 
       <section className="v2-ficha">
@@ -58,8 +68,6 @@ export default function ProjectBody({ p }: { p: Project }) {
             {p.ficha_tecnica.split("\n").filter(Boolean).map((l, i) => <p key={i}>{l}</p>)}
           </div>
         )}
-        {embed && <div className="v2-embed"><iframe src={embed} title={p.title ?? ""} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen loading="lazy" /></div>}
-        {hosted && <div className="v2-embed"><video src={hosted} controls playsInline preload="none" poster={p.cover_url ?? undefined} /></div>}
         {p.stills.length > 0 && (
           <div className="v2-stills">{p.stills.map((s, idx) => (
             <Image key={s} src={s} alt={`${p.title} — imagem`} width={1280} height={720}

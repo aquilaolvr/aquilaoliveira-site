@@ -23,7 +23,7 @@ export async function criarMarca(form: FormData) {
   refresh();
 }
 
-export async function salvarMarca(id: string, d: { nome: string; site: string; mostrar_no_site: boolean; ordem: string }): Promise<{ ok: true } | Falha> {
+export async function salvarMarca(id: string, d: { nome: string; site: string; mostrar_no_site: boolean; ordem: string; tipo?: string }): Promise<{ ok: true } | Falha> {
   await requireAdmin();
   if (!UUID.test(id)) return { ok: false, erro: "Marca inválida." };
   const nome = String(d.nome ?? "").trim().slice(0, 120);
@@ -32,6 +32,7 @@ export async function salvarMarca(id: string, d: { nome: string; site: string; m
   const { error } = await serviceClient().from("marcas").update({
     nome, site: dominio(d.site), mostrar_no_site: Boolean(d.mostrar_no_site),
     ordem: ordem && !isNaN(Number(ordem)) ? Math.trunc(Number(ordem)) : null,
+    ...(["marca", "agencia", "artista"].includes(String(d.tipo)) ? { tipo: d.tipo } : {}),
   }).eq("id", id);
   if (error) return { ok: false, erro: error.code === "23505" ? "Já existe uma marca com esse nome." : "Não consegui salvar." };
   refresh();
@@ -124,6 +125,39 @@ export async function buscarLogo(id: string): Promise<{ ok: true; dataUrl: strin
   return { ok: false, erro: process.env.BRANDFETCH_API_KEY || !m.site
     ? "Não achei o logo automaticamente. Confira o site da marca ou suba o PNG."
     : "Não achei na Wikimedia. Para buscar pelo site, falta a chave BRANDFETCH_API_KEY na Netlify — ou suba o PNG." };
+}
+
+/** Host que não pode ser acessado pelo servidor (rede interna, IP direto). */
+function hostProibido(h: string): boolean {
+  const x = h.toLowerCase().replace(/^\[|\]$/g, "");
+  return !x.includes(".") || /^[\d.]+$/.test(x) || x.includes(":") || /(^|\.)(localhost|local|internal|lan|home|arpa)$/.test(x);
+}
+
+/** "Colar link": baixa a imagem do endereço que você colou (só imagem, só https, até 5 MB). */
+export async function logoDoLink(id: string, link: string): Promise<{ ok: true; dataUrl: string } | Falha> {
+  await requireAdmin();
+  if (!UUID.test(id)) return { ok: false, erro: "Marca inválida." };
+  let u: URL;
+  try { u = new URL(String(link ?? "").trim()); } catch { return { ok: false, erro: "Link inválido." }; }
+  for (let i = 0; i < 4; i++) {
+    if (u.protocol !== "https:" || hostProibido(u.hostname)) return { ok: false, erro: "Use um link https de um site público." };
+    const r = await fetch(u, { redirect: "manual", signal: AbortSignal.timeout(10000), headers: { "User-Agent": UA, Accept: "image/*" } }).catch(() => null);
+    if (!r) return { ok: false, erro: "O site não respondeu." };
+    if (r.status >= 300 && r.status < 400 && r.headers.get("location")) {   // segue o redirecionamento conferindo o destino
+      try { u = new URL(r.headers.get("location")!, u); } catch { return { ok: false, erro: "Redirecionamento inválido." }; }
+      continue;
+    }
+    if (!r.ok) return { ok: false, erro: `O site recusou (${r.status}).` };
+    const tipo = (r.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
+    if (!/^image\/(png|svg\+xml|jpeg|webp|gif)$/.test(tipo))
+      return { ok: false, erro: "Esse link não é de uma imagem. No logo, clique com o botão direito → “Copiar endereço da imagem” e cole aqui." };
+    const tam = Number(r.headers.get("content-length") ?? 0);
+    if (tam > 5 * 1048576) return { ok: false, erro: "Imagem maior que 5 MB." };
+    const b = Buffer.from(await r.arrayBuffer());
+    if (!b.length || b.length > 5 * 1048576) return { ok: false, erro: "Imagem vazia ou maior que 5 MB." };
+    return { ok: true, dataUrl: `data:${tipo};base64,${b.toString("base64")}` };
+  }
+  return { ok: false, erro: "Redirecionamentos demais." };
 }
 
 /** Upload do logo (PNG já recortado no navegador): o servidor cria o endereço, o navegador só recebe um token de uso único. */
