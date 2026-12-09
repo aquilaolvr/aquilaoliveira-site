@@ -46,9 +46,16 @@ export default async function Projetos() {
 
       <Memories items={memories} />
 
+      {/* Acervo completo logo após a abertura: filtros no topo, depois a grade */}
+      <section id="projetos" className="v2-section v2-archive-head">
+        <SectionHead n="02" label="Acervo completo" aside={`2014 — 2026 · ${all.length} obras`} />
+      </section>
+      <Gallery items={items} main={MAIN_FILTERS} more={MORE_FILTERS} tags={tags} />
+
+
       {/* Selecionados: vídeo tocando, menor e centralizado, com a descrição ao lado (em pé no celular quando há prévia vertical) */}
-      <section id="projetos" className="v2-section">
-        <SectionHead n="02" label="Projetos" aside="Selecionados" />
+      <section className="v2-section">
+        <SectionHead n="03" label="Selecionados" aside="Em vídeo" />
         <ZeroList items={featured.map(p => ({
           slug: p.slug, title: p.title ?? "", client: p.client ?? "",
           line: p.role ?? "", desc: short(p.description),
@@ -56,12 +63,6 @@ export default async function Projetos() {
           stills: p.stills, views: fmtViews(p.results?.views),
         }))} />
       </section>
-
-      {/* Acervo completo, com filtros */}
-      <section className="v2-section v2-archive-head">
-        <SectionHead n="—" label="Acervo completo" aside={`2014 — 2026 · ${all.length} obras`} />
-      </section>
-      <Gallery items={items} main={MAIN_FILTERS} more={MORE_FILTERS} tags={tags} />
 
       <Foot imgs={setPhotos(all).map(p => p.img)} />
     </main>
