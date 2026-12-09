@@ -1,4 +1,5 @@
 "use client";
+import { ArrowRight } from "./Icon";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
@@ -51,7 +52,7 @@ export default function Reel({ clips }: { clips: Clip[] }) {
       ))}
       <div className="v2-over">
         <span className="v2-mono">Reel · {String(i + 1).padStart(2, "0")}/{String(clips.length).padStart(2, "0")} · {c.client}</span>
-        <Link href={`/projeto/${c.slug}`}><strong>{c.title} →</strong></Link>
+        <Link href={`/projeto/${c.slug}`}><strong className="v2-ico">{c.title} <ArrowRight aria-hidden /></strong></Link>
       </div>
       <div className="v2-reel-dots" role="tablist" aria-label="Trechos do reel">
         {clips.map((clip, k) => (

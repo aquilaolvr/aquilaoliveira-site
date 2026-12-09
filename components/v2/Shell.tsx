@@ -8,7 +8,7 @@ import "@/app/v2.css";
 const sans = Inter_Tight({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--v2-sans", display: "swap" });
 const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["400"], variable: "--v2-mono", display: "swap" });
 
-/** Moldura das páginas no visual novo (início e trabalhos): barra, rádio e fontes. */
+/** Moldura das páginas no visual novo (início, projetos e sobre): barra, rádio e fontes. */
 /** bare: só fontes e estilos, sem barra nem rádio (ex.: mídia kit). */
 export default function Shell({ children, bare = false }: { children: React.ReactNode; bare?: boolean }) {
   return (

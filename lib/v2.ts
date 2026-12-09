@@ -6,26 +6,99 @@ import type { Project } from "./types";
  * Quando o editor entregar, salve em public/media/video/reel-principal.mp4 (e o poster em
  * public/media/images/reel-principal.webp) e mude `ready` para true. Enquanto isso, a home passa pelos clipes atuais.
  */
+/**
+ * Abertura da home. Troque aqui para testar:
+ *  - "centro": clipes curtos em tela cheia, ÁQUILA pequeno no meio e um botão para os trabalhos;
+ *  - "preta": tela preta só com a frase do topo e o nome ÁQUILA;
+ *  - "video": clipes ao fundo, nome grande embaixo, legenda e botão de som.
+ */
+export const HERO_MODE: "centro" | "preta" | "video" = "centro";
+
 export const MAIN_REEL = { ready: false, src: "/media/video/reel-principal.mp4", poster: "/media/images/reel-principal.webp" };
+
+/** Prévias com letreiro gravado na imagem e sem fonte para um corte limpo: ficam fora da abertura (continuam na lista e em /projetos). */
+export const HERO_SKIP = ["festa-literaria-negra-e-indigena", "festival-de-verao-uniftc"];
+
+/**
+ * Festivais: na página inicial ficam só no carrossel colorido (Destaques), com o VT de divulgação original,
+ * letreiro e tudo. Fora da abertura e da lista de projetos da home (continuam em /projetos).
+ */
+export const FESTIVAIS = [
+  "afropunk-experience-2026", "afropunk-brasil", "afropunk-2026", "afropunk-brasil-direcao-de-conteudo",
+  "festival-de-verao", "festival-de-verao-uniftc", "festa-literaria-negra-e-indigena",
+];
+/**
+ * Carrossel colorido da home (Destaques): só vídeo em movimento — animação, festival, VT com letreiro.
+ * Cada cartão leva ao projeto (`slug`). Foto parada não entra aqui: vai para o carrossel de fotos (No set).
+ * Para trocar, mude a lista: o vídeo fica em public/media/video e a capa (para o celular) em public/media/images/projetos.
+ */
+export type CarrosselItem = { slug: string; title: string; client: string; role: string; year: string; video: string; cover: string };
+const VT = (n: string) => ({ video: `/media/video/${n}.mp4`, cover: `/media/images/projetos/${n}.webp` });
+export const CARROSSEL: CarrosselItem[] = [
+  { slug: "afropunk-experience-2026", title: "AFROPUNK Experience Rio", client: "AFROPUNK · IDW", role: "VT de divulgação", year: "2026", ...VT("vt-afropunk-rio") },
+  { slug: "festival-de-verao", title: "Festival de Verão — Ivete Sangalo", client: "Gamboa / Bahia Eventos", role: "VT clipão para TV", year: "2025", ...VT("vt-fv25-ivete") },
+  { slug: "afropunk-brasil", title: "AFROPUNK Brasil", client: "AFROPUNK · Salvador", role: "Animação gráfica de pré-divulgação", year: "", ...VT("vt-afropunk-brasil-2025") },
+  { slug: "festival-de-verao", title: "Festival de Verão — Clipão", client: "Gamboa / Bahia Eventos", role: "Animação gráfica para TV", year: "2023", ...VT("vt-fv23-clipao") },
+  { slug: "afropunk-experience-2026", title: "AFROPUNK Experience Recife", client: "AFROPUNK · IDW", role: "VT de divulgação", year: "2026", ...VT("vt-afropunk-recife") },
+  { slug: "festival-de-verao", title: "Festival de Verão — Léo Santana", client: "Gamboa / Bahia Eventos", role: "VT clipão para TV", year: "2025", ...VT("vt-fv25-leo") },
+  { slug: "festival-de-verao", title: "Festival de Verão — Abertura", client: "Gamboa / Bahia Eventos", role: "Abertura de campanha (9:16)", year: "2025",
+    video: "/media/video/festival-de-verao-v.mp4", cover: "/media/images/projetos/03-01-frame-hd.webp" },
+  { slug: "festival-de-verao-uniftc", title: "Festival de Verão · UniFTC", client: "UniFTC", role: "Cobertura com entrega no mesmo dia", year: "2023",
+    video: "/media/video/festival-de-verao-uniftc.mp4", cover: "/media/images/projetos/03-05-frame.webp" },
+];
+
+/** Trabalhos que não aparecem na página inicial (continuam em /projetos). */
+export const HOME_HIDE = ["hiperideal", "salesiano"];
+
+/**
+ * Ordem da página inicial: o que está aqui vem primeiro (VTs atuais e com movimento), o resto segue a ordem do portfólio.
+ * Padrão de formato:
+ *  - tela em pé (celular): prévias verticais primeiro, sem cortar a imagem;
+ *  - tela deitada (computador): só material horizontal (YouTube, VTs). Trabalho vertical de origem aparece só no carrossel.
+ */
+export const HOME_ORDER = [
+  "afropunk-experience-2026", "afropunk-brasil", "festival-de-verao", "alfao-pedrvso-bem-quisto", "alfao-rv",
+  "o-encontro-2026", "olodum", "sesi-escola-de-herois-2026", "cortejo-da-independencia-2026", "mosaico-baiano",
+];
+
+/** Projetos da página inicial: sem os escondidos e na ordem de HOME_ORDER. */
+export function homeProjects(all: Project[]): Project[] {
+  const rank = (p: Project) => { const k = HOME_ORDER.indexOf(p.slug); return k < 0 ? HOME_ORDER.length : k; };
+  return all.filter(p => !HOME_HIDE.includes(p.slug))
+    .map((p, n) => ({ p, n })).sort((a, b) => rank(a.p) - rank(b.p) || a.n - b.n).map(x => x.p);
+}
 
 /** Fotos de bastidor e o trabalho de cada uma (lib/site-content.json → set, mais as fotos de palco). */
 const EXTRA = [
   { img: "/media/images/hero-home.webp", to: "sobre", label: "Áquila Oliveira" },
   { img: "/media/images/palco2.webp", to: "afropunk-2026" },
   { img: "/media/images/afropunk1.webp", to: "afropunk-2026" },
+  { img: "/media/images/projetos/03-04-palco.webp", to: "afropunk-2026" },
 ];
 
 export type V2Photo = { img: string; href: string; label: string; cta: string };
 
-/** Liga cada foto ao trabalho; se o trabalho ainda não está publicado, a foto leva à galeria. */
-export function setPhotos(published: Project[]): V2Photo[] {
+export type FotoLivre = { url: string; legenda: string | null };
+
+/**
+ * Fotos da galeria. Regra: primeiro as fotos internas (stills) dos projetos publicados, até 2 por projeto,
+ * cada uma levando ao seu projeto; depois as fotos livres (painel → Fotos); por fim as fotos de bastidor fixas.
+ */
+export function setPhotos(published: Project[], livres: FotoLivre[] = []): V2Photo[] {
   const bySlug = new Map(published.map(p => [p.slug, p]));
+  const out: V2Photo[] = [];
+  const visto = new Set<string>();
+  const add = (f: V2Photo) => { if (f.img && !visto.has(f.img)) { visto.add(f.img); out.push(f); } };
+  for (const p of published) for (const img of (p.stills ?? []).slice(0, 2))
+    add({ img, href: `/projeto/${p.slug}`, label: p.title ?? "", cta: "Ver projeto" });
+  for (const f of livres) add({ img: f.url, href: "/projetos", label: f.legenda || "Bastidores", cta: "Ver projetos" });
   const set = (content.set as { img: string; to: string; label?: string }[]).concat(EXTRA);
-  return set.map(s => {
+  for (const s of set) {
     const p = bySlug.get(s.to);
-    if (p) return { img: s.img, href: `/projeto/${p.slug}`, label: s.label ?? p.title ?? "", cta: "Ver projeto" };
-    return { img: s.img, href: "/trabalhos", label: s.label ?? "Bastidores", cta: "Ver trabalhos" };
-  });
+    add(p ? { img: s.img, href: `/projeto/${p.slug}`, label: s.label ?? p.title ?? "", cta: "Ver projeto" }
+      : { img: s.img, href: "/projetos", label: s.label ?? "Bastidores", cta: "Ver projetos" });
+  }
+  return out.slice(0, 48);
 }
 
 /** 1234567 → "1,2 mi"; 45300 → "45,3 mil"; 812 → "812". */

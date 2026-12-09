@@ -16,7 +16,7 @@ function cleanUrl(v: string | null): string | null {
 }
 
 function refresh(slug?: string | null) {
-  revalidatePath("/"); revalidatePath("/trabalhos");
+  revalidatePath("/"); revalidatePath("/projetos");
   if (slug) revalidatePath(`/projeto/${slug}`);
   revalidatePath("/admin");
 }
@@ -30,7 +30,7 @@ export async function saveProject(form: FormData) {
   const id = String(form.get("id"));
   const intent = String(form.get("intent") || "save"); // save | publish | unpublish
   const db = serviceClient();
-  const { data: cur, error: e0 } = await db.from("projects").select("status, slug, video_url, clip_mp4_url, frameio_file_id").eq("id", id).single();
+  const { data: cur, error: e0 } = await db.from("projects").select("status, slug, video_url, clip_mp4_url, cover_url, frameio_file_id").eq("id", id).single();
   if (e0 || !cur) throw new Error("Projeto não encontrado");
 
   const results: Results = {};
@@ -48,10 +48,18 @@ export async function saveProject(form: FormData) {
     sort_order: str(form, "sort_order") ? Number(form.get("sort_order")) : null,
     results,
   };
+  // capa, clipe e ficha técnica: só gravam se mudaram (o worker pode ter trocado a capa enquanto a página estava aberta)
+  const mudou = (k: string, orig: string) => (str(form, k) ?? "") !== (str(form, orig) ?? "");
+  if (mudou("cover_url", "cover_url_orig")) patch.cover_url = cleanUrl(str(form, "cover_url"));
+  if (mudou("clip_mp4_url", "clip_mp4_url_orig")) { patch.clip_mp4_url = cleanUrl(str(form, "clip_mp4_url")); patch.clip_webm_url = null; }
+  if (mudou("ficha_tecnica", "ficha_tecnica_orig")) patch.ficha_tecnica = str(form, "ficha_tecnica");
 
   if (intent === "publish") {
     if (cur.status === "processando" || cur.status === "falhou") throw new Error("Só dá para publicar um rascunho pronto.");
     if (!patch.title || !patch.category || !patch.slug) throw new Error("Preencha título e frente antes de publicar.");
+    if (!patch.video_url) throw new Error("Falta o link do projeto final: sem ele não dá para publicar.");
+    if (!("cover_url" in patch ? patch.cover_url : cur.cover_url)) throw new Error("Falta a capa.");
+    if (!patch.description) throw new Error("Falta a descrição.");
     patch.status = "publicado"; patch.published_at = new Date().toISOString();
   } else if (intent === "unpublish") {
     patch.status = "rascunho";
@@ -67,6 +75,7 @@ export async function saveProject(form: FormData) {
     auto = await queueLink(id, String(patch.video_url), email);
   }
   refresh(String(patch.slug)); if (cur.slug !== patch.slug) refresh(cur.slug);
+  if (intent === "preview") redirect(`/previa/${id}`);
   redirect(`/admin/projetos/${id}?ok=${auto ? "auto" : intent}`);
 }
 

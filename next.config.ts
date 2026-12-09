@@ -27,8 +27,13 @@ const config: NextConfig = {
     return [
       { source: "/v2", destination: "/", permanent: true },
       { source: "/v2/:path*", destination: "/:path*", permanent: true },
+      // a página "Trabalhos" virou "Projetos"
+      { source: "/trabalhos", destination: "/projetos", permanent: true },
     ];
   },
-  images: { remotePatterns: supabaseHost ? [{ protocol: "https", hostname: supabaseHost }] : [] },
+  images: {
+    formats: ["image/avif", "image/webp"],
+    remotePatterns: supabaseHost ? [{ protocol: "https", hostname: supabaseHost }] : [],
+  },
 };
 export default config;

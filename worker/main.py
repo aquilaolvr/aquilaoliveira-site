@@ -4,6 +4,7 @@
   python -m worker once           # processa o que estiver na fila e sai (usado no GitHub Actions)
   python -m worker poll-frameio   # plano B sem webhook: enfileira arquivos novos da pasta
   python -m worker instagram      # importa posts novos do Instagram como rascunhos de projeto
+  python -m worker metricas       # atualiza views/curtidas (YouTube, Vimeo, Instagram) para o dashboard
   python -m worker thumb-test VIDEO [SAIDA]   # testa só a thumb, sem banco nem Frame.io
 """
 import sys
@@ -43,6 +44,9 @@ def cli():
         process_queue(db)
     elif cmd == "instagram":
         poll_instagram(db)
+    elif cmd == "metricas":
+        from .metricas import atualizar_metricas
+        atualizar_metricas(db)
     elif cmd == "poll-frameio":
         poll_frameio(db)
     elif cmd == "run":

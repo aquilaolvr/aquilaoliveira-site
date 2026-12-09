@@ -53,9 +53,9 @@ export const MIDIA_KIT = {
     { value: "Dez 2015", label: "Data de entrada" },
   ],
   contact: { email: "contato@aquilaoliveira.com", site: "aquilaoliveira.com", whatsapp: "+55 71 98674-4015", whatsappUrl: "https://wa.me/5571986744015" },
-  /** Marcas e artistas (texto do Sobre + "Trabalhos anteriores" do Instagram). */
-  brands: ["Governo Federal", "Sony Music", "ChatGPT", "AFROPUNK", "TV Globo", "Bayer", "Leroy Merlin", "Seda", "Petrobahia", "IDW", "Devassa", "Gotemburgo Volvo", "UniFTC", "Afrolatin Travels", "Confederação Baiana de Triathlon"],
-  artists: ["Anitta", "Ludmilla", "Xande de Pilares", "Xanddy Harmonia", "Tony Salles", "Parangolé", "Olodum", "Filhos de Jorge", "Dellacruz", "Italo Melo"],
+  /** Marcas e artistas (portfólio 2026: "Com quem crio"). */
+  brands: ["Governo Federal", "Sony Music", "ChatGPT", "AFROPUNK", "TV Globo", "Rede Bahia", "Bayer", "Leroy Merlin", "Seda", "Petrobahia", "IDW", "Devassa", "Gotemburgo Volvo", "UniFTC", "Afrolatin Travels", "Confederação Baiana de Triathlon"],
+  artists: ["Xanddy Harmonia", "Tony Salles", "Parangolé", "Olodum", "Filhos de Jorge", "Delacruz", "Ítalo Melo", "Igor Kannário", "Anitta", "Ludmilla", "Xande de Pilares", "Leo Santana", "É o Tchan"],
 };
 
 const likes = (s: string) => parseFloat(s.replace(",", ".")) * (/mil/.test(s) ? 1000 : 1);

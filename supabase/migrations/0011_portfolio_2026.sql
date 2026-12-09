@@ -1,0 +1,28 @@
+-- Portfólio 2026 atualizado (PDF): dados dos projetos, fotos novas e trabalhos que ainda não estavam no site.
+-- Só mexe nos campos que mudaram. Os trabalhos novos entram como rascunho (aparecem no painel para revisar e publicar).
+
+update public.projects set year = 'Atual', description = coalesce(nullif(description, ''), 'Programas semanais da Rede Bahia. Direção da equipe de edição.') where slug = 'mosaico-baiano';
+update public.projects set year = 'Atual', description = coalesce(nullif(description, ''), 'Programas semanais da Rede Bahia. Direção da equipe de edição.') where slug = 'conexao-bahia';
+update public.projects set role = 'Conteúdo exibido em TV aberta', role_en = 'Content aired on free-to-air TV', description = coalesce(nullif(description, ''), 'Conteúdo do Globo Esporte BA / TV Bahia, exibido em TV aberta.') where slug = 'resenha-ge';
+update public.projects set role = 'Conteúdo exibido em TV aberta', role_en = 'Content aired on free-to-air TV', description = coalesce(nullif(description, ''), 'Conteúdo do Globo Esporte BA / TV Bahia, exibido em TV aberta.') where slug = 'vem-carnaval';
+update public.projects set title = 'Xanddy Harmonia' where slug = 'xandy-harmonia';
+update public.projects set title = 'Ítalo Melo & Delacruz', client = 'Ítalo Melo & Delacruz', role = 'Direção · videoclipe', role_en = 'Direction · music video' where slug = 'delacruz';
+update public.projects set stills = stills || array['/media/images/projetos/afropunk-brasil-bastidor-01.webp','/media/images/projetos/afropunk-brasil-bastidor-02.webp']::text[] where slug = 'afropunk-brasil' and not ('/media/images/projetos/afropunk-brasil-bastidor-01.webp' = any(stills));
+update public.projects set client = 'Beyoncé — Renaissance', description = coalesce(nullif(description, ''), 'Cobertura em tempo real da Renaissance em Salvador.') where slug = 'beyonce-renaissance';
+update public.projects set title = 'Budweiser × AFROPUNK', role = 'Edição · conteúdo em tempo real da apresentação de Ludmilla', role_en = 'Editing · real-time content of Ludmilla''s show', year = '2022', description = coalesce(nullif(description, ''), 'Conteúdo em tempo real da apresentação de Ludmilla no AFROPUNK, para a Budweiser.') where slug = 'budweiser-afropunk';
+update public.projects set description = coalesce(nullif(description, ''), 'Carnaval de Salvador. Entrega no mesmo dia.') where slug = 'bloco-da-anitta';
+update public.projects set title = 'Sony Music — BDay', client = 'Sony Music' where slug = 'sony-bday';
+update public.projects set role = 'Direção · documentário em andamento', role_en = 'Direction · documentary in progress', year = 'Desde jun. 2025' where slug = 'professora-profissao-dignidade';
+update public.projects set role = 'Mini documentário · 42 Polegadas' where slug = 'koko-banda-lordao';
+update public.projects set title = '16ª Feira Baiana da Agricultura Familiar' where slug = 'feira-agricultura-familiar';
+update public.projects set stills = stills || array['/media/images/projetos/feira-arte-identidade-equipe.webp']::text[] where slug = 'feira-arte-e-identidade' and not ('/media/images/projetos/feira-arte-identidade-equipe.webp' = any(stills));
+
+insert into public.projects (slug, number, title, client, category, subgroup, role, role_en, year, cover_url, clip_mp4_url, clip_webm_url, stills, video_url, results, featured, sort_order, status, source, description) values
+('tony-salles', '02.14', 'Tony Salles', 'Tony Salles', 'tv', 'clipe', 'Videoclipe', 'Music video', null, null, null, null, '{}'::text[], null, '{}'::jsonb, false, 11, 'rascunho', 'manual', null),
+('boteco-delas', '02.15', 'Boteco Delas — ao vivo em Salvador', 'Boteco Delas', 'tv', 'clipe', 'Direção e edição', 'Direction and editing', '2025', null, null, null, '{}'::text[], null, '{}'::jsonb, false, 11, 'rascunho', 'manual', 'Registro audiovisual da apresentação musical, gravado em Salvador.'),
+('caranguejoman', '03.16', 'Caranguejoman', 'Caranguejoman', 'eventos', 'cobertura', 'Captação no evento', 'On-site filming', null, '/media/images/projetos/caranguejoman-01.webp', null, null, array['/media/images/projetos/caranguejoman-01.webp','/media/images/projetos/caranguejoman-02.webp']::text[], null, '{}'::jsonb, false, 22, 'rascunho', 'manual', 'Registro de captação no evento.'),
+('circuito-brasileiro-de-triathlon-ilheus', '03.17', 'Circuito Brasileiro de Triathlon — Etapa Ilhéus', 'Circuito Brasileiro de Triathlon', 'eventos', 'cobertura', 'Cobertura esportiva · captação audiovisual em locação', 'Sports coverage · on-location filming', null, '/media/images/projetos/triathlon-ilheus-01.webp', null, null, array['/media/images/projetos/triathlon-ilheus-01.webp','/media/images/projetos/triathlon-ilheus-02.webp']::text[], null, '{}'::jsonb, false, 22, 'rascunho', 'manual', 'Etapa Ilhéus, Bahia. Captação audiovisual em locação.'),
+('live-devassa-tropical-iza', '03.18', 'Live Devassa Tropical — IZA', 'Devassa', 'eventos', 'cobertura', 'Projeção mapeada', 'Projection mapping', '2021', null, null, null, '{}'::text[], null, '{}'::jsonb, false, 22, 'rascunho', 'manual', 'Projeção mapeada no cenário da live.'),
+('criolo-afropunk', '03.19', 'Criolo — AFROPUNK', 'AFROPUNK Brasil', 'eventos', 'cobertura', 'Registro audiovisual', 'Audiovisual record', '2026', null, null, null, '{}'::text[], null, '{}'::jsonb, false, 22, 'rascunho', 'manual', 'Registro da apresentação de Criolo e do público durante o festival.'),
+('xande-de-pilares-carnaval', '03.20', 'Xande de Pilares — Carnaval', 'Xande de Pilares', 'eventos', 'cobertura', 'Carnaval · cobertura', 'Carnival · coverage', null, null, null, null, '{}'::text[], null, '{}'::jsonb, false, 22, 'rascunho', 'manual', null)
+on conflict (slug) do nothing;

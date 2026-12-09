@@ -1,4 +1,5 @@
 "use client";
+import { SpeakerHigh, SpeakerX } from "./Icon";
 import { useEffect, useRef, useState } from "react";
 
 type YTPlayer = { playVideo(): void; pauseVideo(): void; nextVideo(): void; setVolume(v: number): void; getVideoData(): { title?: string } };
@@ -86,8 +87,8 @@ export default function Radio({ youtubePlaylist, tracks }: { youtubePlaylist: st
     else { setWanted(true); play(); } // ligada mas ainda muda (navegador bloqueou): o clique faz tocar
   };
 
-  // Começa ligada: tenta tocar assim que a página abre. Se o navegador bloquear,
-  // toca no primeiro clique/toque/tecla da pessoa em qualquer lugar do site.
+  // Começa ligada: só inicializa o player (e baixa a API do YouTube) na 1ª interação do visitante,
+  // já que navegadores bloqueiam som automático antes de um clique/toque/tecla.
   useEffect(() => {
     if (!useAudio && !list) return;
     let saved: string | null = null;
@@ -97,7 +98,6 @@ export default function Radio({ youtubePlaylist, tracks }: { youtubePlaylist: st
       if (localStorage.getItem("radio-vol") !== null && v >= 0 && v <= 100) { volRef.current = v; setVol(v); }
     } catch {}
     if (saved === "off") { wantRef.current = false; setWant(false); return; } // a pessoa desligou nesta visita
-    play();
     const first = (e: Event) => {
       if ((e.target as HTMLElement)?.closest?.(".v2-radio")) return; // o próprio botão cuida disso
       if (wantRef.current) play();
@@ -121,12 +121,7 @@ export default function Radio({ youtubePlaylist, tracks }: { youtubePlaylist: st
       {!useAudio && <div className="v2-radio-yt" aria-hidden><div ref={host} /></div>}
       <button className="v2-radio-play" onClick={toggle}
         aria-label={want ? "Pausar música" : "Tocar música"} aria-pressed={want} title={want ? "Pausar música" : "Tocar música"}>
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-          <path d="M11 5 6 9H3v6h3l5 4V5z" fill="currentColor" />
-          {want
-            ? <><path className="v2-wave" d="M15.5 8.5a5 5 0 0 1 0 7" /><path className="v2-wave v2-wave2" d="M18.5 5.5a9 9 0 0 1 0 13" /></>
-            : <><path d="m16 9 5 6" /><path d="m21 9-5 6" /></>}
-        </svg>
+        {want ? <SpeakerHigh size={22} className="v2-wave" aria-hidden /> : <SpeakerX size={22} aria-hidden />}
       </button>
       <div className="v2-radio-info">
         {title && (

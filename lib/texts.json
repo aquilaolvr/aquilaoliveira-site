@@ -1,11 +1,11 @@
 {
  "manifesto": "Filmo o que não cabe em palavras: a luz, o gesto e o tempo de quem está diante da câmera.",
- "aboutTxt": "Áquila Oliveira é diretor audiovisual, artista visual e gestor de operações criativas, com mais de 10 anos de experiência no mercado.",
- "aboutP1": "Sua trajetória reúne direção criativa, publicidade, cinema, música, cultura e comunicação política. Já fez campanhas publicitárias, institucionais e eleitorais, além de videoclipes e projetos para marcas e artistas de diferentes segmentos. Tem uma atuação multidisciplinar e conecta criatividade, tecnologia e estratégia para transformar ideias em narrativas visuais de impacto. Domina todas as etapas da produção, da direção de cena e operação de câmera à edição, motion design, efeitos sonoros e animações 2D e 3D.",
- "aboutP2": "Ao longo da carreira, trabalhou com marcas e instituições como Governo Federal, Sony Music, ChatGPT, AFROPUNK, TV Globo, Bayer, Leroy Merlin, Seda, Petrobahia, IDW, Devassa, Gotemburgo Volvo, UniFTC, Afrolatin Travels e Confederação Baiana de Triathlon. Também realizou projetos de Carnaval com artistas como Anitta, Ludmilla e Xande de Pilares e assinou videoclipes para Xanddy Harmonia, Tony Salles, Parangolé, Olodum, Filhos de Jorge, Dellacruz e Italo Melo. Lidera uma equipe de profissionais de publicidade, marketing e audiovisual, o que garante qualidade, eficiência e uma abordagem estratégica em cada entrega.",
- "aboutP3": "Na área da música, atua como produtor executivo e integra o grupo Primeira Capital. Acredita no audiovisual como ferramenta de expressão, conexão e transformação social, e trabalha para aproximar marcas e públicos de forma autêntica e memorável.",
+ "aboutTxt": "Áquila Oliveira é diretor audiovisual, artista visual e gestor de operações criativas, com mais de 10 anos de experiência no mercado. Natural de Águas Claras, Salvador, atua em direção criativa, publicidade, cinema, música, cultura e comunicação política.",
+ "aboutP1": "Conecta criatividade, tecnologia e estratégia para transformar ideias em narrativas visuais de impacto. Já fez campanhas publicitárias, institucionais e eleitorais, conteúdo para TV aberta, videoclipes e projetos para marcas e artistas de diferentes segmentos. Atua da direção de cena e operação de câmera à edição, motion design, efeitos sonoros e animações 2D e 3D.",
+ "aboutP2": "Ao longo da carreira, trabalhou com marcas e instituições como Governo Federal, Sony Music, ChatGPT, AFROPUNK, TV Globo, Rede Bahia, Bayer, Leroy Merlin, Seda, Petrobahia, IDW, Devassa, Gotemburgo Volvo, UniFTC, Afrolatin Travels e Confederação Baiana de Triathlon. Assinou videoclipes para Xanddy Harmonia, Tony Salles, Parangolé, Olodum, Filhos de Jorge, Delacruz, Ítalo Melo e Igor Kannário; no Carnaval, trabalhou com Anitta, Ludmilla e Xande de Pilares, e fez a cobertura de Beyoncé — Renaissance. Também realizou trabalhos com Leo Santana e É o Tchan. Lidera equipes multidisciplinares de publicidade, marketing e audiovisual, dimensionadas por projeto.",
+ "aboutP3": "Na música, é produtor executivo e integrante do grupo Primeira Capital, com quem viajou à África do Sul para uma apresentação institucional e um encontro na Embaixada do Brasil em Pretória. Acredita no audiovisual como ferramenta de expressão, conexão e transformação social.",
  "v1t": "Direção Audiovisual",
- "v1p": "Campanhas publicitárias, institucionais e eleitorais, videoclipes e Carnaval — da direção de cena à operação de câmera.",
+ "v1p": "Criatividade, tecnologia e estratégia: roteiro, direção de cena e proposta estética — em campanhas, videoclipes, TV e Carnaval.",
  "v1a": "Publicidade",
  "v1b": "Videoclipe",
  "v1c": "Carnaval",
@@ -15,7 +15,7 @@
  "v2b": "Animação 2D e 3D",
  "v2c": "Edição",
  "v3t": "Operações Criativas",
- "v3p": "Uma equipe de publicidade, marketing e audiovisual com abordagem estratégica: qualidade e eficiência em cada entrega.",
+ "v3p": "Liderança de equipes de publicidade, marketing e audiovisual, dimensionadas por projeto. Captação e edição em tempo real, com ferramentas de IA e processos padronizados para otimizar versões e entregas.",
  "v3a": "Liderança de equipe",
  "v3b": "Gestão de produção",
  "v3c": "Produção executiva",
@@ -25,8 +25,8 @@
  "r3": "Gestor de Operações Criativas",
  "stats": "51 obras · 4 frentes · 2014 — 2026",
  "soon": "Vídeo e imagens em breve.",
- "sobrePratica": "Domina todas as etapas da produção: da direção de cena e da operação de câmera à edição, ao motion design, aos efeitos sonoros e às animações 2D e 3D.",
- "sobreTraj": "Direção criativa, publicidade, cinema, música, cultura e comunicação política. Campanhas, videoclipes e Carnaval — e, na música, produtor executivo do grupo Primeira Capital.",
- "sobreEquipe": "Lidera uma equipe de publicidade, marketing e audiovisual: qualidade, eficiência e estratégia em cada entrega.",
- "sobreProposito": "O audiovisual como ferramenta de expressão, conexão e transformação social."
+ "sobrePratica": "Conecta criatividade, tecnologia e estratégia para transformar ideias em narrativas visuais de impacto. Atua da direção de cena e operação de câmera à edição, motion design, efeitos sonoros e animações 2D e 3D.",
+ "sobreTraj": "Direção criativa, publicidade, cinema, música, cultura e comunicação política. Campanhas, videoclipes, TV aberta, festivais e Carnaval — e, na música, produtor executivo e integrante do grupo Primeira Capital, de Salvador à África do Sul.",
+ "sobreEquipe": "Lidera equipes multidisciplinares e acredita no audiovisual como ferramenta de conexão entre marcas e públicos.",
+ "sobreProposito": "Cultura, expressão e transformação social."
 }

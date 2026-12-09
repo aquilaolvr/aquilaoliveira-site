@@ -1,4 +1,5 @@
 "use client";
+import { Play, X } from "./Icon";
 import { useEffect, useMemo, useState } from "react";
 import type { Project } from "@/lib/types";
 import Tile from "./Tile";
@@ -88,8 +89,8 @@ export default function Gallery({ items, main, more, tags }: { items: Item[]; ma
           <span>{visible.length} {visible.length === 1 ? "obra" : "obras"} de {items.length}</span>
           {(cat || sel.length > 0) && (
             <span className="v2-active">
-              {cat && <button onClick={() => setCat(null)}>{label(cat)} ✕</button>}
-              {sel.map(k => <button key={k} onClick={() => toggleTag(k)}>{label(k)} ✕</button>)}
+              {cat && <button onClick={() => setCat(null)}>{label(cat)} <X aria-hidden /></button>}
+              {sel.map(k => <button key={k} onClick={() => toggleTag(k)}>{label(k)} <X aria-hidden /></button>)}
               <button className="v2-clear" onClick={clear}>Limpar tudo</button>
             </span>
           )}
@@ -106,7 +107,7 @@ export default function Gallery({ items, main, more, tags }: { items: Item[]; ma
                 <span className="v2-mono v2-num">{it.p.number}</span>
                 <span className="v2-title">{it.p.title}{it.p.year ? <em>, {it.p.year}</em> : null}</span>
                 <span className="v2-mono v2-dim">{it.p.client} — {it.p.role}</span>
-                {fmtViews(it.p.results?.views) && <span className="v2-mono v2-views-line">▶ {fmtViews(it.p.results?.views)} views{it.p.results?.fonte ? ` · ${it.p.results.fonte}` : ""}</span>}
+                {fmtViews(it.p.results?.views) && <span className="v2-mono v2-views-line v2-ico"><Play weight="fill" aria-hidden />{fmtViews(it.p.results?.views)} views{it.p.results?.fonte ? ` · ${it.p.results.fonte}` : ""}</span>}
                 <span className="v2-tags">
                   {it.tags.slice(0, 4).map(t => (
                     <button key={t} className={`v2-tag${sel.includes(t) ? " is-on" : ""}`} onClick={() => { if (!sel.includes(t)) toggleTag(t); }}>
