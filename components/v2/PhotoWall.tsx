@@ -1,4 +1,6 @@
 "use client";
+import SectionHead from "./SectionHead";
+import { ArrowUpRight } from "./Icon";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -134,10 +136,7 @@ export default function PhotoWall({ photos }: { photos: Photo[] }) {
       onPointerMove={drag} onPointerUp={up}
       onPointerEnter={e => { if (e.pointerType === "mouse") st.current.hover = true; }}
       onPointerLeave={() => { setHover(null); st.current.hover = false; up(); }}>
-      <div className="v2-photos-head">
-        <p className="v2-mono v2-dim">No set</p>
-        <p className="v2-mono v2-dim">Deslize para o lado · toque numa foto para ver o trabalho</p>
-      </div>
+      <SectionHead n="06" label="No set" aside="Deslize para o lado · toque numa foto para ver o trabalho" />
       <div ref={view} className="v2-photos-view" onPointerDown={down}
         onClickCapture={e => { if (st.current.moved > 6) { e.preventDefault(); e.stopPropagation(); } }}
         onDragStart={e => e.preventDefault()}>
@@ -163,7 +162,7 @@ export default function PhotoWall({ photos }: { photos: Photo[] }) {
         </div>
       </div>
       <div ref={cur} className={`v2-cursor${hover ? " is-on" : ""}`} aria-hidden>
-        <span>{hover?.cta ?? "Ver projeto"} →</span>
+        <span>{hover?.cta ?? "Ver projeto"} <ArrowUpRight /></span>
         <small>{hover?.label}</small>
       </div>
     </section>

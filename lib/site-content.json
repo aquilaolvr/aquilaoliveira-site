@@ -54,33 +54,81 @@
       "img": "/media/images/set/primeira-capital-2.webp",
       "to": "sobre",
       "label": "Primeira Capital · África do Sul"
+    },
+    {
+      "img": "/media/images/projetos/afropunk-brasil-bastidor-01.webp",
+      "to": "afropunk-brasil"
+    },
+    {
+      "img": "/media/images/set/primeira-capital-mandela.webp",
+      "to": "sobre",
+      "label": "Primeira Capital · África do Sul"
+    },
+    {
+      "img": "/media/images/projetos/caranguejoman-01.webp",
+      "to": "caranguejoman",
+      "label": "Caranguejoman"
+    },
+    {
+      "img": "/media/images/set/bastidor-tripe-pb.webp",
+      "to": "sobre",
+      "label": "Bastidores"
+    },
+    {
+      "img": "/media/images/projetos/triathlon-ilheus-01.webp",
+      "to": "circuito-brasileiro-de-triathlon-ilheus",
+      "label": "Circuito Brasileiro de Triathlon · Ilhéus"
+    },
+    {
+      "img": "/media/images/set/primeira-capital-embaixada.webp",
+      "to": "sobre",
+      "label": "Primeira Capital · Embaixada do Brasil em Pretória"
+    },
+    {
+      "img": "/media/images/projetos/afropunk-brasil-bastidor-02.webp",
+      "to": "afropunk-brasil"
+    },
+    {
+      "img": "/media/images/set/estudio-entrevista.webp",
+      "to": "sobre",
+      "label": "Bastidores"
     }
   ],
   "traj": [
     {
-      "y": "2026 –",
+      "y": "Atual",
       "pt": "Direção da equipe de edição — Mosaico Baiano e Conexão Bahia, Rede Bahia",
       "en": "Head of the editing team — Mosaico Baiano and Conexão Bahia, Rede Bahia"
     },
     {
-      "y": "jun. 2025 – jun. 2026",
+      "y": "2025 – 2026",
       "pt": "Comunicação audiovisual do mandato do vereador Hamilton Assis",
       "en": "Video communication for city councillor Hamilton Assis"
     },
     {
+      "y": "2024",
+      "pt": "Realizador autônomo",
+      "en": "Independent filmmaker"
+    },
+    {
       "y": "2021 – 2024",
-      "pt": "Editor de vídeo e designer de animação gráfica — 42 Polegadas",
+      "pt": "Editor de vídeo e motion designer — 42 Polegadas",
       "en": "Video editor and motion designer — 42 Polegadas"
     },
     {
-      "y": "2018",
-      "pt": "Primeiros trabalhos em campanhas — vídeo e design",
-      "en": "First campaign work — video and design"
+      "y": "2019",
+      "pt": "Designer UI/UX e motion designer — JXIS Desenvolvimento de Sistemas",
+      "en": "UI/UX designer and motion designer — JXIS Desenvolvimento de Sistemas"
     },
     {
-      "y": "2014 –",
-      "pt": "Diretor e realizador audiovisual autônomo",
-      "en": "Independent director and filmmaker"
+      "y": "2018 – 2024",
+      "pt": "Início profissional em campanhas eleitorais; vídeo e design (Hilton Coelho, Coletiva Guerreiras, Hamilton Assis)",
+      "en": "Professional start in election campaigns; video and design (Hilton Coelho, Coletiva Guerreiras, Hamilton Assis)"
+    },
+    {
+      "y": "2014",
+      "pt": "Primeiros trabalhos como realizador audiovisual autônomo",
+      "en": "First work as an independent filmmaker"
     }
   ],
   "formacao": {
@@ -92,7 +140,7 @@
     "TV Globo",
     "Globo Esporte",
     "Governo Federal",
-    "Sony",
+    "Sony Music",
     "ChatGPT",
     "AFROPUNK",
     "IDW",
@@ -113,7 +161,17 @@
     "Igor Kannário",
     "Anitta",
     "Governo da Bahia",
-    "SECULT-BA"
+    "SECULT-BA",
+    "Ludmilla",
+    "Xande de Pilares",
+    "Tony Salles",
+    "Ítalo Melo",
+    "Leo Santana",
+    "Criolo",
+    "Bayer",
+    "Leroy Merlin",
+    "Afrolatin Travels",
+    "Confederação Baiana de Triathlon"
   ],
   "cats": {
     "todos": {

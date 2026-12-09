@@ -16,7 +16,7 @@ function cleanUrl(v: string | null): string | null {
 }
 
 function refresh(slug?: string | null) {
-  revalidatePath("/"); revalidatePath("/trabalhos");
+  revalidatePath("/"); revalidatePath("/projetos");
   if (slug) revalidatePath(`/projeto/${slug}`);
   revalidatePath("/admin");
 }

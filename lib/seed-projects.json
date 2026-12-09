@@ -66,10 +66,10 @@
     "subgroup": "televisao",
     "role": "Direção da equipe de edição",
     "role_en": "Head of the editing team",
-    "year": "2026 –",
+    "year": "Atual",
     "cover_url": "/media/images/projetos/02-01-frame-hd.webp",
-    "clip_mp4_url": "/media/video/mosaico-baiano-hd.mp4",
-    "clip_webm_url": "/media/video/mosaico-baiano-hd.webm",
+    "clip_mp4_url": "/media/video/mosaico-baiano-clean.mp4",
+    "clip_webm_url": "/media/video/mosaico-baiano-clean.webm",
     "stills": [
       "/media/images/projetos/mosaico-baiano-01.webp",
       "/media/images/projetos/mosaico-baiano-02.webp",
@@ -81,7 +81,10 @@
     "featured": true,
     "sort_order": 1,
     "status": "publicado",
-    "source": "manual"
+    "source": "manual",
+    "description": "Quadro Garimpô, do Mosaico Baiano (TV Bahia): moda circular, da customização de jeans ao upcycling, com as apresentadoras em campo e a edição dando ritmo às peças. Direção da equipe de edição.",
+    "clip_v_mp4_url": "/media/video/mosaico-baiano-v.mp4",
+    "clip_v_webm_url": "/media/video/mosaico-baiano-v.webm"
   },
   {
     "slug": "conexao-bahia",
@@ -92,10 +95,10 @@
     "subgroup": "televisao",
     "role": "Direção da equipe de edição",
     "role_en": "Head of the editing team",
-    "year": "2026 –",
+    "year": "Atual",
     "cover_url": "/media/images/projetos/02-02-hd.webp",
-    "clip_mp4_url": "/media/video/conexao-bahia.mp4",
-    "clip_webm_url": "/media/video/conexao-bahia.webm",
+    "clip_mp4_url": "/media/video/conexao-bahia-clean.mp4",
+    "clip_webm_url": "/media/video/conexao-bahia-clean.webm",
     "stills": [
       "/media/images/projetos/conexao-bahia-01.webp",
       "/media/images/projetos/conexao-bahia-02.webp",
@@ -107,7 +110,10 @@
     "featured": true,
     "sort_order": 2,
     "status": "publicado",
-    "source": "manual"
+    "source": "manual",
+    "description": "Conexão Bahia (TV Bahia): reportagens e entrevistas sobre cultura, memória e bem-viver, com a apresentadora em campo, do Zumvi Arquivo Afro Fotográfico ao Recôncavo. Direção da equipe de edição.",
+    "clip_v_mp4_url": "/media/video/conexao-bahia-v.mp4",
+    "clip_v_webm_url": "/media/video/conexao-bahia-v.webm"
   },
   {
     "slug": "resenha-ge",
@@ -116,8 +122,8 @@
     "client": "Globo Esporte BA / TV Bahia",
     "category": "tv",
     "subgroup": "televisao",
-    "role": "Conteúdo exibido no programa",
-    "role_en": "Content aired on the show",
+    "role": "Conteúdo exibido em TV aberta",
+    "role_en": "Content aired on free-to-air TV",
     "year": null,
     "cover_url": "/media/images/projetos/02-03.webp",
     "clip_mp4_url": null,
@@ -128,7 +134,8 @@
     "featured": false,
     "sort_order": 3,
     "status": "rascunho",
-    "source": "manual"
+    "source": "manual",
+    "description": "Conteúdo do Globo Esporte BA / TV Bahia, exibido em TV aberta."
   },
   {
     "slug": "vem-carnaval",
@@ -137,8 +144,8 @@
     "client": "Globo Esporte BA / TV Bahia",
     "category": "tv",
     "subgroup": "televisao",
-    "role": "Conteúdo exibido no programa",
-    "role_en": "Content aired on the show",
+    "role": "Conteúdo exibido em TV aberta",
+    "role_en": "Content aired on free-to-air TV",
     "year": null,
     "cover_url": "/media/images/projetos/02-04.webp",
     "clip_mp4_url": null,
@@ -149,7 +156,8 @@
     "featured": false,
     "sort_order": 4,
     "status": "rascunho",
-    "source": "manual"
+    "source": "manual",
+    "description": "Conteúdo do Globo Esporte BA / TV Bahia, exibido em TV aberta."
   },
   {
     "slug": "olodum",
@@ -173,7 +181,9 @@
     "featured": true,
     "sort_order": 5,
     "status": "publicado",
-    "source": "manual"
+    "source": "manual",
+    "clip_v_mp4_url": "/media/video/olodum-v.mp4",
+    "clip_v_webm_url": "/media/video/olodum-v.webm"
   },
   {
     "slug": "alfao-pedrvso-bem-quisto",
@@ -203,7 +213,9 @@
     "sort_order": 5,
     "status": "publicado",
     "source": "manual",
-    "description": "Videoclipe oficial de BEM QUISTO, de ALFÃO com instrumental de pedrvso, com participação da Primeira Capital. Ficha técnica: Áquila Oliveira (direção, direção de fotografia e montagem), Marcelo Augusto (assistência de direção e edição), Caputo (finalização e VFX), Bruno Batista (produção executiva do clipe)."
+    "description": "Videoclipe oficial de BEM QUISTO, de ALFÃO com instrumental de pedrvso, com participação da Primeira Capital. Ficha técnica: Áquila Oliveira (direção, direção de fotografia e montagem), Marcelo Augusto (assistência de direção e edição), Caputo (finalização e VFX), Bruno Batista (produção executiva do clipe).",
+    "clip_v_mp4_url": "/media/video/alfao-bem-quisto-v.mp4",
+    "clip_v_webm_url": "/media/video/alfao-bem-quisto-v.webm"
   },
   {
     "slug": "alfao-rv",
@@ -216,8 +228,8 @@
     "role_en": "Music video · direction, script and editing",
     "year": "2023",
     "cover_url": "/media/images/projetos/alfao-rv.webp",
-    "clip_mp4_url": "/media/video/alfao-rv.mp4",
-    "clip_webm_url": "/media/video/alfao-rv.webm",
+    "clip_mp4_url": "/media/video/alfao-rv-clean.mp4",
+    "clip_webm_url": "/media/video/alfao-rv-clean.webm",
     "stills": [
       "/media/images/projetos/alfao-rv-01.webp",
       "/media/images/projetos/alfao-rv-02.webp",
@@ -233,7 +245,9 @@
     "sort_order": 5,
     "status": "publicado",
     "source": "manual",
-    "description": "Videoclipe de RV, do rapper ALFÃO (prod. Doizã), gravado em Salvador. Direção, roteiro e edição: Áquila Oliveira."
+    "description": "Videoclipe de RV, do rapper ALFÃO (prod. Doizã), gravado em Salvador. Direção, roteiro e edição: Áquila Oliveira.",
+    "clip_v_mp4_url": "/media/video/alfao-rv-v.mp4",
+    "clip_v_webm_url": "/media/video/alfao-rv-v.webm"
   },
   {
     "slug": "parangole",
@@ -280,7 +294,7 @@
   {
     "slug": "xandy-harmonia",
     "number": "02.08",
-    "title": "Xandy Harmonia",
+    "title": "Xanddy Harmonia",
     "client": "Harmonia do Samba",
     "category": "tv",
     "subgroup": "clipe",
@@ -322,12 +336,12 @@
   {
     "slug": "delacruz",
     "number": "02.10",
-    "title": "Delacruz",
-    "client": "Delacruz",
+    "title": "Ítalo Melo & Delacruz",
+    "client": "Ítalo Melo & Delacruz",
     "category": "tv",
     "subgroup": "clipe",
-    "role": "Videoclipe",
-    "role_en": "Music video",
+    "role": "Direção · videoclipe",
+    "role_en": "Direction · music video",
     "year": null,
     "cover_url": "/media/images/projetos/02-10.webp",
     "clip_mp4_url": null,
@@ -380,8 +394,8 @@
     "role_en": "Graphic animation for the official pre-launch, TV spots and commercials",
     "year": "2023 e 2025",
     "cover_url": "/media/images/projetos/03-01-frame-hd.webp",
-    "clip_mp4_url": "/media/video/festival-de-verao-hd.mp4",
-    "clip_webm_url": "/media/video/festival-de-verao-hd.webm",
+    "clip_mp4_url": "/media/video/festival-de-verao-clean.mp4",
+    "clip_webm_url": "/media/video/festival-de-verao-clean.webm",
     "stills": [
       "/media/images/projetos/festival-de-verao-01.webp",
       "/media/images/projetos/festival-de-verao-02.webp",
@@ -395,8 +409,8 @@
     "status": "publicado",
     "source": "manual",
     "description": "Divulgação do Festival de Verão Salvador em duas edições. FV23: VT \"clipão\" com animação gráfica para a TV Bahia (Somos Mundo, line-up e vendas). FV25: abertura de campanha da Rede Bahia e os clipes de artistas, como Ivete Sangalo e Léo Santana.",
-    "clip_v_mp4_url": "/media/video/festival-de-verao-v.mp4",
-    "clip_v_webm_url": "/media/video/festival-de-verao-v.webm"
+    "clip_v_mp4_url": "/media/video/festival-de-verao-v-clean.mp4",
+    "clip_v_webm_url": "/media/video/festival-de-verao-v-clean.webm"
   },
   {
     "slug": "afropunk-experience-2026",
@@ -409,8 +423,8 @@
     "role_en": "Promo spots for the Experience editions",
     "year": "2026",
     "cover_url": "/media/images/projetos/afropunk-experience-2026.webp",
-    "clip_mp4_url": "/media/video/afropunk-experience-2026.mp4",
-    "clip_webm_url": "/media/video/afropunk-experience-2026.webm",
+    "clip_mp4_url": "/media/video/afropunk-experience-2026-clean.mp4",
+    "clip_webm_url": "/media/video/afropunk-experience-2026-clean.webm",
     "stills": [
       "/media/images/projetos/afropunk-experience-2026-01.webp",
       "/media/images/projetos/afropunk-experience-2026-02.webp",
@@ -436,13 +450,15 @@
     "role_en": "Pre-launch graphic animation, TV features and stage videos since the first edition",
     "year": "2022 – 2026",
     "cover_url": "/media/images/projetos/03-02-frame-hd.webp",
-    "clip_mp4_url": "/media/video/afropunk-brasil-hd.mp4",
-    "clip_webm_url": "/media/video/afropunk-brasil-hd.webm",
+    "clip_mp4_url": "/media/video/afropunk-brasil-clean.mp4",
+    "clip_webm_url": "/media/video/afropunk-brasil-clean.webm",
     "stills": [
       "/media/images/projetos/afropunk-brasil-01.webp",
       "/media/images/projetos/afropunk-brasil-02.webp",
       "/media/images/projetos/afropunk-brasil-03.webp",
-      "/media/images/projetos/afropunk-brasil-04.webp"
+      "/media/images/projetos/afropunk-brasil-04.webp",
+      "/media/images/projetos/afropunk-brasil-bastidor-01.webp",
+      "/media/images/projetos/afropunk-brasil-bastidor-02.webp"
     ],
     "video_url": null,
     "results": {},
@@ -482,7 +498,7 @@
     "slug": "beyonce-renaissance",
     "number": "03.03",
     "title": "Beyoncé — Renaissance",
-    "client": "Salvador",
+    "client": "Beyoncé — Renaissance",
     "category": "eventos",
     "subgroup": "cobertura",
     "role": "Cobertura em tempo real",
@@ -497,7 +513,8 @@
     "featured": false,
     "sort_order": 14,
     "status": "rascunho",
-    "source": "manual"
+    "source": "manual",
+    "description": "Cobertura em tempo real da Renaissance em Salvador."
   },
   {
     "slug": "afropunk-2026",
@@ -551,13 +568,13 @@
   {
     "slug": "budweiser-afropunk",
     "number": "03.06",
-    "title": "Budweiser AFROPUNK",
+    "title": "Budweiser × AFROPUNK",
     "client": "Budweiser",
     "category": "eventos",
     "subgroup": "cobertura",
-    "role": "Cobertura com entrega no mesmo dia",
-    "role_en": "Same-day delivery coverage",
-    "year": null,
+    "role": "Edição · conteúdo em tempo real da apresentação de Ludmilla",
+    "role_en": "Editing · real-time content of Ludmilla's show",
+    "year": "2022",
     "cover_url": "/media/images/projetos/03-06.webp",
     "clip_mp4_url": null,
     "clip_webm_url": null,
@@ -567,7 +584,8 @@
     "featured": false,
     "sort_order": 17,
     "status": "rascunho",
-    "source": "manual"
+    "source": "manual",
+    "description": "Conteúdo em tempo real da apresentação de Ludmilla no AFROPUNK, para a Budweiser."
   },
   {
     "slug": "as-minas-seda",
@@ -609,7 +627,8 @@
     "featured": false,
     "sort_order": 19,
     "status": "rascunho",
-    "source": "manual"
+    "source": "manual",
+    "description": "Carnaval de Salvador. Entrega no mesmo dia."
   },
   {
     "slug": "buteco-gusttavo-lima",
@@ -656,8 +675,8 @@
   {
     "slug": "sony-bday",
     "number": "03.11",
-    "title": "Sony — BDay",
-    "client": "Sony",
+    "title": "Sony Music — BDay",
+    "client": "Sony Music",
     "category": "eventos",
     "subgroup": "cobertura",
     "role": "Filme pós-evento",
@@ -916,9 +935,9 @@
     "client": "Documentário",
     "category": "publicidade",
     "subgroup": "doc",
-    "role": "Documentário · em andamento",
-    "role_en": "Documentary · in progress",
-    "year": "jun. 2025 –",
+    "role": "Direção · documentário em andamento",
+    "role_en": "Direction · documentary in progress",
+    "year": "Desde jun. 2025",
     "cover_url": "/media/images/projetos/04-12.webp",
     "clip_mp4_url": null,
     "clip_webm_url": null,
@@ -937,7 +956,7 @@
     "client": "42 Polegadas",
     "category": "publicidade",
     "subgroup": "doc",
-    "role": "Mini documentário · realizado pela 42 Polegadas",
+    "role": "Mini documentário · 42 Polegadas",
     "role_en": "Short documentary · made with 42 Polegadas",
     "year": "2022",
     "cover_url": "/media/images/projetos/04-13.webp",
@@ -1017,7 +1036,7 @@
   {
     "slug": "feira-agricultura-familiar",
     "number": "04.17",
-    "title": "16ª Feira Baiana da Agricultura Familiar e Economia Solidária",
+    "title": "16ª Feira Baiana da Agricultura Familiar",
     "client": "CAR / SDR — Governo da Bahia",
     "category": "publicidade",
     "subgroup": "publico",
@@ -1081,7 +1100,9 @@
     "sort_order": 41,
     "status": "publicado",
     "source": "manual",
-    "description": "Filme do cortejo Pelos Caminhos da Independência, no 2 de Julho de 2026, pelo Pelourinho: baianas, blocos afro, fanfarras, capoeira e o povo nas ruas do Centro Histórico. Realização da QVOM, a mesma do Arte e Identidade."
+    "description": "Filme do cortejo Pelos Caminhos da Independência, no 2 de Julho de 2026, pelo Pelourinho: baianas, blocos afro, fanfarras, capoeira e o povo nas ruas do Centro Histórico. Realização da QVOM, a mesma do Arte e Identidade.",
+    "clip_v_mp4_url": "/media/video/cortejo-da-independencia-2026-v.mp4",
+    "clip_v_webm_url": "/media/video/cortejo-da-independencia-2026-v.webm"
   },
   {
     "slug": "feira-arte-e-identidade",
@@ -1094,13 +1115,14 @@
     "role_en": "Project film",
     "year": "2025",
     "cover_url": "/media/images/projetos/feira-arte-e-identidade.webp",
-    "clip_mp4_url": "/media/video/feira-arte-e-identidade.mp4",
-    "clip_webm_url": "/media/video/feira-arte-e-identidade.webm",
+    "clip_mp4_url": "/media/video/feira-arte-e-identidade-clean.mp4",
+    "clip_webm_url": "/media/video/feira-arte-e-identidade-clean.webm",
     "stills": [
       "/media/images/projetos/feira-arte-e-identidade-01.webp",
       "/media/images/projetos/feira-arte-e-identidade-02.webp",
       "/media/images/projetos/feira-arte-e-identidade-03.webp",
-      "/media/images/projetos/feira-arte-e-identidade-04.webp"
+      "/media/images/projetos/feira-arte-e-identidade-04.webp",
+      "/media/images/projetos/feira-arte-identidade-equipe.webp"
     ],
     "video_url": null,
     "results": {},
@@ -1108,7 +1130,9 @@
     "sort_order": 41,
     "status": "publicado",
     "source": "manual",
-    "description": "Filme da quinta edição do Arte e Identidade, realizado pela QVOM: literatura, música, oficinas e encontros com estudantes, artistas e mestres da cultura no Centro Histórico de Salvador."
+    "description": "Filme da quinta edição do Arte e Identidade, realizado pela QVOM: literatura, música, oficinas e encontros com estudantes, artistas e mestres da cultura no Centro Histórico de Salvador.",
+    "clip_v_mp4_url": "/media/video/feira-arte-e-identidade-v.mp4",
+    "clip_v_webm_url": "/media/video/feira-arte-e-identidade-v.webm"
   },
   {
     "slug": "secult-ba",
@@ -1319,5 +1343,165 @@
     "sort_order": 51,
     "status": "rascunho",
     "source": "manual"
+  },
+  {
+    "slug": "tony-salles",
+    "number": "02.14",
+    "title": "Tony Salles",
+    "client": "Tony Salles",
+    "category": "tv",
+    "subgroup": "clipe",
+    "role": "Videoclipe",
+    "role_en": "Music video",
+    "year": null,
+    "cover_url": null,
+    "clip_mp4_url": null,
+    "clip_webm_url": null,
+    "stills": [],
+    "video_url": null,
+    "results": {},
+    "featured": false,
+    "sort_order": 11,
+    "status": "rascunho",
+    "source": "manual",
+    "description": null
+  },
+  {
+    "slug": "boteco-delas",
+    "number": "02.15",
+    "title": "Boteco Delas — ao vivo em Salvador",
+    "client": "Boteco Delas",
+    "category": "tv",
+    "subgroup": "clipe",
+    "role": "Direção e edição",
+    "role_en": "Direction and editing",
+    "year": "2025",
+    "cover_url": null,
+    "clip_mp4_url": null,
+    "clip_webm_url": null,
+    "stills": [],
+    "video_url": null,
+    "results": {},
+    "featured": false,
+    "sort_order": 11,
+    "status": "rascunho",
+    "source": "manual",
+    "description": "Registro audiovisual da apresentação musical, gravado em Salvador."
+  },
+  {
+    "slug": "caranguejoman",
+    "number": "03.16",
+    "title": "Caranguejoman",
+    "client": "Caranguejoman",
+    "category": "eventos",
+    "subgroup": "cobertura",
+    "role": "Captação no evento",
+    "role_en": "On-site filming",
+    "year": null,
+    "cover_url": "/media/images/projetos/caranguejoman-01.webp",
+    "clip_mp4_url": null,
+    "clip_webm_url": null,
+    "stills": [
+      "/media/images/projetos/caranguejoman-01.webp",
+      "/media/images/projetos/caranguejoman-02.webp"
+    ],
+    "video_url": null,
+    "results": {},
+    "featured": true,
+    "sort_order": 22,
+    "status": "publicado",
+    "source": "manual",
+    "description": "Registro de captação no evento."
+  },
+  {
+    "slug": "circuito-brasileiro-de-triathlon-ilheus",
+    "number": "03.17",
+    "title": "Circuito Brasileiro de Triathlon — Etapa Ilhéus",
+    "client": "Circuito Brasileiro de Triathlon",
+    "category": "eventos",
+    "subgroup": "cobertura",
+    "role": "Cobertura esportiva · captação audiovisual em locação",
+    "role_en": "Sports coverage · on-location filming",
+    "year": null,
+    "cover_url": "/media/images/projetos/triathlon-ilheus-01.webp",
+    "clip_mp4_url": null,
+    "clip_webm_url": null,
+    "stills": [
+      "/media/images/projetos/triathlon-ilheus-01.webp",
+      "/media/images/projetos/triathlon-ilheus-02.webp"
+    ],
+    "video_url": null,
+    "results": {},
+    "featured": true,
+    "sort_order": 22,
+    "status": "publicado",
+    "source": "manual",
+    "description": "Etapa Ilhéus, Bahia. Captação audiovisual em locação."
+  },
+  {
+    "slug": "live-devassa-tropical-iza",
+    "number": "03.18",
+    "title": "Live Devassa Tropical — IZA",
+    "client": "Devassa",
+    "category": "eventos",
+    "subgroup": "cobertura",
+    "role": "Projeção mapeada",
+    "role_en": "Projection mapping",
+    "year": "2021",
+    "cover_url": null,
+    "clip_mp4_url": null,
+    "clip_webm_url": null,
+    "stills": [],
+    "video_url": null,
+    "results": {},
+    "featured": false,
+    "sort_order": 22,
+    "status": "rascunho",
+    "source": "manual",
+    "description": "Projeção mapeada no cenário da live."
+  },
+  {
+    "slug": "criolo-afropunk",
+    "number": "03.19",
+    "title": "Criolo — AFROPUNK",
+    "client": "AFROPUNK Brasil",
+    "category": "eventos",
+    "subgroup": "cobertura",
+    "role": "Registro audiovisual",
+    "role_en": "Audiovisual record",
+    "year": "2026",
+    "cover_url": null,
+    "clip_mp4_url": null,
+    "clip_webm_url": null,
+    "stills": [],
+    "video_url": null,
+    "results": {},
+    "featured": false,
+    "sort_order": 22,
+    "status": "rascunho",
+    "source": "manual",
+    "description": "Registro da apresentação de Criolo e do público durante o festival."
+  },
+  {
+    "slug": "xande-de-pilares-carnaval",
+    "number": "03.20",
+    "title": "Xande de Pilares — Carnaval",
+    "client": "Xande de Pilares",
+    "category": "eventos",
+    "subgroup": "cobertura",
+    "role": "Carnaval · cobertura",
+    "role_en": "Carnival · coverage",
+    "year": null,
+    "cover_url": null,
+    "clip_mp4_url": null,
+    "clip_webm_url": null,
+    "stills": [],
+    "video_url": null,
+    "results": {},
+    "featured": false,
+    "sort_order": 22,
+    "status": "rascunho",
+    "source": "manual",
+    "description": null
   }
 ]

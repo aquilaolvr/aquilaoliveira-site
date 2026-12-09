@@ -1,4 +1,6 @@
 "use client";
+import Link from "next/link";
+import { ArrowRight, SpeakerSimpleHigh, SpeakerSimpleSlash } from "./Icon";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { useVertical } from "@/lib/useVertical";
@@ -20,14 +22,15 @@ const FADE_MS = 900;
  * Tela em pé (celular) usa as prévias verticais (`vclips`), sem cortar; tela deitada usa as horizontais (`clips`).
  * Girou o aparelho: o reel recomeça no formato novo.
  */
-export default function Hero({ clips, vclips = [] }: { clips: HeroClip[]; vclips?: HeroClip[] }) {
+/** `center`: o nome ÁQUILA pequeno no meio da tela com um botão para os projetos; sem legenda nem botão de som. */
+export default function Hero({ clips, vclips = [], center = false }: { clips: HeroClip[]; vclips?: HeroClip[]; center?: boolean }) {
   const vertical = useVertical();
   const useV = vertical === true && vclips.length > 0;
   // Antes de saber o formato da tela (primeiro quadro), mostra só a capa: nenhum vídeo começa a baixar à toa.
-  return <HeroPlayer key={useV ? "v" : "h"} clips={useV ? vclips : clips} ready={vertical !== null} />;
+  return <HeroPlayer key={useV ? "v" : "h"} clips={useV ? vclips : clips} ready={vertical !== null} center={center} />;
 }
 
-function HeroPlayer({ clips, ready }: { clips: HeroClip[]; ready: boolean }) {
+function HeroPlayer({ clips, ready, center }: { clips: HeroClip[]; ready: boolean; center: boolean }) {
   const [playback, setPlayback] = useState<Playback>({ current: 0, previous: null, next: "idle" });
   const [muted, setMuted] = useState(true);
   const [visible, setVisible] = useState(true);
@@ -106,7 +109,7 @@ function HeroPlayer({ clips, ready }: { clips: HeroClip[]; ready: boolean }) {
   const firstPoster = clips[0]?.poster;
 
   return (
-    <section ref={section} className="v2-hero2" aria-label="Vídeo dos melhores trabalhos">
+    <section ref={section} className={`v2-hero2${center ? " is-center" : ""}`} aria-label="Vídeo dos melhores trabalhos">
       {!hasFrame && firstPoster && (
         <Image
           src={firstPoster}
@@ -159,16 +162,23 @@ function HeroPlayer({ clips, ready }: { clips: HeroClip[]; ready: boolean }) {
         />
       ))}
       <div className="v2-hero2-shade" aria-hidden />
-      <h1 className="v2-wordmark v2-hero2-mark" aria-label="Áquila Oliveira">
-        <span className="v2-orb" aria-hidden />
-        <span>ÁQUILA</span>
-      </h1>
-      <div className="v2-hero2-bar v2-mono">
-        <span>{single ? "Reel 2014 — 2026" : `Reel · ${clips[current].label ?? ""}`}</span>
-        <button className="v2-pill v2-pill-sm" onClick={toggleSound} aria-pressed={!muted}>
-          {muted ? "Ligar som" : "Desligar som"}
-        </button>
-      </div>
+      {center ? (
+        <div className="v2-hero-center">
+          <h1 className="v2-wordmark v2-hero-name" aria-label="Áquila Oliveira">ÁQUILA</h1>
+          <Link href="/projetos" className="v2-pill v2-pill-big v2-pill-line">Ver projetos <ArrowRight aria-hidden /></Link>
+        </div>
+      ) : (<>
+        <h1 className="v2-wordmark v2-hero2-mark" aria-label="Áquila Oliveira">
+          <span className="v2-orb" aria-hidden />
+          <span>ÁQUILA</span>
+        </h1>
+        <div className="v2-hero2-bar v2-mono">
+          <span>{single ? "Reel 2014 — 2026" : `Reel · ${clips[current].label ?? ""}`}</span>
+          <button className="v2-pill v2-pill-sm" onClick={toggleSound} aria-pressed={!muted}>
+            {muted ? <><SpeakerSimpleSlash aria-hidden /> Ligar som</> : <><SpeakerSimpleHigh aria-hidden /> Desligar som</>}
+          </button>
+        </div>
+      </>)}
     </section>
   );
 }

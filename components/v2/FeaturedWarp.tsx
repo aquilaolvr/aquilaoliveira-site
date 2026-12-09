@@ -1,6 +1,6 @@
 "use client";
 import dynamic from "next/dynamic";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { WarpCard } from "@/components/ui/warp-carousel";
 
@@ -20,9 +20,10 @@ function twoLines(t: string) {
   return `${w.slice(0, best).join(" ")}\n${w.slice(best).join(" ")}`;
 }
 
-/** Galeria de destaques da v2: o anel 3D (WarpCarousel) com as capas dos projetos e uma legenda que acompanha o cartão da frente. */
+/** Destaques da v2: o anel 3D (WarpCarousel) só com vídeo em movimento. Sem legenda embaixo: clicar no cartão da frente abre o projeto. */
 export default function FeaturedWarp({ items }: { items: WarpItem[] }) {
   const [i, setI] = useState(0);
+  const router = useRouter();
   const [font, setFont] = useState<string | undefined>();
   const [lite, setLite] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
@@ -42,9 +43,9 @@ export default function FeaturedWarp({ items }: { items: WarpItem[] }) {
     return () => observer.disconnect();
   }, []);
 
-  const cards = useMemo<WarpCard[]>(() => items.map((p, n) => ({
+  const cards = useMemo<WarpCard[]>(() => items.map(p => ({
     title: twoLines(p.title),
-    value: String(n + 1).padStart(2, "0"),
+    value: "", // sem número no cartão
     footer: p.client,
     detail: "none",
     numeral: ["#ffffff", "#ff8a5c"],
@@ -54,8 +55,6 @@ export default function FeaturedWarp({ items }: { items: WarpItem[] }) {
     mesh: ["#1a0a04", "#3a1206", "#0b0b0b", "#ff5a1f"],
   })), [items, lite]);
 
-  const front = items[((i % items.length) + items.length) % items.length];
-
   return (
     <div className="v2-warp">
       <div ref={stage} className="v2-warp-stage">
@@ -63,28 +62,15 @@ export default function FeaturedWarp({ items }: { items: WarpItem[] }) {
           cards={cards}
           index={i}
           onIndexChange={setI}
-          background="#f0f0f0"
-          glows={false}
+          onFrontClick={k => { const p = items[k]; if (p) router.push(`/projeto/${p.slug}`); }}
+          background="#000"
           font={font}
           interval={4.2}
           step={1}
-          ariaLabel="Projetos em destaque"
+          ariaLabel="Destaques: clique no cartão da frente para abrir o projeto"
           style={{ minHeight: 460 }}
         />}
       </div>
-      {front && (
-        <div className="v2-warp-cap" aria-live="polite">
-          {/* luz laranja na linha de baixo: acende de novo a cada projeto que vira para a frente */}
-          <span key={i} className="v2-warp-line" aria-hidden />
-          <div>
-            <p className="v2-mono v2-dim">{front.client}{front.year ? ` · ${front.year}` : ""}</p>
-            <h3>{front.title}</h3>
-            <p className="v2-mono v2-dim">{front.role}</p>
-          </div>
-          <Link href={`/projeto/${front.slug}`} className="v2-pill">Ver projeto →</Link>
-        </div>
-      )}
-      <p className="v2-mono v2-dim v2-warp-hint">Arraste, clique nas laterais ou use ← →</p>
     </div>
   );
 }

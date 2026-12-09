@@ -1,4 +1,5 @@
 "use client";
+import { Play } from "./Icon";
 import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState } from "react";
@@ -35,7 +36,7 @@ export default function Tile({ p, size = "m", eager = false }: { p: Project; siz
             {p.clip_webm_url && <source src={p.clip_webm_url} type="video/webm" />}
           </video>
         )}
-        {clip && <span className="v2-live v2-mono">● vídeo</span>}
+        {clip && <span className="v2-live v2-mono v2-ico"><Play weight="fill" aria-hidden />vídeo</span>}
         <div className="v2-over">
           <span className="v2-mono">{p.client}</span>
           <strong>{p.title}</strong>
