@@ -17,7 +17,7 @@ export type EditorProject = {
   category: string; subgroup: string; role: string; description: string; ficha: string; video_url: string;
   cover_url: string; clip_url: string; stills: string[]; sort_order: string; featured: boolean;
   results: Record<string, number | string>; tituloOriginal: string; bloqueado: boolean;
-  agencia: string;
+  agencia: string; produtora: string;
 };
 
 export type OpcoesMarca = { clientes: OpcaoMarca[]; agencias: OpcaoMarca[] };
@@ -283,9 +283,12 @@ export default function Editor({ p, opcoes }: { p: EditorProject; opcoes: Opcoes
           {slugRepetido && <small className="adm-err">Já existe outro projeto com este endereço. Mude o título ou o endereço.</small>}
           <div className="row2">
             <EscolheMarca name="client" label="Cliente" opcoes={opcoes.clientes} inicial={p.client} placeholder="Escolha ou digite um novo" onChange={mudar} />
-            <EscolheMarca name="agencia" label="Agência / produtora" opcoes={opcoes.agencias} inicial={p.agencia} placeholder="Escolha ou digite uma nova" onChange={mudar} />
+            <label>Ano<input name="year" defaultValue={p.year} inputMode="numeric" /></label>
           </div>
-          <label>Ano<input name="year" defaultValue={p.year} inputMode="numeric" /></label>
+          <div className="row2">
+            <EscolheMarca name="agencia" label="Agência" opcoes={opcoes.agencias} inicial={p.agencia} placeholder="Escolha ou digite uma nova" onChange={mudar} />
+            <EscolheMarca name="produtora" label="Produtora (contratante)" opcoes={opcoes.agencias} inicial={p.produtora} placeholder="Escolha ou digite uma nova" onChange={mudar} />
+          </div>
           <div className="row2">
             <label htmlFor="campo-categoria">Categoria
               <select id="campo-categoria" name="category" value={category} onChange={e => setCategory(e.target.value)}>

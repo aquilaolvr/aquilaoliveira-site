@@ -68,11 +68,15 @@ export async function saveProject(form: FormData) {
   // cliente e agência/produtora: acha na tabela marcas (sem diferenciar maiúsculas) ou cadastra
   const cliente = str(form, "client");
   patch.marca_id = cliente ? await marcaPorNome(cliente, "marca") : null;
-  if (form.has("agencia")) { const ag = str(form, "agencia"); patch.agencia_id = ag ? await marcaPorNome(ag, "agencia") : null; }
+  for (const k of ["agencia", "produtora"] as const) {
+    if (form.has(k)) { const nome = str(form, k); patch[`${k}_id`] = nome ? await marcaPorNome(nome, "agencia") : null; }
+  }
 
   let { error } = await db.from("projects").update(patch).eq("id", id);
-  // antes da migration 0016 não existe agencia_id: salva o resto
-  if (error && /agencia_id/.test(error.message)) { delete patch.agencia_id; ({ error } = await db.from("projects").update(patch).eq("id", id)); }
+  // antes das migrations 0016/0018 essas colunas não existem: salva o resto
+  for (const k of ["produtora_id", "agencia_id"]) {
+    if (error && error.message.includes(k)) { delete patch[k]; ({ error } = await db.from("projects").update(patch).eq("id", id)); }
+  }
   if (error) throw new Error(error.code === "23505" ? "Já existe um projeto com esse endereço (slug)." : error.message);
   await log(id, "admin", `${intent === "publish" ? "Publicado" : intent === "unpublish" ? "Despublicado" : "Salvo"} por ${email}`);
 

@@ -41,6 +41,7 @@ export interface Project {
   ficha_tecnica?: string | null;
   marca_id?: string | null;
   agencia_id?: string | null;
+  produtora_id?: string | null;
   link_info?: Record<string, string | number>;
   frameio_file_id?: string | null;
   frameio_file_name?: string | null;

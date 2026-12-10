@@ -25,6 +25,7 @@ export default function CasePortfolio({ c, titulo }: { c: Case; titulo: string }
       <div className="v2-case-intro">
         <p className="v2-case-resumo">{c.resumo}</p>
         <dl className="v2-case-meta v2-mono">
+          {c.agencia && <><dt className="v2-dim">Agência</dt><dd>{c.agencia}</dd></>}
           {c.produtora && <><dt className="v2-dim">Produtora</dt><dd>{c.produtora}</dd></>}
           {c.funcao && <><dt className="v2-dim">Função</dt><dd>{c.funcao}</dd></>}
           {c.periodo && <><dt className="v2-dim">Edições</dt><dd>{c.periodo}</dd></>}

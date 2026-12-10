@@ -8,6 +8,7 @@ export type CaseEntrega = { titulo: string; texto: string };
 export type CaseEdicao = { ano: string; texto?: string; videos: CaseVideo[] };
 export type Case = {
   resumo: string;
+  agencia?: string;
   produtora?: string;
   funcao?: string;
   periodo?: string;
@@ -19,6 +20,7 @@ export type Case = {
 
 export const CASES: Record<string, Case> = {
   "festival-de-verao": {
+    agencia: "Gamboa",
     produtora: "42 Polegadas",
     funcao: "Motion Designer",
     periodo: "2022 a 2024",

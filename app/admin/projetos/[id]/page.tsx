@@ -41,7 +41,8 @@ export default async function Edit({ params, searchParams }: { params: Promise<{
     clientes: todas.map(({ id, nome }) => ({ id, nome })),
     agencias: todas.filter(m => m.tipo === "agencia").map(({ id, nome }) => ({ id, nome })),
   };
-  const agencia = todas.find(m => m.id === p.agencia_id)?.nome ?? "";
+  const nomeDe = (id?: string | null) => todas.find(m => m.id === id)?.nome ?? "";
+  const agencia = nomeDe(p.agencia_id), produtora = nomeDe(p.produtora_id);
   const fromFrameio = !!p.frameio_file_id;
   const hasSource = fromFrameio || !!(p.thumb_source_url || p.video_url);
   const busy = p.status === "processando" || (jobs?.length ?? 0) > 0;
@@ -73,7 +74,7 @@ export default async function Edit({ params, searchParams }: { params: Promise<{
           video_url: p.video_url ?? "", cover_url: p.cover_url ?? "", clip_url: p.clip_mp4_url ?? "", stills: p.stills ?? [],
           sort_order: p.sort_order == null ? "" : String(p.sort_order), featured: p.featured,
           results: (p.results ?? {}) as Record<string, number | string>,
-          tituloOriginal: String(p.dados_base?.titulo_original ?? ""), agencia, bloqueado: p.status === "processando" || p.status === "falhou",
+          tituloOriginal: String(p.dados_base?.titulo_original ?? ""), agencia, produtora, bloqueado: p.status === "processando" || p.status === "falhou",
         }} />
 
         {/* Thumb automática e sugestões (continua como antes) */}
