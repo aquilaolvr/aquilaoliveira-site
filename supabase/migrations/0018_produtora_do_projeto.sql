@@ -13,11 +13,11 @@ select 'Gamboa', 'agencia', true
 where not exists (select 1 from public.marcas where lower(nome) = 'gamboa');
 update public.marcas set tipo = 'agencia' where lower(nome) = 'gamboa';
 
--- Festival de Verão: agência Gamboa, produtora 42 Polegadas, cliente = o próprio festival
+-- Festival de Verão: cliente Bahia Eventos (dona do festival), agência Gamboa, produtora 42 Polegadas
 update public.projects set
-  client        = 'Festival de Verão Salvador',
+  client        = 'Bahia Eventos',
   agencia_id    = (select id from public.marcas where lower(nome) = 'gamboa' limit 1),
   produtora_id  = (select id from public.marcas where lower(nome) = '42 polegadas' limit 1),
-  marca_id      = null,
-  ficha_tecnica = 'Agência: Gamboa' || chr(10) || 'Produtora: 42 Polegadas' || chr(10) || 'Motion Designer: Áquila Oliveira' || chr(10) || 'Edições: 2022, 2023 e 2024'
+  marca_id      = (select id from public.marcas where lower(nome) = 'bahia eventos' limit 1),
+  ficha_tecnica = 'Cliente: Bahia Eventos' || chr(10) || 'Agência: Gamboa' || chr(10) || 'Produtora: 42 Polegadas' || chr(10) || 'Motion Designer: Áquila Oliveira' || chr(10) || 'Edições: 2022, 2023 e 2024'
 where slug = 'festival-de-verao';
