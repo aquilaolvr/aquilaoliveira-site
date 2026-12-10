@@ -573,3 +573,11 @@ html,body{overflow-x:clip}
 @media (hover:none){.v2-aba-sobre.on{transform:translateX(calc(100% - 150px))}}
 @media (prefers-reduced-motion:reduce){.v2-aba-sobre{transition:opacity .3s}.v2-aba-sobre.on img{animation:none}}
 .v2-p-hero .v2-views-line{grid-column:auto;margin:10px 0 0}
+
+/* Títulos e textos de abertura centralizados (cabeçalho das páginas, título das seções, intros).
+   Parágrafos longos, listas, números e a linha fina de cada seção continuam alinhados à esquerda. */
+.v2-works-head{align-items:center;text-align:center}
+.v2-works-head .v2-back{align-self:flex-start}
+.v2-p-title{margin-inline:auto}
+.v2-h2{text-align:center;margin-inline:auto}
+.v2-intro,.v2-intro.v2-sobre-sub{text-align:center;margin-inline:auto}
