@@ -1,6 +1,7 @@
 import Link from "next/link";
 import AdminBar from "@/components/admin/AdminBar";
 import { requireAdmin } from "@/lib/admin";
+import { getObrigatorios } from "@/lib/quadro-config";
 import { camposDe, resumo } from "@/lib/quadro";
 import { serviceClient } from "@/lib/supabase/server";
 import { apagarComentario, comentar, reprovarThumb, salvarObservacao, selecionar } from "./actions";
@@ -13,6 +14,7 @@ type Row = Record<string, unknown> & { id: string; title: string | null; client:
 
 export default async function Quadro({ searchParams }: { searchParams: Promise<{ ver?: string; q?: string }> }) {
   const { email, isOwner } = await requireAdmin();
+  const obrig = await getObrigatorios();
   const { ver, q } = await searchParams;
   const { data, error } = await serviceClient().from("projects").select("*").order("updated_at", { ascending: false }).limit(2000);
   const todos = ((data ?? []) as Row[]);
@@ -31,7 +33,7 @@ export default async function Quadro({ searchParams }: { searchParams: Promise<{
   }
   const quando = (d: string) => new Date(d).toLocaleString("pt-BR", { timeZone: "America/Bahia", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 
-  const cards = noQuadro.map(p => ({ p, campos: camposDe(p as never) })).map(x => ({ ...x, r: resumo(x.campos) }))
+  const cards = noQuadro.map(p => ({ p, campos: camposDe(p as never, obrig) })).map(x => ({ ...x, r: resumo(x.campos) }))
     .sort((a, b) => Number(a.r.pronto) - Number(b.r.pronto) || b.r.faltam - a.r.faltam);
   const prontos = cards.filter(c => c.r.pronto).length;
 
@@ -109,7 +111,7 @@ export default async function Quadro({ searchParams }: { searchParams: Promise<{
           <form className="qd-busca"><input type="hidden" name="ver" value="banco" /><input name="q" defaultValue={q} placeholder="Buscar no banco por título ou cliente" /><button className="btn sm">Buscar</button></form>
           <ul className="qd-banco">
             {banco.map(p => {
-              const r = resumo(camposDe(p as never));
+              const r = resumo(camposDe(p as never, obrig));
               return (
                 <li key={p.id}>
                   {p.cover_url ? <img src={p.cover_url} alt="" loading="lazy" /> : <span className="db-semcapa" />}

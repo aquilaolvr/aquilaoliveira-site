@@ -8,6 +8,7 @@ export default function AdminBar({ email, isOwner }: { email: string; isOwner?: 
       <nav>
         <Link href="/admin/dashboard">Dashboard</Link>
         <Link href="/admin/quadro">Quadro</Link>
+        <Link href="/admin/planilha">Planilha</Link>
         <Link href="/admin">Projetos</Link>
         <Link href="/admin/fotos">Fotos</Link>
         <Link href="/admin/marcas">Marcas</Link>

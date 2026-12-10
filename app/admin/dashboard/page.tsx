@@ -1,6 +1,7 @@
 import Link from "next/link";
 import AdminBar from "@/components/admin/AdminBar";
 import { requireAdmin } from "@/lib/admin";
+import { getObrigatorios } from "@/lib/quadro-config";
 import { serviceClient } from "@/lib/supabase/server";
 import { detect } from "@/lib/plataforma";
 import Atualizar from "./Atualizar";
@@ -39,6 +40,7 @@ function Barras({ itens, total }: { itens: { k: string; v: number; sub?: string;
 
 export default async function Dashboard() {
   const { email, isOwner } = await requireAdmin();
+  const obrig = await getObrigatorios();
   const { data, error } = await serviceClient().from("projects")
     .select("*")
     .limit(2000);
@@ -49,7 +51,7 @@ export default async function Dashboard() {
   const semFinal = rasc.filter(p => !p.video_url).length;
 
   // Quadro de publicações: publicados com algo ausente (vermelho = obrigatório, cinza = em aberto), os mais incompletos primeiro
-  const quadro = pub.map(p => { const campos = camposDe(p as never); return { p, campos, r: resumo(campos) }; })
+  const quadro = pub.map(p => { const campos = camposDe(p as never, obrig); return { p, campos, r: resumo(campos) }; })
     .filter(x => x.campos.some(c => c.cor !== "ok"))
     .sort((a, b) => b.r.faltam - a.r.faltam || a.r.feitos - b.r.feitos);
   const completos = pub.length - quadro.length;
