@@ -4,6 +4,7 @@ import { requireAdmin } from "@/lib/admin";
 import { serviceClient } from "@/lib/supabase/server";
 import { detect } from "@/lib/plataforma";
 import Atualizar from "./Atualizar";
+import { camposDe, resumo } from "@/lib/quadro";
 
 export const dynamic = "force-dynamic";
 
@@ -39,13 +40,19 @@ function Barras({ itens, total }: { itens: { k: string; v: number; sub?: string;
 export default async function Dashboard() {
   const { email, isOwner } = await requireAdmin();
   const { data, error } = await serviceClient().from("projects")
-    .select("id, slug, title, client, status, year, cover_url, video_url, results, instagram_media_id")
+    .select("*")
     .limit(2000);
   const ps = (data ?? []).map(p => ({ ...p, results: (p.results ?? {}) as R, plat: "" }));
   for (const p of ps) p.plat = plataforma(p);
   const pub = ps.filter(p => p.status === "publicado");
   const rasc = ps.filter(p => p.status === "rascunho");
   const semFinal = rasc.filter(p => !p.video_url).length;
+
+  // Quadro de publicações: publicados com algo ausente (vermelho = obrigatório, cinza = em aberto), os mais incompletos primeiro
+  const quadro = pub.map(p => { const campos = camposDe(p as never); return { p, campos, r: resumo(campos) }; })
+    .filter(x => x.campos.some(c => c.cor !== "ok"))
+    .sort((a, b) => b.r.faltam - a.r.faltam || a.r.feitos - b.r.feitos);
+  const completos = pub.length - quadro.length;
 
   const comViews = ps.filter(p => num(p.results.views) > 0);
   const totalViews = comViews.reduce((s, p) => s + num(p.results.views), 0);
@@ -89,6 +96,30 @@ export default async function Dashboard() {
 
       <section className="db-kpis">
         {kpis.map(([k, v, s]) => <div key={k} className="db-kpi"><span>{k}</span><b>{v}</b>{s && <small>{s}</small>}</div>)}
+      </section>
+
+      <section className="db-card db-quadro">
+        <div className="adm-top">
+          <h2>Quadro de publicações</h2>
+          <Link className="btn ghost sm" href="/admin/quadro">Abrir quadro completo</Link>
+        </div>
+        <p className="mute">{completos} de {pub.length} publicados completos · {quadro.length} com itens ausentes. Verde = feito · cinza = em aberto · vermelho = obrigatório que falta.</p>
+        {quadro.length === 0 ? <p className="mute">Todos os publicados estão completos.</p> : (
+          <div className="qd-grid">
+            {quadro.map(({ p, campos, r }) => (
+              <article key={p.id} className="qd-card">
+                <div className="qd-thumb">{p.cover_url ? <img src={p.cover_url} alt="" loading="lazy" /> : <span>sem thumb</span>}</div>
+                <div className="qd-body">
+                  <h3><Link href={`/admin/projetos/${p.id}`}>{p.title || "(sem título)"}</Link></h3>
+                  <small className="mute">{[p.client, p.year].filter(Boolean).join(" · ") || "—"} · {r.feitos}/{r.total} obrigatórios</small>
+                  <ul className="qd-campos">
+                    {campos.map(c => <li key={c.key} className={`qd-${c.cor}`} title={c.dica ?? (c.obrigatorio ? "Obrigatório" : "Opcional")}>{c.label}</li>)}
+                  </ul>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
       </section>
 
       <div className="db-grid">
