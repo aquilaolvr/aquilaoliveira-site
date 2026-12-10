@@ -65,18 +65,45 @@ export async function saveProject(form: FormData) {
     patch.status = "rascunho";
   }
 
-  const { error } = await db.from("projects").update(patch).eq("id", id);
+  // cliente e agência/produtora: acha na tabela marcas (sem diferenciar maiúsculas) ou cadastra
+  const cliente = str(form, "client");
+  patch.marca_id = cliente ? await marcaPorNome(cliente, "marca") : null;
+  for (const k of ["agencia", "produtora"] as const) {
+    if (form.has(k)) { const nome = str(form, k); patch[`${k}_id`] = nome ? await marcaPorNome(nome, "agencia") : null; }
+  }
+
+  let { error } = await db.from("projects").update(patch).eq("id", id);
+  // antes das migrations 0016/0018 essas colunas não existem: salva o resto
+  for (const k of ["produtora_id", "agencia_id"]) {
+    if (error && error.message.includes(k)) { delete patch[k]; ({ error } = await db.from("projects").update(patch).eq("id", id)); }
+  }
   if (error) throw new Error(error.code === "23505" ? "Já existe um projeto com esse endereço (slug)." : error.message);
   await log(id, "admin", `${intent === "publish" ? "Publicado" : intent === "unpublish" ? "Despublicado" : "Salvo"} por ${email}`);
 
   // Automação: link de vídeo novo num projeto sem thumb → gera a thumb sozinho.
-  let auto = false;
+  let auto: string | null = null;
   if (patch.video_url && patch.video_url !== cur.video_url && !cur.clip_mp4_url && !cur.frameio_file_id) {
-    auto = await queueLink(id, String(patch.video_url), email);
+    const r = await queueLink(id, String(patch.video_url), email);
+    auto = r === "ok" ? "auto" : r === "espera" ? "espera" : null;
   }
   refresh(String(patch.slug)); if (cur.slug !== patch.slug) refresh(cur.slug);
   if (intent === "preview") redirect(`/previa/${id}`);
-  redirect(`/admin/projetos/${id}?ok=${auto ? "auto" : intent}`);
+  redirect(`/admin/projetos/${id}?ok=${auto ?? intent}`);
+}
+
+/** Id da marca com esse nome; cria se não existir (agência nova já entra como agência). */
+async function marcaPorNome(nome: string, tipo: "marca" | "agencia"): Promise<string | null> {
+  const db = serviceClient();
+  const alvo = nome.trim().toLowerCase();
+  const { data: achadas, error } = await db.from("marcas").select("id, nome").ilike("nome", nome.trim().replace(/[\\%_]/g, m => "\\" + m));
+  if (error) throw new Error(error.message);
+  const achada = (achadas ?? []).find(m => String(m.nome).toLowerCase() === alvo);
+  if (achada) return achada.id as string;
+  let { data: nova, error: e2 } = await db.from("marcas").insert({ nome: nome.trim(), tipo }).select("id").single();
+  if (e2 && /tipo/.test(e2.message)) ({ data: nova, error: e2 } = await db.from("marcas").insert({ nome: nome.trim() }).select("id").single());
+  if (e2) throw new Error(e2.message);
+  revalidatePath("/admin/marcas");
+  return (nova?.id as string) ?? null;
 }
 
 /** Põe na fila a thumb a partir de um link. Devolve false se já houver uma em andamento. */
@@ -84,12 +111,12 @@ async function queueLink(id: string, url: string, email: string) {
   const db = serviceClient();
   const { error } = await db.from("jobs").insert({ project_id: id, kind: "link", payload: { url, requested_by: email } });
   if (error) {
-    if (error.code === "23505") return false; // já tem thumb sendo gerada para este projeto
+    if (error.code === "23505") return "ocupado"; // já tem thumb sendo gerada para este projeto
     throw new Error(error.message);
   }
   await log(id, "link", `thumb automática pedida a partir de ${url}`);
-  await dispatchWorker(`link:${id}`);
-  return true;
+  // sem acordar o worker, o pedido fica na fila até o próximo ciclo agendado do GitHub (pode levar horas)
+  return (await dispatchWorker(`link:${id}`)) ? "ok" : "espera";
 }
 
 /** Admin → "Novo projeto a partir de link": cria o rascunho e já manda gerar a thumb. */
@@ -113,9 +140,9 @@ export async function thumbFromLink(form: FormData) {
   const db = serviceClient();
   const { data: p } = await db.from("projects").select("video_url").eq("id", id).single();
   await db.from("projects").update({ thumb_source_url: url, ...(p?.video_url ? {} : { video_url: url }) }).eq("id", id);
-  const ok = await queueLink(id, url, email);
+  const r = await queueLink(id, url, email);
   revalidatePath("/admin");
-  redirect(`/admin/projetos/${id}?ok=${ok ? "link" : "ocupado"}`);
+  redirect(`/admin/projetos/${id}?ok=${r === "ok" ? "link" : r}`);
 }
 
 /** Enfileira um trabalho do worker para o projeto (nova thumb, tentar de novo, nova sugestão). */
@@ -134,9 +161,9 @@ async function enqueue(id: string, kind: "thumb" | "ingest" | "suggest", label: 
   }
   if (kind === "ingest") await db.from("projects").update({ status: "processando", error: null }).eq("id", id);
   await log(id, "admin", `${label} pedido por ${email}`);
-  await dispatchWorker(`${kind}:${id}`);
+  const acordou = await dispatchWorker(`${kind}:${id}`);
   revalidatePath("/admin");
-  redirect(`/admin/projetos/${id}?ok=${kind}`);
+  redirect(`/admin/projetos/${id}?ok=${acordou ? kind : "espera"}`);
 }
 
 export async function regenerateThumb(form: FormData) { await enqueue(String(form.get("id")), "thumb", "Nova thumb"); }

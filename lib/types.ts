@@ -14,6 +14,8 @@ export interface Project {
   client: string | null;
   category: Category | null;
   subgroup: string | null;
+  /** Categorias marcadas à mão (slugs da tabela categorias); vazio = automático. */
+  categorias?: string[] | null;
   role: string | null;
   role_en?: string | null;
   year: string | null;
@@ -39,6 +41,9 @@ export interface Project {
   thumb_source_url?: string | null;
   dados_base?: Record<string, unknown>;
   ficha_tecnica?: string | null;
+  marca_id?: string | null;
+  agencia_id?: string | null;
+  produtora_id?: string | null;
   link_info?: Record<string, string | number>;
   frameio_file_id?: string | null;
   frameio_file_name?: string | null;

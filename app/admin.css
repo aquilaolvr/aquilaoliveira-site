@@ -259,3 +259,72 @@
 .ed-quadro-box{margin-top:10px}
 .ed-quadro-box summary{cursor:pointer;font-size:13px;color:#ff9b70}
 .ed-quadro{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+
+/* Cliente e Agência / produtora: escolhe do banco ou cadastra novo */
+.mc-escolhe-campo{position:relative;display:block}
+.mc-escolhe-campo input{width:100%;padding-right:34px}
+.mc-escolhe-x{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:inherit;opacity:.5;font-size:18px;line-height:1;cursor:pointer;padding:4px 6px}
+.mc-escolhe-x:hover{opacity:1}
+.mc-escolhe-novo{display:block;margin-top:4px;font-size:12px;color:#ff5a1f}
+
+/* ---------- Quadro de status ---------- */
+.qd-abas{display:flex;gap:8px}.qd-abas a{border:1px solid var(--line);border-radius:999px;padding:7px 16px;color:var(--mute)}.qd-abas a.on{background:#fff;color:#000}.qd-abas b{font-weight:500;margin-left:6px;opacity:.7}
+.qd-sum{margin:18px 0 6px}
+.qd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-top:14px}
+.qd-card{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0c0c0c;display:flex;flex-direction:column}
+.qd-card.is-pronto{border-color:#2f6b45}
+.qd-thumb{position:relative;aspect-ratio:16/9;background:#161616;display:grid;place-items:center;color:var(--mute);font-size:12px}
+.qd-thumb img{width:100%;height:100%;object-fit:cover}
+.qd-tag{position:absolute;top:8px;left:8px;background:#000a;border-radius:999px;padding:3px 10px;font-size:11px}
+.qd-tag.publicado{color:#8fe3a8}
+.qd-body{padding:14px;display:flex;flex-direction:column;gap:8px}
+.qd-body h3{margin:0;font-size:16px;letter-spacing:0;text-transform:none;color:inherit}
+.qd-bar{height:4px;background:#222;border-radius:4px;overflow:hidden}.qd-bar span{display:block;height:100%;background:#4fc27a}
+.qd-campos{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.qd-campos li{font-size:11px;border-radius:999px;padding:4px 10px;border:1px solid transparent}
+.qd-ok{background:#16351f;color:#8fe3a8;border-color:#2f6b45}
+.qd-aberto{background:#242424;color:#a3a3a3;border-color:#3a3a3a}
+.qd-falta{background:#3a1512;color:#ff8a7a;border-color:#7a2a22}
+.qd-acoes{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.qd-busca{display:flex;gap:8px;margin:16px 0}.qd-busca input{flex:1;max-width:420px}
+.qd-banco{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.qd-banco li{display:grid;grid-template-columns:72px 1fr auto auto;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.qd-banco img,.qd-banco .db-semcapa{width:72px;height:42px;object-fit:cover;border-radius:4px}
+.qd-b-tit{display:flex;flex-direction:column;min-width:0}
+.qd-obs{display:flex;flex-direction:column;gap:6px}.qd-obs label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--mute)}
+.qd-obs textarea,.qd-novo textarea{width:100%;resize:vertical}
+.qd-conversa summary{cursor:pointer;font-size:12px;color:var(--mute)}.qd-conversa summary b{color:#fff;font-weight:500;margin-left:4px}
+.qd-conversa ul{list-style:none;margin:10px 0;padding:0;display:flex;flex-direction:column;gap:10px;max-height:220px;overflow:auto}
+.qd-conversa li{background:#141414;border-radius:8px;padding:8px 10px}.qd-conversa li p{margin:2px 0 0;white-space:pre-wrap}
+.qd-x{background:none;border:0;color:var(--mute);font-size:11px;padding:0;cursor:pointer;text-decoration:underline}
+.qd-novo{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+
+/* ---------- Planilha ---------- */
+.adm-wide{max-width:none}
+.pl-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0}.pl-bar input{min-width:260px}
+.pl-cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:14px}
+.pl-cfg label{display:flex;gap:8px;align-items:center;margin-top:6px}
+.pl-wrap{overflow:auto;max-height:78vh;border:1px solid var(--line);border-radius:8px}
+.pl-tab{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;font-size:13px}
+.pl-tab th{position:sticky;top:0;z-index:2;background:#111;text-align:left;padding:8px 10px;font-weight:500;border-bottom:1px solid var(--line);white-space:nowrap}
+.pl-tab td{border-bottom:1px solid var(--line);border-right:1px solid #1a1a1a;padding:0;vertical-align:top}
+.pl-tab td.mute,.pl-tab td:last-child{padding:8px 10px}
+.pl-cel input:not([type=checkbox]),.pl-cel textarea,.pl-cel select{width:100%;background:transparent;border:0;border-radius:0;padding:8px 10px;color:inherit;font:inherit;resize:vertical}
+.pl-cel input[type=checkbox]{margin:10px}
+.pl-cel.qd-ok{background:#10261a}.pl-cel.qd-aberto{background:#1d1d1d}.pl-cel.qd-falta{background:#2e1210}
+.pl-thumb{width:84px;min-width:84px}.pl-thumb img{width:84px;height:48px;object-fit:cover;display:block}.pl-thumb span{display:block;padding:8px 10px}
+td.pl-thumb.qd-ok{outline:2px solid #2f6b45;outline-offset:-2px}td.pl-thumb.qd-aberto{outline:2px solid #3a3a3a;outline-offset:-2px}td.pl-thumb.qd-falta{outline:2px solid #7a2a22;outline-offset:-2px}
+
+/* ---------- Categorias ---------- */
+.ct-lista{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.ct-row{display:grid;grid-template-columns:80px 200px 1fr 90px 70px auto;gap:10px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line)}
+.ct-head{font-size:11px;color:var(--mute);letter-spacing:.08em;text-transform:uppercase}
+.ct-row textarea{resize:vertical;min-height:36px}
+.ct-check{display:flex;gap:6px;align-items:center;font-size:12px}
+.ct-acoes{display:flex;gap:6px}
+.ct-nova{grid-template-columns:150px 200px 1fr 80px auto;border:1px solid var(--line);border-radius:8px}
+@media (max-width:900px){.ct-row,.ct-nova{grid-template-columns:1fr 1fr}.ct-head{display:none}}
+.pl-multi summary{cursor:pointer;padding:8px 10px;list-style:none}.pl-multi summary small{margin-left:6px}
+.pl-multi-box{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:8px 10px 12px;background:#111}
+.pl-multi-box label{display:flex;gap:6px;align-items:center;font-size:12px;margin-top:4px}.pl-multi-box button{grid-column:1/-1;justify-self:start}
+.op-lembrar{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--mute);cursor:pointer}.op-lembrar input{width:16px;height:16px;accent-color:#fff}

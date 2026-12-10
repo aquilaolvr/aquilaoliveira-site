@@ -5,7 +5,10 @@ import { createServerClient } from "@supabase/ssr";
 export async function proxy(req: NextRequest) {
   let res = NextResponse.next({ request: req });
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) return res;
+  // "Manter conectado" desmarcado no login: renova a sessão como cookie de sessão (some ao fechar o navegador)
+  const lembrar = req.cookies.get("op-lembrar")?.value !== "0";
   const supabase = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, {
+    ...(lembrar ? {} : { cookieOptions: { maxAge: undefined } }),
     cookies: {
       getAll: () => req.cookies.getAll(),
       setAll: list => {
