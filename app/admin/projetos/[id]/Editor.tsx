@@ -293,7 +293,7 @@ export default function Editor({ p, opcoes }: { p: EditorProject; opcoes: Opcoes
             <label htmlFor="campo-categoria">Categoria
               <select id="campo-categoria" name="category" value={category} onChange={e => setCategory(e.target.value)}>
                 <option value="">—</option>
-                {Object.entries(CATS).filter(([k]) => k !== "todos").map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                {Object.entries(CATS).filter(([k]) => k !== "todos").map(([k, v]) => <option key={k} value={k} disabled={k === "politica" && category !== "politica"}>{k === "politica" ? `${v} (desativada)` : v}</option>)}
               </select>
             </label>
             <label>Grupo
