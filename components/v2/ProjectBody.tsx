@@ -1,7 +1,7 @@
 import { ArrowLeft, Play } from "./Icon";
 import Image from "next/image";
 import Link from "next/link";
-import { categoriasDe, labelCategoria } from "@/lib/tags";
+import { categoriasDe, nomeDe, type Cat } from "@/lib/tags";
 import { METRICS, SUBS, vimeoId, youtubeId } from "@/lib/content";
 import type { Project } from "@/lib/types";
 import { fmtViews } from "@/lib/v2";
@@ -18,7 +18,7 @@ export function embedOf(p: Pick<Project, "video_url">) {
 }
 
 /** Corpo da página do projeto: igual na página pública e na prévia do painel. */
-export default function ProjectBody({ p }: { p: Project }) {
+export default function ProjectBody({ p, cats = [] }: { p: Project; cats?: Cat[] }) {
   const { embed, hosted } = embedOf(p);
   const clip = p.clip_webm_url || p.clip_mp4_url;
   const views = fmtViews(p.results?.views);
@@ -27,7 +27,7 @@ export default function ProjectBody({ p }: { p: Project }) {
     <>
       <section className="v2-works-head v2-p-head">
         <Link href="/projetos" className="v2-mono v2-dim v2-back v2-ico"><ArrowLeft aria-hidden />Projetos</Link>
-        <p className="v2-mono"><span className="v2-acc">{p.number}</span> · {categoriasDe(p).map(labelCategoria).join(" · ")}</p>
+        <p className="v2-mono"><span className="v2-acc">{p.number}</span> · {categoriasDe(p, cats).categoria.map(s => nomeDe(cats, s)).join(" · ")}</p>
         <h1 className="v2-p-title">{p.title}</h1>
       </section>
 

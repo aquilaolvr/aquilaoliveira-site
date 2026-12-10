@@ -10,7 +10,8 @@ import ZeroList from "@/components/v2/ZeroList";
 import { getPublished } from "@/lib/projects";
 import { fmtViews, homeProjects, setPhotos } from "@/lib/v2";
 import { OG_IMAGE, SITE_URL } from "@/lib/site";
-import { CATEGORIAS, CATEGORIAS_VISIVEIS, SETORES, categoriasDe, setoresDe } from "@/lib/tags";
+import { CATEGORIAS_VISIVEIS, categoriasDe } from "@/lib/tags";
+import { getCategorias } from "@/lib/categorias";
 
 export const revalidate = 60;
 export const metadata: Metadata = {
@@ -36,11 +37,11 @@ export default async function Projetos() {
     const d = (t ?? "").split(/Ficha técnica:/i)[0].trim();
     return d.length > 220 ? `${d.slice(0, 220).replace(/\s+\S*$/, "")}…` : d || undefined;
   };
-  const items = all.map(p => ({ p, tags: categoriasDe(p), setores: setoresDe(p) }));
-  const used = new Set(items.flatMap(i => i.tags));
-  const usedSet = new Set(items.flatMap(i => i.setores));
-  const setores = SETORES.filter(c => usedSet.has(c.key)).map(({ key, label }) => ({ key, label }));
-  const cats = CATEGORIAS.filter(c => used.has(c.key)).map(({ key, label }) => ({ key, label }));
+  const todas = await getCategorias();
+  const items = all.map(p => { const c = categoriasDe(p, todas); return { p, tags: c.categoria, setores: c.setor }; });
+  const usadas = new Set(items.flatMap(i => [...i.tags, ...i.setores]));
+  const opcoes = (tipo: "categoria" | "setor") => todas.filter(c => c.tipo === tipo && usadas.has(c.slug)).map(c => ({ key: c.slug, label: c.nome }));
+  const cats = opcoes("categoria"), setores = opcoes("setor");
 
   return (
     <main className="v2-page">

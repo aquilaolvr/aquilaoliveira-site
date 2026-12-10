@@ -1,6 +1,7 @@
 import AdminBar from "@/components/admin/AdminBar";
 import { requireAdmin } from "@/lib/admin";
 import { getObrigatorios } from "@/lib/quadro-config";
+import { getCategoriasAdmin } from "@/lib/categorias";
 import { serviceClient } from "@/lib/supabase/server";
 import Planilha, { type Linha } from "./Planilha";
 
@@ -17,7 +18,7 @@ export default async function PlanilhaPage() {
       <h1>Planilha</h1>
       <p className="mute">Edite direto nas células: salva sozinho ao sair do campo. As cores mostram o que falta (verde feito · cinza em aberto · vermelho obrigatório). Em "Configurar" você escolhe as colunas e o que é obrigatório.</p>
       {error && <p className="adm-err">Erro ao ler o banco: {error.message}</p>}
-      <Planilha linhas={linhas} obrigatorios={await getObrigatorios()} />
+      <Planilha linhas={linhas} obrigatorios={await getObrigatorios()} cats={(await getCategoriasAdmin()).cats} />
     </main>
   );
 }

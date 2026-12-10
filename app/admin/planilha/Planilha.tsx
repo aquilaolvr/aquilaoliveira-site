@@ -2,17 +2,20 @@
 import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
 import { camposDe, CAMPOS_QUADRO, type Cor } from "@/lib/quadro";
+import { categoriasDe, nomeDe, type Cat } from "@/lib/tags";
+import type { Project } from "@/lib/types";
 import { salvarCelula, salvarObrigatorios } from "./actions";
 
 export type Linha = Record<string, unknown> & { id: string; title: string | null; cover_url: string | null; status: string };
 
-type Col = { key: string; label: string; campo?: string; tipo: "texto" | "longo" | "cat" | "bool"; larg: number };
+type Col = { key: string; label: string; campo?: string; tipo: "texto" | "longo" | "cat" | "bool" | "multi"; larg: number };
 const COLS: Col[] = [
   { key: "selecionado", label: "No quadro", tipo: "bool", larg: 80 },
   { key: "title", label: "Título", campo: "titulo", tipo: "texto", larg: 240 },
   { key: "client", label: "Cliente", campo: "cliente", tipo: "texto", larg: 170 },
   { key: "year", label: "Ano", campo: "ano", tipo: "texto", larg: 70 },
   { key: "category", label: "Categoria", campo: "categoria", tipo: "cat", larg: 190 },
+  { key: "categorias", label: "Categorias e setores", tipo: "multi", larg: 240 },
   { key: "role", label: "Função", campo: "funcao", tipo: "texto", larg: 220 },
   { key: "description", label: "Descrição", campo: "descricao", tipo: "longo", larg: 320 },
   { key: "video_url", label: "Conteúdo (link)", campo: "conteudo", tipo: "texto", larg: 240 },
@@ -22,7 +25,7 @@ const COLS: Col[] = [
 ];
 const CATS = [["", "—"], ["tv", "Televisão e videoclipes"], ["eventos", "Aftermovies e eventos"], ["publicidade", "Publicidade e institucional"]];
 
-export default function Planilha({ linhas, obrigatorios }: { linhas: Linha[]; obrigatorios: string[] }) {
+export default function Planilha({ linhas, obrigatorios, cats }: { linhas: Linha[]; obrigatorios: string[]; cats: Cat[] }) {
   const [rows, setRows] = useState(linhas);
   const [obrig, setObrig] = useState(obrigatorios);
   const [visiveis, setVisiveis] = useState(COLS.map(c => c.key));
@@ -41,9 +44,9 @@ export default function Planilha({ linhas, obrigatorios }: { linhas: Linha[]; ob
     return true;
   }), [rows, q, filtro, obrig]);
 
-  function salvar(r: Linha, campo: string, valor: string | boolean) {
+  function salvar(r: Linha, campo: string, valor: string | boolean | string[] | null) {
     const antigo = r[campo];
-    if ((antigo ?? "") === valor || (antigo == null && valor === "")) return;
+    if (!Array.isArray(valor) && ((antigo ?? "") === valor || (antigo == null && valor === ""))) return;
     setRows(rs => rs.map(x => (x.id === r.id ? { ...x, [campo]: valor === "" ? null : valor } : x)));
     start(async () => {
       const res = await salvarCelula(r.id, campo, valor);
@@ -94,7 +97,8 @@ export default function Planilha({ linhas, obrigatorios }: { linhas: Linha[]; ob
                     const v = r[c.key];
                     return (
                       <td key={c.key} className={`pl-cel ${cls}`}>
-                        {c.tipo === "bool" ? <input type="checkbox" checked={Boolean(v)} onChange={e => salvar(r, c.key, e.target.checked)} aria-label={c.label} />
+                        {c.tipo === "multi" ? <Multi r={r} cats={cats} onChange={v => salvar(r, "categorias", v)} />
+                          : c.tipo === "bool" ? <input type="checkbox" checked={Boolean(v)} onChange={e => salvar(r, c.key, e.target.checked)} aria-label={c.label} />
                           : c.tipo === "cat" ? <select value={String(v ?? "")} onChange={e => salvar(r, c.key, e.target.value)}>{CATS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}{v === "politica" && <option value="politica">Comunicação política</option>}</select>
                           : c.tipo === "longo" ? <textarea rows={2} defaultValue={String(v ?? "")} onBlur={e => salvar(r, c.key, e.target.value)} />
                           : <input defaultValue={String(v ?? "")} onBlur={e => salvar(r, c.key, e.target.value)} />}
@@ -111,5 +115,28 @@ export default function Planilha({ linhas, obrigatorios }: { linhas: Linha[]; ob
         </table>
       </div>
     </div>
+  );
+}
+
+/** Categorias do projeto: mostra as atuais (automáticas ou à mão) e deixa marcar/desmarcar. */
+function Multi({ r, cats, onChange }: { r: Linha; cats: Cat[]; onChange: (v: string[] | null) => void }) {
+  const manual = Array.isArray(r.categorias) && (r.categorias as string[]).length > 0;
+  const atual = categoriasDe(r as unknown as Project, cats);
+  const marcadas = [...atual.categoria, ...atual.setor];
+  const alterna = (slug: string) => onChange(marcadas.includes(slug) ? marcadas.filter(s => s !== slug) : [...marcadas, slug]);
+  return (
+    <details className="pl-multi">
+      <summary>{marcadas.length ? marcadas.map(s => nomeDe(cats, s)).join(", ") : "—"} <small className="mute">{manual ? "à mão" : "auto"}</small></summary>
+      <div className="pl-multi-box">
+        {(["categoria", "setor"] as const).map(t => (
+          <div key={t}><b>{t === "categoria" ? "Categorias" : "Setor / área"}</b>
+            {cats.filter(c => c.tipo === t).map(c => (
+              <label key={c.slug}><input type="checkbox" checked={marcadas.includes(c.slug)} onChange={() => alterna(c.slug)} />{c.nome}</label>
+            ))}
+          </div>
+        ))}
+        {manual && <button type="button" className="btn ghost sm" onClick={() => onChange(null)}>Voltar ao automático</button>}
+      </div>
+    </details>
   );
 }

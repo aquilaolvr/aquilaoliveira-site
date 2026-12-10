@@ -10,17 +10,18 @@ const BOOL = ["selecionado", "thumb_reprovada"];
 const CATS = ["tv", "eventos", "publicidade", "politica"];
 
 /** Salva uma célula da planilha. Só colunas da lista; o valor é limpo e limitado. */
-export async function salvarCelula(id: string, campo: string, valor: string | boolean): Promise<{ ok: boolean; erro?: string }> {
+export async function salvarCelula(id: string, campo: string, valor: string | boolean | string[] | null): Promise<{ ok: boolean; erro?: string }> {
   await requireAdmin();
   if (!UUID.test(id)) return { ok: false, erro: "Projeto inválido." };
-  let v: string | boolean | null;
-  if (BOOL.includes(campo)) v = Boolean(valor);
+  let v: string | boolean | string[] | null;
+  if (campo === "categorias") v = Array.isArray(valor) && valor.length ? valor.map(s => String(s).slice(0, 80)).slice(0, 30) : null;
+  else if (BOOL.includes(campo)) v = Boolean(valor);
   else if (campo === "category") { v = String(valor) || null; if (v && !CATS.includes(v)) return { ok: false, erro: "Categoria inválida." }; }
   else if (campo in TEXTO) { v = String(valor).trim().slice(0, TEXTO[campo]) || null; if (campo === "title" && !v) return { ok: false, erro: "O título não pode ficar vazio." }; }
   else return { ok: false, erro: "Coluna não editável." };
   const { error } = await serviceClient().from("projects").update({ [campo]: v }).eq("id", id);
-  if (error) return { ok: false, erro: /selecionado|thumb_reprovada|observacao/.test(error.message) ? "Rode as migrations 0022 e 0023." : "Não consegui salvar." };
-  revalidatePath("/admin/quadro"); revalidatePath("/admin/dashboard");
+  if (error) return { ok: false, erro: /categorias/.test(error.message) ? "Rode a migration 0025." : /selecionado|thumb_reprovada|observacao/.test(error.message) ? "Rode as migrations 0022 e 0023." : "Não consegui salvar." };
+  revalidatePath("/admin/quadro"); revalidatePath("/admin/dashboard"); revalidatePath("/projetos");
   return { ok: true };
 }
 

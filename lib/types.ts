@@ -14,6 +14,8 @@ export interface Project {
   client: string | null;
   category: Category | null;
   subgroup: string | null;
+  /** Categorias marcadas à mão (slugs da tabela categorias); vazio = automático. */
+  categorias?: string[] | null;
   role: string | null;
   role_en?: string | null;
   year: string | null;

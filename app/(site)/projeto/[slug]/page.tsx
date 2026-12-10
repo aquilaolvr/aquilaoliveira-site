@@ -5,6 +5,7 @@ import Foot from "@/components/v2/Foot";
 import { getFotosLivres } from "@/lib/fotos";
 import FaixaMarcas from "@/components/v2/FaixaMarcas";
 import ProjectBody, { embedOf } from "@/components/v2/ProjectBody";
+import { getCategorias } from "@/lib/categorias";
 import type { Metadata } from "next";
 import JsonLd from "@/components/JsonLd";
 import { getPublished } from "@/lib/projects";
@@ -58,7 +59,7 @@ export default async function Projeto({ params }: { params: Promise<{ slug: stri
           { "@type": "ListItem", position: 3, name: p.title, item: `${SITE_URL}/projeto/${p.slug}` }] },
         personSchema,
       ] }} />
-      <ProjectBody p={p} />
+      <ProjectBody p={p} cats={await getCategorias()} />
 
       <Link className="v2-next" href={`/projeto/${next.slug}`}>
         <span className="v2-mono v2-dim">Próximo projeto · {next.number}</span>
