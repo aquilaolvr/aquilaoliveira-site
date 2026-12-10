@@ -1,7 +1,8 @@
 import { ArrowLeft, Play } from "./Icon";
 import Image from "next/image";
 import Link from "next/link";
-import { CATS, METRICS, SUBS, vimeoId, youtubeId } from "@/lib/content";
+import { categoriasDe, labelCategoria } from "@/lib/tags";
+import { METRICS, SUBS, vimeoId, youtubeId } from "@/lib/content";
 import type { Project } from "@/lib/types";
 import { fmtViews } from "@/lib/v2";
 import { caseDe } from "@/lib/cases";
@@ -26,7 +27,7 @@ export default function ProjectBody({ p }: { p: Project }) {
     <>
       <section className="v2-works-head v2-p-head">
         <Link href="/projetos" className="v2-mono v2-dim v2-back v2-ico"><ArrowLeft aria-hidden />Projetos</Link>
-        <p className="v2-mono"><span className="v2-acc">{p.number}</span> · {p.category ? CATS[p.category] : ""}</p>
+        <p className="v2-mono"><span className="v2-acc">{p.number}</span> · {categoriasDe(p).map(labelCategoria).join(" · ")}</p>
         <h1 className="v2-p-title">{p.title}</h1>
       </section>
 
