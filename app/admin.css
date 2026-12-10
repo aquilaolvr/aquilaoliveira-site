@@ -328,3 +328,32 @@ td.pl-thumb.qd-ok{outline:2px solid #2f6b45;outline-offset:-2px}td.pl-thumb.qd-a
 .pl-multi-box{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:8px 10px 12px;background:#111}
 .pl-multi-box label{display:flex;gap:6px;align-items:center;font-size:12px;margin-top:4px}.pl-multi-box button{grid-column:1/-1;justify-self:start}
 .op-lembrar{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--mute);cursor:pointer}.op-lembrar input{width:16px;height:16px;accent-color:#fff}
+
+/* ---------- Quadro em planilha ---------- */
+.qt-tab td{padding:6px 8px;vertical-align:middle}
+.qt-tab th{font-size:12px}
+.qt-obr{color:#ff8a7a;margin-left:2px}
+.qt-ordem{width:64px}.qt-ordem input{width:56px;background:transparent;border:0;color:inherit;font:inherit;text-align:center}
+.qt-proj{min-width:260px;position:sticky;left:0;z-index:1;background:#0b0b0b}
+.qt-tab thead .qt-proj{z-index:3;background:#111}
+.qt-proj-in{display:flex;gap:10px;align-items:center}.qt-proj-in img,.qt-proj-in .db-semcapa{width:64px;height:36px;object-fit:cover;border-radius:4px;flex:none}
+.qt-proj-in span{display:flex;flex-direction:column;min-width:0}
+.qt-pill{appearance:none;-webkit-appearance:none;border:0;border-radius:999px;padding:5px 26px 5px 12px;font:inherit;font-size:13px;cursor:pointer;min-width:96px;
+  background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
+  background-position:calc(100% - 14px) 52%,calc(100% - 10px) 52%;background-size:4px 4px;background-repeat:no-repeat}
+.qt-pill.st-ok{background-color:#1d4d2c;color:#9be7b0}
+.qt-pill.st-parcial{background-color:#5a3c0e;color:#f5c26b}
+.qt-pill.st-falta{background-color:#6b1f1a;color:#ffb0a6}
+.qt-pill.st-na{background-color:#3a3a3a;color:#cfcfcf}
+.qt-pill.st-aberto{background-color:#262626;color:#9a9a9a}
+.qt-pill.is-auto{opacity:.78}
+.qt-pill option{background:#111;color:#eee}
+.qt-obs{min-width:260px}.qt-obs textarea{width:100%;background:transparent;border:0;color:inherit;font:inherit;resize:vertical}
+.qt-tab tr.is-pronto td{background:#0d1a12}
+.qt-conv summary{cursor:pointer;list-style:none;white-space:nowrap}
+.qt-conv[open] .qt-conv-box{position:absolute;right:16px;z-index:5;width:320px;background:#121212;border:1px solid var(--line);border-radius:8px;padding:10px}
+.qt-conv-box ul{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column;gap:8px;max-height:240px;overflow:auto}
+.qt-conv-box li p{margin:2px 0 0;white-space:pre-wrap}
+.qt-conv-box textarea{width:100%}
+.qt-extra{justify-content:space-between}
+.qt-nova{display:flex;gap:6px;margin-top:8px}.qt-nova input{flex:1}
