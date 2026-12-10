@@ -266,3 +266,28 @@
 .mc-escolhe-x{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:inherit;opacity:.5;font-size:18px;line-height:1;cursor:pointer;padding:4px 6px}
 .mc-escolhe-x:hover{opacity:1}
 .mc-escolhe-novo{display:block;margin-top:4px;font-size:12px;color:#ff5a1f}
+
+/* ---------- Quadro de status ---------- */
+.qd-abas{display:flex;gap:8px}.qd-abas a{border:1px solid var(--line);border-radius:999px;padding:7px 16px;color:var(--mute)}.qd-abas a.on{background:#fff;color:#000}.qd-abas b{font-weight:500;margin-left:6px;opacity:.7}
+.qd-sum{margin:18px 0 6px}
+.qd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-top:14px}
+.qd-card{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0c0c0c;display:flex;flex-direction:column}
+.qd-card.is-pronto{border-color:#2f6b45}
+.qd-thumb{position:relative;aspect-ratio:16/9;background:#161616;display:grid;place-items:center;color:var(--mute);font-size:12px}
+.qd-thumb img{width:100%;height:100%;object-fit:cover}
+.qd-tag{position:absolute;top:8px;left:8px;background:#000a;border-radius:999px;padding:3px 10px;font-size:11px}
+.qd-tag.publicado{color:#8fe3a8}
+.qd-body{padding:14px;display:flex;flex-direction:column;gap:8px}
+.qd-body h3{margin:0;font-size:16px;letter-spacing:0;text-transform:none;color:inherit}
+.qd-bar{height:4px;background:#222;border-radius:4px;overflow:hidden}.qd-bar span{display:block;height:100%;background:#4fc27a}
+.qd-campos{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.qd-campos li{font-size:11px;border-radius:999px;padding:4px 10px;border:1px solid transparent}
+.qd-ok{background:#16351f;color:#8fe3a8;border-color:#2f6b45}
+.qd-aberto{background:#242424;color:#a3a3a3;border-color:#3a3a3a}
+.qd-falta{background:#3a1512;color:#ff8a7a;border-color:#7a2a22}
+.qd-acoes{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.qd-busca{display:flex;gap:8px;margin:16px 0}.qd-busca input{flex:1;max-width:420px}
+.qd-banco{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.qd-banco li{display:grid;grid-template-columns:72px 1fr auto auto;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.qd-banco img,.qd-banco .db-semcapa{width:72px;height:42px;object-fit:cover;border-radius:4px}
+.qd-b-tit{display:flex;flex-direction:column;min-width:0}
