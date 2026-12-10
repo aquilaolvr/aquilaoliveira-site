@@ -5,7 +5,7 @@ import { detect } from "@/components/admin/LinkField";
 import SubmitButton from "@/components/admin/SubmitButton";
 import { CATS, METRICS, SUBS } from "@/lib/content";
 import { duracaoDoVideo, imagemParaWebp } from "@/lib/imagem";
-import { browserClient } from "@/lib/supabase/browser";
+import { enviarArquivo } from "@/lib/envio";
 import { slugify, sugerirTitulo } from "@/lib/titulo";
 import { saveProject } from "../../actions";
 import { confirmarUpload, imagemDoVideo, pedirUpload, slugExiste } from "./media-actions";
@@ -100,8 +100,7 @@ export default function Editor({ p }: { p: EditorProject }) {
   async function enviar(kind: "capa" | "still" | "clipe", blob: Blob, ext: string): Promise<string> {
     const r = await pedirUpload(p.id, kind, ext);
     if (!r.ok) throw new Error(r.erro);
-    const { error } = await browserClient().storage.from("media").uploadToSignedUrl(r.path, r.token, blob, { contentType: blob.type });
-    if (error) throw new Error(`Não consegui enviar o arquivo: ${error.message}`);
+    await enviarArquivo(r, blob, blob.type);
     const c = await confirmarUpload(p.id, r.path);
     if (!c.ok) throw new Error(c.erro);
     return c.url;

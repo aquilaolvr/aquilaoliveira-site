@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { logoParaPng } from "@/lib/imagem";
-import { browserClient } from "@/lib/supabase/browser";
+import { enviarArquivo } from "@/lib/envio";
 import { aprovarLogo, buscarLogo, confirmarLogo, logoDoLink, pedirUploadLogo, salvarMarca } from "./actions";
 
 export type MarcaUI = { id: string; nome: string; site: string; logo_url: string; logo_status: string; mostrar_no_site: boolean; ordem: string; tipo: string; projetos: number };
@@ -25,8 +25,7 @@ export default function MarcaCard({ m }: { m: MarcaUI }) {
   }
   async function enviar(png: Blob, st: "automatico" | "aprovado") {
     const r = await pedirUploadLogo(m.id); if (!r.ok) throw new Error(r.erro);
-    const { error } = await browserClient().storage.from("media").uploadToSignedUrl(r.path, r.token, png, { contentType: "image/png" });
-    if (error) throw new Error(`Não consegui enviar: ${error.message}`);
+    await enviarArquivo(r, png, "image/png");
     const c = await confirmarLogo(m.id, r.path, st); if (!c.ok) throw new Error(c.erro);
     setLogo(c.url); setStatus(st);
   }

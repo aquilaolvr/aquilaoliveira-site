@@ -28,8 +28,8 @@ o site continua usando `public/media`.
 
 ## 3. Permitir o uso da mídia pelo site (CORS)
 
-O carrossel 3D da home e a ferramenta "quadro do vídeo" do painel leem os pixels das imagens/vídeos; para isso o
-navegador exige CORS.
+O carrossel 3D da home e a ferramenta "quadro do vídeo" do painel leem os pixels das imagens/vídeos, e o painel
+envia arquivos direto do navegador para o R2; para isso o navegador exige CORS.
 
 1. No bucket → **Settings** → **CORS Policy** → **Add CORS policy** (ou **Edit**).
 2. Cole e salve:
@@ -41,11 +41,19 @@ navegador exige CORS.
     "AllowedMethods": ["GET", "HEAD"],
     "AllowedHeaders": ["*"],
     "MaxAgeSeconds": 86400
+  },
+  {
+    "AllowedOrigins": ["https://aquilaoliveira.com", "https://www.aquilaoliveira.com", "http://localhost:3000"],
+    "AllowedMethods": ["PUT"],
+    "AllowedHeaders": ["content-type", "cache-control"],
+    "MaxAgeSeconds": 86400
   }
 ]
 ```
 
-(É mídia pública, só leitura: liberar para qualquer origem não expõe nada.)
+(A primeira regra é leitura de mídia pública: liberar para qualquer origem não expõe nada. A segunda deixa o painel
+enviar arquivos; o envio só funciona com um link assinado de 10 minutos que o servidor gera depois de checar o login.
+Se testar o painel numa prévia da Netlify, acrescente o endereço dela em `AllowedOrigins` da segunda regra.)
 
 ## 4. Cache (opcional, recomendado)
 
@@ -116,8 +124,8 @@ Roda no seu computador, na pasta do projeto (Python 3.12+, `pip install -r worke
    - Copia `public/media/…` para `media.aquilaoliveira.com/site/…` e o bucket do Supabase para `media.aquilaoliveira.com/…`.
    - Troca as URLs no banco (projetos, fotos, logos) só quando o arquivo já está no R2.
    - Salva os valores antigos em `migracao-r2-AAAAMMDD-HHMMSS.json` (guarde até conferir o site).
-   - Pode rodar de novo quantas vezes quiser: o que já está no R2 é pulado. Rode de novo depois de subir fotos/logos
-     pelo painel (o painel ainda envia para o Supabase Storage; veja "Pendências").
+   - Pode rodar de novo quantas vezes quiser: o que já está no R2 é pulado. Só é preciso rodar de novo se algo foi
+     enviado pelo painel antes do passo 8 (com as chaves na Netlify, o painel já envia para o R2).
 
 4. Para desfazer a troca no banco: `python scripts/migrate-media-r2.py --reverter migracao-r2-AAAAMMDD-HHMMSS.json`.
 
@@ -125,10 +133,18 @@ Roda no seu computador, na pasta do projeto (Python 3.12+, `pip install -r worke
 
 1. Netlify → site → **Site configuration** → **Environment variables** → **Add a variable**:
    `NEXT_PUBLIC_MEDIA_URL` = `https://media.aquilaoliveira.com` (todos os contextos).
-2. **Deploys** → **Trigger deploy** → **Deploy site**.
+2. Para o **painel** enviar fotos, logos, capas e clipes direto para o R2, adicione também (marque como secretas,
+   contexto **Production**; as mesmas do passo 5):
+   - `R2_ACCOUNT_ID`
+   - `R2_ACCESS_KEY_ID`
+   - `R2_SECRET_ACCESS_KEY`
+   - `R2_BUCKET` = `aquila-media` (opcional; é o padrão)
 
-A Netlify **não** precisa das chaves do R2: o site só lê endereços públicos. Com a variável, os arquivos fixos do
-código (abertura, sobre, mídia kit, login) passam a vir do R2. As imagens continuam passando pelo otimizador do
+   Sem elas o painel continua funcionando, mas envia para o Supabase Storage. As chaves ficam só no servidor: o
+   navegador recebe apenas um link assinado de uso curto para cada arquivo.
+3. **Deploys** → **Trigger deploy** → **Deploy site**.
+
+Com `NEXT_PUBLIC_MEDIA_URL`, os arquivos fixos do código (abertura, sobre, mídia kit, login) passam a vir do R2. As imagens continuam passando pelo otimizador do
 Next/Netlify (redimensiona e converte para AVIF/WebP); os vídeos vão direto do R2 para o visitante.
 
 Para testar no seu computador, coloque a mesma linha no `.env.local`.
@@ -149,14 +165,9 @@ Opcional: `python scripts/migrate-media-r2.py --executar --repo` troca também o
 ## Voltar atrás
 
 - Worker: apague os secrets `R2_*` no GitHub → volta a enviar para o Supabase Storage.
+- Painel: apague as variáveis `R2_*` na Netlify e refaça o deploy → volta a enviar para o Supabase Storage.
 - Site: apague `NEXT_PUBLIC_MEDIA_URL` na Netlify e refaça o deploy → volta a usar `public/media` (enquanto ela existir).
 - Banco: `--reverter` com o arquivo de backup (passo 7).
-
-## Pendências
-
-- Os envios feitos pelo **painel** (fotos em lote, logos de marcas, capa a partir de um quadro do vídeo) ainda vão
-  para o Supabase Storage. Continuam funcionando; para levá-los ao R2, rode a migração de novo ou troque o envio do
-  painel para o R2 (mudança separada).
 
 ## Qualidade e tamanho (medido)
 
