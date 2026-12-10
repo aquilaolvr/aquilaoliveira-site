@@ -28,3 +28,8 @@ select
   (select id from public.marcas where lower(nome) in ('bem bolado brasil', 'bem bolado') order by criado_em limit 1),
   (select id from public.marcas where lower(nome) = 'thoth' limit 1)
 where not exists (select 1 from public.projects where slug = 'bem-bolado-pizzaria-dilaura');
+
+-- link do post no Instagram (projeto final)
+update public.projects
+   set video_url = 'https://www.instagram.com/p/DcZSbC-JbqV/', results = results || '{"fonte": "Instagram"}'::jsonb
+ where slug = 'bem-bolado-pizzaria-dilaura' and video_url is null;
