@@ -28,7 +28,7 @@ export async function salvarCelula(id: string, campo: string, valor: string | bo
 /** Quais campos contam como obrigatórios (vermelho quando faltam). */
 export async function salvarObrigatorios(keys: string[]): Promise<{ ok: boolean; erro?: string }> {
   await requireAdmin();
-  const validos = keys.filter(k => CAMPOS_QUADRO.some(c => c.key === k));
+  const validos = keys.filter(k => CAMPOS_QUADRO.some(c => c.key === k) || /^x-[a-z0-9-]{1,40}$/.test(k));
   const { error } = await serviceClient().from("quadro_config").upsert({ id: 1, obrigatorios: validos, atualizado_em: new Date().toISOString() });
   if (error) return { ok: false, erro: "Rode a migration 0024 no Supabase." };
   revalidatePath("/admin/planilha"); revalidatePath("/admin/quadro"); revalidatePath("/admin/dashboard");
