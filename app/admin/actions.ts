@@ -65,7 +65,14 @@ export async function saveProject(form: FormData) {
     patch.status = "rascunho";
   }
 
-  const { error } = await db.from("projects").update(patch).eq("id", id);
+  // cliente e agência/produtora: acha na tabela marcas (sem diferenciar maiúsculas) ou cadastra
+  const cliente = str(form, "client");
+  patch.marca_id = cliente ? await marcaPorNome(cliente, "marca") : null;
+  if (form.has("agencia")) { const ag = str(form, "agencia"); patch.agencia_id = ag ? await marcaPorNome(ag, "agencia") : null; }
+
+  let { error } = await db.from("projects").update(patch).eq("id", id);
+  // antes da migration 0016 não existe agencia_id: salva o resto
+  if (error && /agencia_id/.test(error.message)) { delete patch.agencia_id; ({ error } = await db.from("projects").update(patch).eq("id", id)); }
   if (error) throw new Error(error.code === "23505" ? "Já existe um projeto com esse endereço (slug)." : error.message);
   await log(id, "admin", `${intent === "publish" ? "Publicado" : intent === "unpublish" ? "Despublicado" : "Salvo"} por ${email}`);
 
@@ -77,6 +84,21 @@ export async function saveProject(form: FormData) {
   refresh(String(patch.slug)); if (cur.slug !== patch.slug) refresh(cur.slug);
   if (intent === "preview") redirect(`/previa/${id}`);
   redirect(`/admin/projetos/${id}?ok=${auto ? "auto" : intent}`);
+}
+
+/** Id da marca com esse nome; cria se não existir (agência nova já entra como agência). */
+async function marcaPorNome(nome: string, tipo: "marca" | "agencia"): Promise<string | null> {
+  const db = serviceClient();
+  const alvo = nome.trim().toLowerCase();
+  const { data: achadas, error } = await db.from("marcas").select("id, nome").ilike("nome", nome.trim().replace(/[\\%_]/g, m => "\\" + m));
+  if (error) throw new Error(error.message);
+  const achada = (achadas ?? []).find(m => String(m.nome).toLowerCase() === alvo);
+  if (achada) return achada.id as string;
+  let { data: nova, error: e2 } = await db.from("marcas").insert({ nome: nome.trim(), tipo }).select("id").single();
+  if (e2 && /tipo/.test(e2.message)) ({ data: nova, error: e2 } = await db.from("marcas").insert({ nome: nome.trim() }).select("id").single());
+  if (e2) throw new Error(e2.message);
+  revalidatePath("/admin/marcas");
+  return (nova?.id as string) ?? null;
 }
 
 /** Põe na fila a thumb a partir de um link. Devolve false se já houver uma em andamento. */

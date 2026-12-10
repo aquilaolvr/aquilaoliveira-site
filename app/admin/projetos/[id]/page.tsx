@@ -27,13 +27,21 @@ export default async function Edit({ params, searchParams }: { params: Promise<{
   const { id } = await params; const { ok, erro } = await searchParams;
   const db = serviceClient();
   // as três consultas saem juntas (em paralelo), não uma esperando a outra
-  const [{ data }, { data: logs }, { data: jobs }] = await Promise.all([
+  const [{ data }, { data: logs }, { data: jobs }, { data: marcas }] = await Promise.all([
     db.from("projects").select("*").eq("id", id).maybeSingle(),
     db.from("job_logs").select("id, level, step, message, created_at").eq("project_id", id).order("id", { ascending: false }).limit(40),
     db.from("jobs").select("id, kind, status, error").eq("project_id", id).in("status", ["pendente", "rodando"]),
+    db.from("marcas").select("*").order("nome"),
   ]);
   if (!data) notFound();
   const p = data as Project;
+  // opções dos campos Cliente e Agência / produtora (tabela marcas; antes da 0012 não há "tipo")
+  const todas = (marcas ?? []) as { id: string; nome: string; tipo?: string }[];
+  const opcoes = {
+    clientes: todas.map(({ id, nome }) => ({ id, nome })),
+    agencias: todas.filter(m => m.tipo === "agencia").map(({ id, nome }) => ({ id, nome })),
+  };
+  const agencia = todas.find(m => m.id === p.agencia_id)?.nome ?? "";
   const fromFrameio = !!p.frameio_file_id;
   const hasSource = fromFrameio || !!(p.thumb_source_url || p.video_url);
   const busy = p.status === "processando" || (jobs?.length ?? 0) > 0;
@@ -59,13 +67,13 @@ export default async function Edit({ params, searchParams }: { params: Promise<{
       {busy && <AutoRefresh />}
 
       <div className="ed-wrap">
-        <Editor key={p.updated_at} p={{
+        <Editor key={p.updated_at} opcoes={opcoes} p={{
           id, status: p.status, slug: p.slug ?? "", title: p.title ?? "", number: p.number ?? "", year: p.year ?? "", client: p.client ?? "",
           category: p.category ?? "", subgroup: p.subgroup ?? "", role: p.role ?? "", description: p.description ?? "", ficha: p.ficha_tecnica ?? "",
           video_url: p.video_url ?? "", cover_url: p.cover_url ?? "", clip_url: p.clip_mp4_url ?? "", stills: p.stills ?? [],
           sort_order: p.sort_order == null ? "" : String(p.sort_order), featured: p.featured,
           results: (p.results ?? {}) as Record<string, number | string>,
-          tituloOriginal: String(p.dados_base?.titulo_original ?? ""), bloqueado: p.status === "processando" || p.status === "falhou",
+          tituloOriginal: String(p.dados_base?.titulo_original ?? ""), agencia, bloqueado: p.status === "processando" || p.status === "falhou",
         }} />
 
         {/* Thumb automática e sugestões (continua como antes) */}

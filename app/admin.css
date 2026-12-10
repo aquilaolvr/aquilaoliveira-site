@@ -259,3 +259,10 @@
 .ed-quadro-box{margin-top:10px}
 .ed-quadro-box summary{cursor:pointer;font-size:13px;color:#ff9b70}
 .ed-quadro{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+
+/* Cliente e Agência / produtora: escolhe do banco ou cadastra novo */
+.mc-escolhe-campo{position:relative;display:block}
+.mc-escolhe-campo input{width:100%;padding-right:34px}
+.mc-escolhe-x{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:inherit;opacity:.5;font-size:18px;line-height:1;cursor:pointer;padding:4px 6px}
+.mc-escolhe-x:hover{opacity:1}
+.mc-escolhe-novo{display:block;margin-top:4px;font-size:12px;color:#ff5a1f}
