@@ -47,6 +47,8 @@ export interface WarpCarouselProps {
   onIndexChange?: (index: number) => void;
   /** Click (without dragging) or Enter on the front card. */
   onFrontClick?: (index: number) => void;
+  /** Called once the first canvas frame has been painted. */
+  onReady?: () => void;
   /** Spin to the next card on a timer. */
   autoplay?: boolean;
   /** Seconds between autoplay spins. Longer intervals only stretch the slow tail of the spin; shorter ones compress the whole curve. */
@@ -630,6 +632,15 @@ function paintCard(
     if (img && img.complete && img.naturalWidth) {
       drawCover(ctx, w, h, img, img.naturalWidth, img.naturalHeight);
       ctx.drawImage(scrim, 0, 0, w, h);
+    } else if (card.image) {
+      // Fast gradient while the card photo is still downloading (avoids running CPU B-spline 8x on mount).
+      const cols = card.mesh && card.mesh.length ? card.mesh : ["#1a0a04", "#0b0b0b"];
+      const g = ctx.createLinearGradient(0, 0, w, h);
+      g.addColorStop(0, cols[0]);
+      g.addColorStop(1, cols[cols.length - 1]);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(scrim, 0, 0, w, h);
     } else {
       paintMesh(ctx, w, h, card.mesh);
     }
@@ -1083,6 +1094,7 @@ export function WarpCarousel({
   defaultIndex = 0,
   onIndexChange,
   onFrontClick,
+  onReady,
   autoplay = true,
   interval = 3.6667,
   step = 2,
@@ -1135,8 +1147,8 @@ export function WarpCarousel({
     visible: true,
     hiddenAt: 0,
   });
-  const props = React.useRef({ onIndexChange, onFrontClick, controlled, autoplay, gap, stepN, seconds, reduced, realCount });
-  props.current = { onIndexChange, onFrontClick, controlled, autoplay, gap, stepN, seconds, reduced, realCount };
+  const props = React.useRef({ onIndexChange, onFrontClick, onReady, controlled, autoplay, gap, stepN, seconds, reduced, realCount });
+  props.current = { onIndexChange, onFrontClick, onReady, controlled, autoplay, gap, stepN, seconds, reduced, realCount };
   const handles = React.useRef<{ kick: () => void; draw: () => void }>({ kick: () => {}, draw: () => {} });
 
   const lastIndex = React.useRef(current);
@@ -1192,6 +1204,23 @@ export function WarpCarousel({
     const glowOverride = glow ? parseColor(glow) : null;
     const glowCols = list.map((c) => (glowOverride ? glowOverride : parseColor(c.glow || "#7fd0f0")));
 
+    let readySent = false;
+    const initialNeeded = new Set(
+      [mod(current, N), mod(current - 1, N), mod(current + 1, N)].filter((idx) => {
+        const src = list[idx]?.image;
+        if (!src) return false;
+        const cached = IMAGES.get(src);
+        return !(cached && cached.complete && cached.naturalWidth);
+      }),
+    );
+    const notifyReady = () => {
+      if (readySent || disposed) return;
+      readySent = true;
+      requestAnimationFrame(() => {
+        if (!disposed) props.current.onReady?.();
+      });
+    };
+
     // card photos: repaint only the card(s) whose photo finished loading
     let imgTimer = 0;
     const dirtyImages = new Set<number>();
@@ -1200,6 +1229,7 @@ export function WarpCarousel({
       if (disposed || !cardCanvases.length || !scrimCanvas) return;
       let uploaded = false;
       dirtyImages.forEach((idx) => {
+        initialNeeded.delete(idx);
         if (lastVideoTime[idx] >= 0) return;
         const cv = cardCanvases[idx];
         const ov = overlayCanvases[idx];
@@ -1215,6 +1245,7 @@ export function WarpCarousel({
       dirtyImages.clear();
       if (uploaded && gls) gls.gl.generateMipmap(gls.gl.TEXTURE_2D_ARRAY);
       draw(performance.now() / 1000);
+      if (initialNeeded.size === 0) notifyReady();
     };
     const onImage = (idx: number) => {
       if (disposed) return;
@@ -1458,8 +1489,10 @@ export function WarpCarousel({
         L.lastT = now;
       }
       L.visible = vis;
-      if (vis) kick();
-      else if (activeVideo) {
+      if (vis) {
+        draw(now);
+        kick();
+      } else if (activeVideo) {
         videos.get(activeVideo)?.pause();
         activeVideo = null;
       }
@@ -1468,7 +1501,7 @@ export function WarpCarousel({
     const io = new IntersectionObserver((ents) => {
       inView = ents.some((e) => e.isIntersecting);
       setVisible(inView && document.visibilityState === "visible");
-    });
+    }, { rootMargin: "200px 0px" });
     io.observe(wrap);
     const onVis = () => setVisible(inView && document.visibilityState === "visible");
     document.addEventListener("visibilitychange", onVis);
@@ -1496,14 +1529,19 @@ export function WarpCarousel({
       resize();
       draw(performance.now() / 1000);
     };
-    fonts?.addEventListener?.("loadingdone", repaint);
+    const watchFonts = Boolean(fonts && fonts.status !== "loaded");
+    if (watchFonts) fonts?.addEventListener?.("loadingdone", repaint, { once: true });
 
     draw(t0);
+    const allInitialReady = initialNeeded.size === 0;
+    const readyFallback = allInitialReady ? 0 : window.setTimeout(notifyReady, 1500);
+    if (allInitialReady) notifyReady();
     kick();
     return () => {
       disposed = true;
       if (raf) cancelAnimationFrame(raf);
       if (imgTimer) clearTimeout(imgTimer);
+      if (readyFallback) clearTimeout(readyFallback);
       videos.forEach((v) => {
         v.pause();
         v.removeAttribute("src");
@@ -1514,7 +1552,7 @@ export function WarpCarousel({
       document.removeEventListener("visibilitychange", onVis);
       canvas.removeEventListener("webglcontextlost", onLost);
       canvas.removeEventListener("webglcontextrestored", onRestored);
-      fonts?.removeEventListener?.("loadingdone", repaint);
+      if (watchFonts) fonts?.removeEventListener?.("loadingdone", repaint);
       if (gls) {
         gls.gl.deleteTexture(gls.tex);
         gls.gl.deleteProgram(gls.prog);
