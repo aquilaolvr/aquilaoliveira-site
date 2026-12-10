@@ -43,7 +43,7 @@ envia arquivos direto do navegador para o R2; para isso o navegador exige CORS.
     "MaxAgeSeconds": 86400
   },
   {
-    "AllowedOrigins": ["https://aquilaoliveira.com", "https://www.aquilaoliveira.com", "http://localhost:3000"],
+    "AllowedOrigins": ["https://aquilaoliveira.com", "https://www.aquilaoliveira.com", "https://golden-cuchufli-435f18.netlify.app", "https://next--golden-cuchufli-435f18.netlify.app", "http://localhost:3000"],
     "AllowedMethods": ["PUT"],
     "AllowedHeaders": ["content-type", "cache-control"],
     "MaxAgeSeconds": 86400
