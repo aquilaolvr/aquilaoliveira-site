@@ -1,5 +1,5 @@
 import SectionHead from "@/components/v2/SectionHead";
-import { ArrowUpRight, Heart, InstagramLogo } from "@/components/v2/Icon";
+import { ArrowUpRight, InstagramLogo } from "@/components/v2/Icon";
 import type { Metadata } from "next";
 import Image from "next/image";
 import LogoWall from "@/components/v2/LogoWall";
@@ -11,12 +11,12 @@ import PhotoBand from "@/components/v2/PhotoBand";
 import PhotoWall from "@/components/v2/PhotoWall";
 import Slides from "@/components/v2/Slides";
 import { FORMACAO, TRAJ } from "@/lib/content";
-import { kitNumbers, MIDIA_KIT as K, topPosts } from "@/lib/midia-kit";
+import { kitNumbers, MIDIA_KIT as K } from "@/lib/midia-kit";
 import { getPublished } from "@/lib/projects";
 import { OG_IMAGE, personSchema } from "@/lib/site";
 import T from "@/lib/texts.json";
 import { HIGHLIGHTS, setPhotos } from "@/lib/v2";
-import { canOptimize, mediaSrc } from "@/lib/media";
+import { mediaSrc } from "@/lib/media";
 
 export const revalidate = 60;
 export const metadata: Metadata = {
@@ -131,21 +131,7 @@ export default async function Sobre() {
       </section>
 
       <PhotoBand imgs={kit} square reverse />
-
-      {/* Destaques do Instagram (do mídia kit) */}
-      <section className="v2-section">
-        <SectionHead n="09" label="Instagram" aside={`@${K.handle}`} title="Em cena" />
-        <div className="v2-highlights">
-          {topPosts(6).map(it => (
-            <a key={it.img} href={K.instagram} target="_blank" rel="noopener">
-              <Image src={it.img} alt="Áquila Oliveira em cena" width={558} height={558}
-                sizes="(max-width: 820px) 50vw, 33vw" unoptimized={!canOptimize(it.img)} />
-              <span className="v2-mono v2-dim v2-ico"><Heart aria-hidden />{it.likes} curtidas{it.video ? " · vídeo" : ""}</span>
-            </a>
-          ))}
-        </div>
-        <div className="v2-center"><a href={K.instagram} target="_blank" rel="noopener" className="v2-pill"><InstagramLogo aria-hidden /> Instagram @{K.handle} <ArrowUpRight className="is-up" aria-hidden /></a></div>
-      </section>
+      <div className="v2-center"><a href={K.instagram} target="_blank" rel="noopener" className="v2-pill"><InstagramLogo aria-hidden /> Instagram @{K.handle} <ArrowUpRight className="is-up" aria-hidden /></a></div>
 
       {/* Fechamento */}
       <section className="v2-section">
