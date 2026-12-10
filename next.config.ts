@@ -3,10 +3,10 @@ import type { NextConfig } from "next";
 
 const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname : undefined;
 // Mídia no Cloudflare R2 (docs/GUIA-CLOUDFLARE-R2.md). O domínio fixo entra sempre; outro, se a variável apontar para ele.
-const mediaUrl = (process.env.NEXT_PUBLIC_MEDIA_URL || "").replace(/\/$/, "");
-const mediaHosts = [...new Set(["media.aquilaoliveira.com", ...(mediaUrl ? [new URL(mediaUrl).hostname] : [])])];
+const mediaUrl = (process.env.NEXT_PUBLIC_MEDIA_URL || "https://media.aquilaoliveira.com").replace(/\/$/, "");
+const mediaHosts = [...new Set(["media.aquilaoliveira.com", new URL(mediaUrl).hostname])];
 // Depois da migração, quando public/media sai do repositório, endereços antigos /media/… redirecionam para o R2.
-const redirectLocalMedia = !!mediaUrl && !existsSync("public/media");
+const redirectLocalMedia = !existsSync("public/media");
 
 const config: NextConfig = {
   poweredByHeader: false,

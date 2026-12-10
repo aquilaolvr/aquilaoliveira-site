@@ -1,6 +1,6 @@
 /** Mídia kit (/midia-kit, link fechado: fora do menu, do sitemap e do Google).
  *  Conteúdo vindo do portfólio do Instagram (@aquilaolvr). Para atualizar: troque as fotos em
- *  public/media/midia-kit/ e os números aqui. */
+ *  site/midia-kit/ no R2 e os números aqui. */
 export type PortItem = { img: string; likes: string; video?: boolean };
 export type PortSection = { title: string; text?: string; items: PortItem[] };
 

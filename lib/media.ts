@@ -3,11 +3,11 @@
  *
  * - Arquivos gerados pelo worker e pelo painel: URL completa no banco (https://media.aquilaoliveira.com/projects/…).
  * - Arquivos fixos que viviam em public/media: no R2 ficam sob /site/ (public/media/images/x.webp → /site/images/x.webp).
- *   Com NEXT_PUBLIC_MEDIA_URL preenchida, todo "/media/…" do código e dos dados vira a URL do R2;
- *   sem ela, o site segue servindo os arquivos locais de public/media (nada quebra antes da migração).
+ *   Todo "/media/…" do código e dos dados vira a URL do R2 (NEXT_PUBLIC_MEDIA_URL troca o domínio, se precisar).
+ *   A pasta public/media saiu do repositório: para pôr um arquivo fixo novo, suba no R2 em site/<caminho>.
  */
 export const MEDIA_HOST = "media.aquilaoliveira.com";
-export const MEDIA_URL = (process.env.NEXT_PUBLIC_MEDIA_URL || "").replace(/\/$/, "");
+export const MEDIA_URL = (process.env.NEXT_PUBLIC_MEDIA_URL || `https://${MEDIA_HOST}`).replace(/\/$/, "");
 
 /** "/media/x" → "<MEDIA_URL>/site/x" quando o R2 está ligado; qualquer outro endereço passa direto. */
 export function mediaSrc(src: string): string;
@@ -21,7 +21,7 @@ export function mediaSrc(src: string | null | undefined) {
 export const isMediaHost = (src: string) => src.startsWith(`https://${MEDIA_HOST}/`) || (!!MEDIA_URL && src.startsWith(`${MEDIA_URL}/`));
 
 /**
- * O next/image pode otimizar (redimensionar, AVIF/WebP)? Só os nossos arquivos: public/media e o R2.
+ * O next/image pode otimizar (redimensionar, AVIF/WebP)? Só os nossos arquivos (R2).
  * Links de terceiros (YouTube, Vimeo…) vão direto, sem passar pelo otimizador.
  */
 export const canOptimize = (src: string) => src.startsWith("/media/") || isMediaHost(src);

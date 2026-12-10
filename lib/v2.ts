@@ -4,8 +4,8 @@ import { mediaSrc } from "./media";
 
 /**
  * Vídeo principal da home (corte de 1 a 1min30 dos melhores trabalhos).
- * Quando o editor entregar, salve em public/media/video/reel-principal.mp4 (e o poster em
- * public/media/images/reel-principal.webp) e mude `ready` para true. Enquanto isso, a home passa pelos clipes atuais.
+ * Quando o editor entregar, suba no R2 em site/video/reel-principal.mp4 (e o poster em
+ * site/images/reel-principal.webp) e mude `ready` para true. Enquanto isso, a home passa pelos clipes atuais.
  */
 /**
  * Abertura da home. Troque aqui para testar:
@@ -31,7 +31,7 @@ export const FESTIVAIS = [
 /**
  * Carrossel colorido da home (Destaques): só vídeo em movimento — animação, festival, VT com letreiro.
  * Cada cartão leva ao projeto (`slug`). Foto parada não entra aqui: vai para o carrossel de fotos (No set).
- * Para trocar, mude a lista: o vídeo fica em public/media/video e a capa (para o celular) em public/media/images/projetos.
+ * Para trocar, mude a lista: o vídeo fica no R2 em site/video e a capa (para o celular) em site/images/projetos.
  */
 export type CarrosselItem = { slug: string; title: string; client: string; role: string; year: string; video: string; cover: string };
 const VT = (n: string) => ({ video: mediaSrc(`/media/video/${n}.mp4`), cover: mediaSrc(`/media/images/projetos/${n}.webp`) });
@@ -132,7 +132,7 @@ export const HIGHLIGHTS: { valor: string; rotulo: string; fonte: string; validad
 
 /**
  * Rádio do site. Por enquanto toca uma playlist do YouTube (cole o link ou o ID em `youtubePlaylist`).
- * No futuro: liste as suas trilhas em `tracks` (arquivos em public/media/audio/) e elas têm prioridade.
+ * No futuro: liste as suas trilhas em `tracks` (arquivos no R2 em site/audio/) e elas têm prioridade.
  * Navegadores só deixam tocar som depois do primeiro clique/toque do visitante: a rádio começa nesse momento.
  */
 export const RADIO: { youtubePlaylist: string; tracks: { src: string; title: string }[] } = {

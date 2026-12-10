@@ -333,7 +333,7 @@ Segurança (RLS): o público só lê projetos **publicados**; o resto passa pelo
 | `lib/` | Supabase, dados de exemplo, textos, SEO (`site.ts`), assinatura do webhook (`frameio.ts`) |
 | `worker/` | `pipeline.py` (fluxo), `thumbs.py` (FFmpeg), `links.py` (download por link), `frameio.py`, `suggest.py` (Claude), `db.py` |
 | `supabase/` | Migrações e os 51 projetos |
-| `public/media/` | Fotos, cards (WebP + JPG) e thumbs dos projetos atuais |
+| R2 `site/` | Fotos, cards e vídeos fixos do site (antes em `public/media/`; ver `docs/GUIA-CLOUDFLARE-R2.md`) |
 | `.github/workflows/worker.yml` | Roda o worker |
 
 ---

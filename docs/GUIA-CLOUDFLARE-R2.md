@@ -157,6 +157,10 @@ e imagens devem vir de `media.aquilaoliveira.com` (imagens otimizadas aparecem c
 Com tudo certo, peça para remover `public/media` do repositório (≈120 MB). Depois disso, qualquer endereço antigo
 `/media/…` passa a redirecionar automaticamente para o R2 (`next.config.ts`).
 
+**Feito em 10/12/2026.** Os 368 arquivos foram conferidos no R2 antes. Para pôr um arquivo fixo novo no site, suba no
+bucket em `site/<pasta>/<arquivo>` e use `/media/<pasta>/<arquivo>` no código. Para recuperar a pasta antiga:
+`git checkout 330d9b6 -- public/media`.
+
 Opcional: `python scripts/migrate-media-r2.py --executar --repo` troca também os endereços em
 `lib/seed-projects.json` e `supabase/seed.sql` (dados de exemplo usados sem banco).
 
