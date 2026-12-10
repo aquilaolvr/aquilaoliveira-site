@@ -20,6 +20,7 @@ const OK: Record<string, string> = {
   link: "Baixando o vídeo e gerando a thumb automaticamente — leva alguns minutos.",
   auto: "Salvo. Como o projeto ganhou um link de vídeo e não tinha thumb, a thumb automática já foi pedida.",
   ocupado: "Já existe uma thumb sendo gerada para este projeto. Espere terminar.",
+  espera: "Pedido na fila, mas o painel não conseguiu acordar o worker (falta o GITHUB_DISPATCH_TOKEN na Netlify). Ele só roda no próximo ciclo automático do GitHub, que pode levar horas.",
 };
 
 export default async function Edit({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string; erro?: string }> }) {
