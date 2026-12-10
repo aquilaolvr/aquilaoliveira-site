@@ -1,3 +1,4 @@
+import { midiasDe } from "./midias";
 import content from "./site-content.json";
 import type { Project } from "./types";
 import { mediaSrc } from "./media";
@@ -90,8 +91,9 @@ export function setPhotos(published: Project[], livres: FotoLivre[] = []): V2Pho
   const out: V2Photo[] = [];
   const visto = new Set<string>();
   const add = (f: V2Photo) => { if (f.img && !visto.has(f.img)) { visto.add(f.img); out.push(f); } };
-  for (const p of published) for (const img of (p.stills ?? []).slice(0, 2))
-    add({ img, href: `/projeto/${p.slug}`, label: p.title ?? "", cta: "Ver projeto" });
+  // fotos marcadas "Home" no editor (até 3 por projeto); sem mídias cadastradas, as 2 primeiras fotos
+  for (const p of published) for (const m of midiasDe(p).filter(m => m.tipo === "foto" && m.home !== false).slice(0, 3))
+    add({ img: m.url, href: `/projeto/${p.slug}`, label: p.title ?? "", cta: "Ver projeto" });
   for (const f of livres) add({ img: f.url, href: "/projetos", label: f.legenda || "Bastidores", cta: "Ver projetos" });
   const set = (content.set as { img: string; to: string; label?: string }[]).map(s => ({ ...s, img: mediaSrc(s.img) })).concat(EXTRA);
   for (const s of set) {

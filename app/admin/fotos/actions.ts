@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/admin";
 import { apagarArquivo, caminhoDaUrl, type Envio, prepararEnvio, tamanhoEnviado, urlPublica } from "@/lib/storage";
 import { serviceClient } from "@/lib/supabase/server";
+import { fotosDe, limpaMidias, midiasDe, type Midia } from "@/lib/midias";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX = 2 * 1024 * 1024;
@@ -35,21 +36,32 @@ export async function confirmarFoto(path: string, legenda: string): Promise<{ ok
   return { ok: true };
 }
 
-/** Foto de projeto: depois de enviada (pedirUpload/confirmarUpload do editor), entra no fim das fotos internas. */
-export async function adicionarStills(id: string, urls: string[]): Promise<{ ok: true } | Falha> {
+/** Fotos e vídeos de projeto já enviados (pedirUpload/confirmarUpload): entram no fim da galeria do projeto. */
+export async function adicionarMidias(id: string, itens: Midia[]): Promise<{ ok: true } | Falha> {
   await requireAdmin();
   if (!UUID.test(id)) return { ok: false, erro: "Projeto inválido." };
+  const doProjeto = (u: unknown) => typeof u === "string" && (caminhoDaUrl(u) ?? "").startsWith(`projetos/${id}/`);
+  const novas = limpaMidias(itens).filter(m => doProjeto(m.url) && (!m.poster || doProjeto(m.poster))).slice(0, 100);
+  if (!novas.length) return { ok: false, erro: "Nenhum arquivo válido." };
   const db = serviceClient();
-  const novas = (Array.isArray(urls) ? urls : [])
-    .filter(u => typeof u === "string" && (caminhoDaUrl(u) ?? "").startsWith(`projetos/${id}/`)).slice(0, 100);
-  if (!novas.length) return { ok: false, erro: "Nenhuma foto válida." };
-  const { data: p } = await db.from("projects").select("stills").eq("id", id).maybeSingle();
+  let { data: p, error } = await db.from("projects").select("stills, midias").eq("id", id).maybeSingle();
+  const semColuna = Boolean(error);
+  if (semColuna) ({ data: p } = await db.from("projects").select("stills").eq("id", id).maybeSingle() as never);   // antes da 0027
   if (!p) return { ok: false, erro: "Projeto não encontrado." };
-  const stills = [...((p.stills as string[] | null) ?? []), ...novas.filter(u => !(p.stills ?? []).includes(u))];
-  const { error } = await db.from("projects").update({ stills }).eq("id", id);
-  if (error) return { ok: false, erro: "Não consegui salvar no projeto." };
+  const ms = [...midiasDe(p), ...novas];
+  const juntas = limpaMidias(ms);
+  const patch: Record<string, unknown> = { stills: fotosDe(juntas) };
+  if (!semColuna) patch.midias = juntas;
+  else if (novas.some(m => m.tipo === "video")) return { ok: false, erro: "Rode a migration 0027 no Supabase para guardar vídeos." };
+  const { error: e2 } = await db.from("projects").update(patch).eq("id", id);
+  if (e2) return { ok: false, erro: "Não consegui salvar no projeto." };
   refresh(); revalidatePath(`/admin/projetos/${id}`);
   return { ok: true };
+}
+
+/** Compatível com o envio antigo: só fotos. */
+export async function adicionarStills(id: string, urls: string[]): Promise<{ ok: true } | Falha> {
+  return adicionarMidias(id, (Array.isArray(urls) ? urls : []).map(url => ({ tipo: "foto" as const, url, home: true })));
 }
 
 export async function mostrarFoto(id: string, mostrar: boolean) {

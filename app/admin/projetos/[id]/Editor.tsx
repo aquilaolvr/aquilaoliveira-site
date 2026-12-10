@@ -4,7 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { detect } from "@/components/admin/LinkField";
 import SubmitButton from "@/components/admin/SubmitButton";
 import { CATS, METRICS, SUBS } from "@/lib/content";
-import { duracaoDoVideo, imagemParaWebp } from "@/lib/imagem";
+import { duracaoDoVideo, imagemParaWebp, posterDoVideo } from "@/lib/imagem";
+import { fotosDe, type Midia } from "@/lib/midias";
 import { enviarArquivo } from "@/lib/envio";
 import { slugify, sugerirTitulo } from "@/lib/titulo";
 import { saveProject } from "../../actions";
@@ -15,7 +16,7 @@ import EscolheMarca, { type OpcaoMarca } from "@/components/admin/EscolheMarca";
 export type EditorProject = {
   id: string; status: string; slug: string; title: string; number: string; year: string; client: string;
   category: string; subgroup: string; role: string; description: string; ficha: string; video_url: string;
-  cover_url: string; clip_url: string; stills: string[]; sort_order: string; featured: boolean;
+  cover_url: string; clip_url: string; stills: string[]; midias: Midia[]; sort_order: string; featured: boolean;
   results: Record<string, number | string>; tituloOriginal: string; bloqueado: boolean;
   agencia: string; produtora: string;
 };
@@ -34,7 +35,8 @@ export default function Editor({ p, opcoes }: { p: EditorProject; opcoes: Opcoes
   const [video, setVideo] = useState(p.video_url);
   const [cover, setCover] = useState(p.cover_url);
   const [clip, setClip] = useState(p.clip_url);
-  const [stills, setStills] = useState<string[]>(p.stills);
+  const [midias, setMidias] = useState<Midia[]>(p.midias);
+  const stills = fotosDe(midias);
   const [dirty, setDirty] = useState(false);
   const [enviando, setEnviando] = useState<string | null>(null);
   const [msg, setMsg] = useState<Msg>(null);
@@ -101,7 +103,7 @@ export default function Editor({ p, opcoes }: { p: EditorProject; opcoes: Opcoes
     setTimeout(() => (el.matches("input,textarea,select,button") ? el : el.querySelector<HTMLElement>("input,textarea,select,button"))?.focus({ preventScroll: true }), 350);
   }
 
-  async function enviar(kind: "capa" | "still" | "clipe", blob: Blob, ext: string): Promise<string> {
+  async function enviar(kind: "capa" | "still" | "clipe" | "video", blob: Blob, ext: string): Promise<string> {
     const r = await pedirUpload(p.id, kind, ext);
     if (!r.ok) throw new Error(r.erro);
     await enviarArquivo(r, blob, blob.type);
@@ -144,16 +146,31 @@ export default function Editor({ p, opcoes }: { p: EditorProject; opcoes: Opcoes
     setClip(await enviar("clipe", f, "mp4"));
     setMsg({ tipo: "ok", texto: "Clipe enviado. Clique em Salvar rascunho para guardar." });
   });
-  const subirFotos = (fs: FileList | null) => fs?.length && tarefa("Enviando fotos…", async () => {
-    const novas: string[] = [];
-    for (const [i, f] of Array.from(fs).entries()) {
-      setEnviando(`Enviando foto ${i + 1} de ${fs.length}…`);
-      const { blob, ext } = await imagemParaWebp(f, 1600);
-      novas.push(await enviar("still", blob, ext));
-      setStills(s => [...s.filter(x => !novas.includes(x)), ...novas]);
+  // Fotos e vídeos juntos (ex.: um carrossel do Instagram baixado): cada foto vira webp; cada vídeo sobe inteiro, com uma capa tirada dele.
+  const subirMidias = (fs: FileList | null) => fs?.length && tarefa("Enviando mídias…", async () => {
+    const lista = Array.from(fs).filter(f => f.type.startsWith("image/") || f.type.startsWith("video/") || /\.(mov|mp4|m4v|webm)$/i.test(f.name));
+    const pulados: string[] = [];
+    for (const [i, f] of lista.entries()) {
+      setEnviando(`Enviando ${i + 1} de ${lista.length}…`);
+      if (f.type.startsWith("image/")) {
+        const { blob, ext } = await imagemParaWebp(f, 1600);
+        const url = await enviar("still", blob, ext);
+        setMidias(m => [...m, { tipo: "foto", url, home: true }]);
+        continue;
+      }
+      if (f.size > 300 * 1048576) { pulados.push(`${f.name} (${(f.size / 1048576).toFixed(0)} MB, máximo 300 MB)`); continue; }
+      const ext = (f.name.match(/\.(mp4|mov|m4v|webm)$/i)?.[1] ?? "mp4").toLowerCase();
+      let poster: string | null = null;
+      try { const { blob, ext: pe } = await imagemParaWebp(await posterDoVideo(f), 1280); poster = await enviar("still", blob, pe); } catch { /* sem capa: o navegador mostra o 1º quadro */ }
+      const url = await enviar("video", f, ext);
+      setMidias(m => [...m, { tipo: "video", url, poster }]);
     }
+    setMsg({ tipo: pulados.length ? "erro" : "ok", texto: pulados.length
+      ? `Ficaram de fora: ${pulados.join(", ")}. O resto foi enviado; clique em Salvar rascunho.`
+      : "Mídias enviadas. Marque o que vai para a home e clique em Salvar rascunho." });
   });
-  const mover = (de: number, para: number) => { if (para < 0 || para >= stills.length) return; setStills(s => { const n = [...s]; n.splice(para, 0, n.splice(de, 1)[0]); return n; }); setDirty(true); };
+  const mover = (de: number, para: number) => { if (para < 0 || para >= midias.length) return; setMidias(s => { const n = [...s]; n.splice(para, 0, n.splice(de, 1)[0]); return n; }); setDirty(true); };
+  const mudaMidia = (i: number, patch: Partial<Midia>) => { setMidias(s => s.map((m, j) => (j === i ? { ...m, ...patch } : m))); setDirty(true); };
 
   const bloqueado = p.bloqueado;
   const publicado = p.status === "publicado";
@@ -165,6 +182,7 @@ export default function Editor({ p, opcoes }: { p: EditorProject; opcoes: Opcoes
       <input type="hidden" name="cover_url" value={cover} /><input type="hidden" name="cover_url_orig" value={p.cover_url} />
       <input type="hidden" name="clip_mp4_url" value={clip} /><input type="hidden" name="clip_mp4_url_orig" value={p.clip_url} />
       <input type="hidden" name="stills" value={stills.join("\n")} />
+      <input type="hidden" name="midias" value={JSON.stringify(midias)} />
       <input type="hidden" name="ficha_tecnica_orig" value={p.ficha} />
 
       {/* 1 · Checklist (sempre visível) */}
@@ -243,25 +261,37 @@ export default function Editor({ p, opcoes }: { p: EditorProject; opcoes: Opcoes
           </div>
 
           <div className="ed-sub">
-            <b>Fotos <em>({stills.length})</em></b>
-            <ul className="ed-stills">
-              {stills.map((s, i) => (
-                <li key={s} draggable onDragStart={() => setArrasta(i)} onDragOver={e => e.preventDefault()}
+            <b>Fotos e vídeos de bastidor <em>({midias.length})</em></b>
+            <ul className="ed-stills ed-midias">
+              {midias.map((m, i) => (
+                <li key={m.url} draggable onDragStart={() => setArrasta(i)} onDragOver={e => e.preventDefault()}
                     onDrop={() => { if (arrasta !== null) mover(arrasta, i); setArrasta(null); }} className={arrasta === i ? "arrasta" : ""}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={s} alt={`Foto ${i + 1}`} />
+                  {m.tipo === "video"
+                    ? (m.poster
+                      // eslint-disable-next-line @next/next/no-img-element
+                      ? <img src={m.poster} alt={`Vídeo ${i + 1}`} />
+                      : <video src={m.url} muted preload="metadata" />)
+                    // eslint-disable-next-line @next/next/no-img-element
+                    : <img src={m.url} alt={`Foto ${i + 1}`} />}
+                  {m.tipo === "video" && <span className="ed-badge">vídeo</span>}
                   <span className="ed-ord">
                     <button type="button" aria-label="Subir" disabled={i === 0} onClick={() => mover(i, i - 1)}>↑</button>
-                    <button type="button" aria-label="Descer" disabled={i === stills.length - 1} onClick={() => mover(i, i + 1)}>↓</button>
-                    <button type="button" aria-label="Remover foto" onClick={() => { setStills(x => x.filter((_, j) => j !== i)); setDirty(true); }}>✕</button>
+                    <button type="button" aria-label="Descer" disabled={i === midias.length - 1} onClick={() => mover(i, i + 1)}>↓</button>
+                    <button type="button" aria-label="Remover" onClick={() => { setMidias(x => x.filter((_, j) => j !== i)); setDirty(true); }}>✕</button>
                   </span>
+                  {m.tipo === "foto" && (
+                    <label className="ed-home" title="Também aparece na galeria da home e do Sobre">
+                      <input type="checkbox" checked={m.home !== false} onChange={e => mudaMidia(i, { home: e.target.checked })} /> Home
+                    </label>
+                  )}
                 </li>
               ))}
             </ul>
-            <label className="btn ed-file">Subir fotos
-              <input type="file" accept="image/*" multiple hidden disabled={ocupado} onChange={e => { subirFotos(e.target.files); e.target.value = ""; }} />
+            <label className="btn ed-file">Subir fotos e vídeos
+              <input type="file" accept="image/*,video/*,.mov,.mp4,.m4v,.webm" multiple hidden disabled={ocupado} onChange={e => { subirMidias(e.target.files); e.target.value = ""; }} />
             </label>
-            <small className="mute">Arraste para mudar a ordem (ou use as setas). Cada foto vira webp de até 1600 px.</small>
+            <small className="mute">Pode subir um carrossel inteiro de uma vez (fotos e vídeos juntos, vídeo até 300 MB). Tudo entra na galeria do projeto,
+              intercalado com o texto; desmarque “Home” nas fotos que devem ficar só dentro do projeto. Arraste ou use as setas para mudar a ordem.</small>
           </div>
         </div>
       </details>

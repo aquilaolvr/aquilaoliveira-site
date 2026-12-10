@@ -34,5 +34,8 @@ export function withMedia<T extends { stills?: string[] | null }>(p: T): T {
   const out: Record<string, unknown> = { ...p };
   for (const k of URL_FIELDS) if (typeof out[k] === "string") out[k] = mediaSrc(out[k] as string);
   if (Array.isArray(p.stills)) out.stills = p.stills.map(s => mediaSrc(s));
+  const ms = (p as { midias?: unknown }).midias;
+  if (Array.isArray(ms)) out.midias = ms.map(m => (m && typeof m === "object"
+    ? { ...m, url: typeof m.url === "string" ? mediaSrc(m.url) : m.url, ...(typeof m.poster === "string" ? { poster: mediaSrc(m.poster) } : {}) } : m));
   return out as T;
 }

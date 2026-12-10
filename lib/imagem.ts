@@ -68,3 +68,21 @@ export async function logoParaPng(src: Blob | string): Promise<Blob> {
   if (!blob) throw new Error("Não consegui gerar o PNG.");
   return blob;
 }
+
+/** Quadro de um vídeo (perto de `seg` segundos) como imagem, para servir de capa (poster) na galeria. */
+export function posterDoVideo(file: Blob, seg = 0.6): Promise<Blob> {
+  return new Promise((ok, erro) => {
+    const v = document.createElement("video"), url = URL.createObjectURL(file);
+    const fim = (e?: Error, b?: Blob) => { URL.revokeObjectURL(url); if (b) ok(b); else erro(e ?? new Error("Não consegui ler este vídeo.")); };
+    v.muted = true; v.playsInline = true; v.preload = "auto";
+    v.onloadedmetadata = () => { v.currentTime = Math.min(seg, Math.max(0, (v.duration || 1) / 2)); };
+    v.onseeked = () => {
+      const c = document.createElement("canvas");
+      c.width = v.videoWidth; c.height = v.videoHeight;
+      c.getContext("2d")!.drawImage(v, 0, 0);
+      c.toBlob(b => (b ? fim(undefined, b) : fim(new Error("Não consegui gerar a capa do vídeo."))), "image/jpeg", 0.9);
+    };
+    v.onerror = () => fim();
+    v.src = url;
+  });
+}

@@ -357,3 +357,8 @@ td.pl-thumb.qd-ok{outline:2px solid #2f6b45;outline-offset:-2px}td.pl-thumb.qd-a
 .qt-conv-box textarea{width:100%}
 .qt-extra{justify-content:space-between}
 .qt-nova{display:flex;gap:6px;margin-top:8px}.qt-nova input{flex:1}
+.ed-midias li{position:relative}
+.ed-midias video{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.ed-badge{position:absolute;top:6px;left:6px;background:#000c;color:#fff;font-size:10px;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:2px 8px}
+.ed-home{display:flex;gap:6px;align-items:center;font-size:11px;padding:4px 6px}
+.ft-card video{width:100%;aspect-ratio:1;object-fit:cover;display:block}

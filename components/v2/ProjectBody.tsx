@@ -2,6 +2,8 @@ import { ArrowLeft, Play } from "./Icon";
 import Image from "next/image";
 import Link from "next/link";
 import { categoriasDe, nomeDe, type Cat } from "@/lib/tags";
+import { intercalar, midiasDe } from "@/lib/midias";
+import MidiaVideo from "./MidiaVideo";
 import { METRICS, SUBS, vimeoId, youtubeId } from "@/lib/content";
 import type { Project } from "@/lib/types";
 import { fmtViews } from "@/lib/v2";
@@ -22,6 +24,15 @@ export default function ProjectBody({ p, cats = [] }: { p: Project; cats?: Cat[]
   const { embed, hosted } = embedOf(p);
   const clip = p.clip_webm_url || p.clip_mp4_url;
   const views = fmtViews(p.results?.views);
+  const midias = midiasDe(p);
+  // descrição em parágrafos, intercalada com a galeria de bastidores (fotos e vídeos)
+  const blocos = intercalar(p.description || p.role, midias);
+  const ficha = p.ficha_tecnica ? (
+    <div className="v2-p-ficha">
+      <p className="v2-mono v2-dim">Ficha técnica</p>
+      {p.ficha_tecnica.split("\n").filter(Boolean).map((l, i) => <p key={i}>{l}</p>)}
+    </div>
+  ) : null;
   const metrics = METRICS.filter(([k]) => typeof p.results?.[k as keyof typeof p.results] === "number");
   return (
     <>
@@ -65,21 +76,26 @@ export default function ProjectBody({ p, cats = [] }: { p: Project; cats?: Cat[]
       </section>
 
       <section className="v2-p-body">
-        <p className="v2-p-desc">{p.description || p.role}</p>
-        {p.ficha_tecnica && (
-          <div className="v2-p-ficha">
-            <p className="v2-mono v2-dim">Ficha técnica</p>
-            {p.ficha_tecnica.split("\n").filter(Boolean).map((l, i) => <p key={i}>{l}</p>)}
-          </div>
-        )}
-        {p.stills.length > 0 && (
-          <div className="v2-stills">{p.stills.map((s, idx) => (
-            <Image key={s} src={s} alt={`${p.title} — imagem`} width={1280} height={720}
-              sizes={idx === 0 && p.stills.length % 2 === 1 ? "100vw" : "(max-width: 820px) 100vw, 50vw"}
-              quality={85} unoptimized={!canOptimize(s)} style={{ height: "auto" }} />
-          ))}</div>
-        )}
-        {!embed && !hosted && p.stills.length === 0 && <p className="v2-mono v2-dim">Vídeo e imagens em breve.</p>}
+        {blocos.length === 0 && <p className="v2-p-desc">{p.role}</p>}
+        {blocos.map((b, i) => (
+          b.tipo === "texto"
+            ? <div key={i}>
+                <p className={i === 0 ? "v2-p-desc" : "v2-p-par"}>{b.texto}</p>
+                {i === 0 && ficha}
+              </div>
+            : <div key={i} className={`v2-galeria v2-gal-${Math.min(b.midias.length, 3)}`}>
+                {b.midias.map((m, j) => m.tipo === "video"
+                  ? <MidiaVideo key={m.url} src={m.url} poster={m.poster} legenda={m.legenda} />
+                  : <figure key={m.url} className="v2-gal-item">
+                      <Image src={m.url} alt={m.legenda || `${p.title} — bastidores`} width={1280} height={1600}
+                        sizes={b.midias.length === 1 ? "100vw" : "(max-width: 820px) 100vw, 50vw"} quality={85}
+                        unoptimized={!canOptimize(m.url)} />
+                      {m.legenda && <figcaption className="v2-mono v2-dim">{m.legenda}</figcaption>}
+                    </figure>)}
+              </div>
+        ))}
+        {(blocos.length === 0 || blocos[0].tipo !== "texto") && ficha}
+        {!embed && !hosted && midias.length === 0 && <p className="v2-mono v2-dim">Vídeo e imagens em breve.</p>}
       </section>
 
       {caseDe(p.slug) && <CasePortfolio c={caseDe(p.slug)!} titulo={p.title ?? ""} />}

@@ -1,3 +1,4 @@
+import { midiasDe } from "@/lib/midias";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Thumb from "@/components/Thumb";
@@ -72,7 +73,7 @@ export default async function Edit({ params, searchParams }: { params: Promise<{
         <Editor key={p.updated_at} opcoes={opcoes} p={{
           id, status: p.status, slug: p.slug ?? "", title: p.title ?? "", number: p.number ?? "", year: p.year ?? "", client: p.client ?? "",
           category: p.category ?? "", subgroup: p.subgroup ?? "", role: p.role ?? "", description: p.description ?? "", ficha: p.ficha_tecnica ?? "",
-          video_url: p.video_url ?? "", cover_url: p.cover_url ?? "", clip_url: p.clip_mp4_url ?? "", stills: p.stills ?? [],
+          video_url: p.video_url ?? "", cover_url: p.cover_url ?? "", clip_url: p.clip_mp4_url ?? "", stills: p.stills ?? [], midias: midiasDe(p),
           sort_order: p.sort_order == null ? "" : String(p.sort_order), featured: p.featured,
           results: (p.results ?? {}) as Record<string, number | string>,
           tituloOriginal: String(p.dados_base?.titulo_original ?? ""), agencia, produtora, bloqueado: p.status === "processando" || p.status === "falhou",

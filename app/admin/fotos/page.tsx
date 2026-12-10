@@ -22,7 +22,7 @@ export default async function Fotos() {
       <div className="adm-top"><h1>Fotos</h1></div>
       <p className="mute">
         Arraste várias fotos de uma vez e marque, em cada uma, o projeto dela ou “Foto livre”.
-        Foto de projeto entra nas fotos internas do projeto (e na galeria do site, se ele estiver publicado).
+        Foto ou vídeo de projeto entra na galeria interna do projeto (intercalada com o texto). Fotos também vão para a galeria da home; desmarque “Home” no editor do projeto para deixar só dentro dele.
         Foto livre aparece só na galeria. Elas são convertidas para WebP leve antes de subir.
       </p>
       <Lote projetos={projetos} />
