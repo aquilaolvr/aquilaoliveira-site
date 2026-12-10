@@ -24,6 +24,9 @@ const config: NextConfig = {
       { source: "/admin/:path*", headers: [{ key: "X-Frame-Options", value: "DENY" }, { key: "Content-Security-Policy", value: "frame-ancestors 'none'" }] },
       // mídia kit é link fechado: buscadores não indexam
       { source: "/midia-kit", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }] },
+      // apresentação SESI Escola de Heróis: link fechado (página e PDF)
+      { source: "/sesi-escola-de-herois", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }] },
+      { source: "/sesi-escola-de-herois/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }] },
       { source: "/media/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
       { source: "/og.jpg", headers: [{ key: "Cache-Control", value: "public, max-age=86400" }] },
     ];
@@ -37,6 +40,10 @@ const config: NextConfig = {
       { source: "/trabalhos", destination: "/projetos", permanent: true },
       ...(redirectLocalMedia ? [{ source: "/media/:path*", destination: `${mediaUrl}/site/:path*`, permanent: true }] : []),
     ];
+  },
+  // página estática em public/sesi-escola-de-herois/: o Next não abre index.html sozinho
+  async rewrites() {
+    return [{ source: "/sesi-escola-de-herois", destination: "/sesi-escola-de-herois/index.html" }];
   },
   images: {
     formats: ["image/avif", "image/webp"],
