@@ -3,7 +3,7 @@ import AdminBar from "@/components/admin/AdminBar";
 import { requireAdmin } from "@/lib/admin";
 import { camposDe, resumo } from "@/lib/quadro";
 import { serviceClient } from "@/lib/supabase/server";
-import { reprovarThumb, selecionar } from "./actions";
+import { apagarComentario, comentar, reprovarThumb, salvarObservacao, selecionar } from "./actions";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Quadro de status" };
@@ -20,6 +20,16 @@ export default async function Quadro({ searchParams }: { searchParams: Promise<{
   const noQuadro = todos.filter(p => p.selecionado);
   const banco = todos.filter(p => !p.selecionado && (!q || `${p.title} ${p.client}`.toLowerCase().includes(q.toLowerCase())));
   const abaBanco = ver === "banco";
+
+  // conversa de cada projeto do quadro (sem a tabela ainda: lista vazia)
+  type Com = { id: number; project_id: string; autor: string; texto: string; criado_em: string };
+  const coms = new Map<string, Com[]>();
+  if (noQuadro.length) {
+    const { data: cs } = await serviceClient().from("projeto_comentarios").select("id, project_id, autor, texto, criado_em")
+      .in("project_id", noQuadro.map(p => p.id)).order("criado_em", { ascending: false }).limit(1000);
+    for (const c of (cs ?? []) as Com[]) coms.set(c.project_id, [...(coms.get(c.project_id) ?? []), c]);
+  }
+  const quando = (d: string) => new Date(d).toLocaleString("pt-BR", { timeZone: "America/Bahia", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 
   const cards = noQuadro.map(p => ({ p, campos: camposDe(p as never) })).map(x => ({ ...x, r: resumo(x.campos) }))
     .sort((a, b) => Number(a.r.pronto) - Number(b.r.pronto) || b.r.faltam - a.r.faltam);
@@ -60,6 +70,26 @@ export default async function Quadro({ searchParams }: { searchParams: Promise<{
                   <ul className="qd-campos">
                     {campos.map(c => <li key={c.key} className={`qd-${c.cor}`} title={c.dica ?? (c.obrigatorio ? "Obrigatório" : "Opcional")}>{c.label}</li>)}
                   </ul>
+                  <form action={salvarObservacao.bind(null, p.id)} className="qd-obs">
+                    <label>Observação<textarea name="observacao" rows={2} maxLength={1000} defaultValue={String(p.observacao ?? "")} placeholder="O que falta, combinados, avisos para o time…" /></label>
+                    <button className="btn ghost sm">Salvar observação</button>
+                  </form>
+                  <details className="qd-conversa">
+                    <summary>Comentários <b>{coms.get(p.id)?.length ?? 0}</b></summary>
+                    <ul>
+                      {(coms.get(p.id) ?? []).map(c => (
+                        <li key={c.id}>
+                          <small className="mute">{c.autor.split("@")[0]} · {quando(c.criado_em)}</small>
+                          <p>{c.texto}</p>
+                          <form action={apagarComentario.bind(null, c.id)}><button className="qd-x" aria-label="Apagar comentário">apagar</button></form>
+                        </li>
+                      ))}
+                    </ul>
+                    <form action={comentar.bind(null, p.id)} className="qd-novo">
+                      <textarea name="texto" rows={2} maxLength={1000} required placeholder="Escreva um comentário para o time…" />
+                      <button className="btn sm">Comentar</button>
+                    </form>
+                  </details>
                   <div className="qd-acoes">
                     {p.cover_url && (
                       <form action={reprovarThumb.bind(null, p.id, !p.thumb_reprovada)}>

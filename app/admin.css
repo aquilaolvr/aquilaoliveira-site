@@ -291,3 +291,10 @@
 .qd-banco li{display:grid;grid-template-columns:72px 1fr auto auto;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .qd-banco img,.qd-banco .db-semcapa{width:72px;height:42px;object-fit:cover;border-radius:4px}
 .qd-b-tit{display:flex;flex-direction:column;min-width:0}
+.qd-obs{display:flex;flex-direction:column;gap:6px}.qd-obs label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--mute)}
+.qd-obs textarea,.qd-novo textarea{width:100%;resize:vertical}
+.qd-conversa summary{cursor:pointer;font-size:12px;color:var(--mute)}.qd-conversa summary b{color:#fff;font-weight:500;margin-left:4px}
+.qd-conversa ul{list-style:none;margin:10px 0;padding:0;display:flex;flex-direction:column;gap:10px;max-height:220px;overflow:auto}
+.qd-conversa li{background:#141414;border-radius:8px;padding:8px 10px}.qd-conversa li p{margin:2px 0 0;white-space:pre-wrap}
+.qd-x{background:none;border:0;color:var(--mute);font-size:11px;padding:0;cursor:pointer;text-decoration:underline}
+.qd-novo{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
