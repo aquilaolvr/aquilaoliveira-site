@@ -10,6 +10,7 @@ import { fmtViews } from "@/lib/v2";
 import { caseDe } from "@/lib/cases";
 import CasePortfolio from "./CasePortfolio";
 import { canOptimize } from "@/lib/media";
+import { HostedVideo } from "@/components/TrackPage";
 
 /** Player embutido (YouTube/Vimeo) ou arquivo de vídeo hospedado. */
 export function embedOf(p: Pick<Project, "video_url">) {
@@ -48,7 +49,7 @@ export default function ProjectBody({ p, cats = [] }: { p: Project; cats?: Cat[]
           <div className="v2-embed v2-p-player">
             {embed && <iframe src={`${embed}${embed.includes("?") ? "&" : "?"}autoplay=1&mute=1&muted=1&playsinline=1`} title={p.title ?? ""}
               allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen />}
-            {hosted && <video src={hosted} controls autoPlay muted playsInline preload="metadata" poster={p.cover_url ?? undefined} />}
+            {hosted && <HostedVideo slug={p.slug} src={hosted} poster={p.cover_url ?? undefined} />}
           </div>
         ) : (
         <div className="v2-media">
@@ -85,7 +86,7 @@ export default function ProjectBody({ p, cats = [] }: { p: Project; cats?: Cat[]
               </div>
             : <div key={i} className={`v2-galeria v2-gal-${Math.min(b.midias.length, 3)}`}>
                 {b.midias.map((m, j) => m.tipo === "video"
-                  ? <MidiaVideo key={m.url} src={m.url} poster={m.poster} legenda={m.legenda} />
+                  ? <MidiaVideo key={m.url} src={m.url} poster={m.poster} legenda={m.legenda} slug={p.slug} />
                   : <figure key={m.url} className="v2-gal-item">
                       <Image src={m.url} alt={m.legenda || `${p.title} — bastidores`} width={1280} height={1600}
                         sizes={b.midias.length === 1 ? "100vw" : "(max-width: 820px) 100vw, 50vw"} quality={85}
@@ -98,7 +99,7 @@ export default function ProjectBody({ p, cats = [] }: { p: Project; cats?: Cat[]
         {!embed && !hosted && midias.length === 0 && <p className="v2-mono v2-dim">Vídeo e imagens em breve.</p>}
       </section>
 
-      {caseDe(p.slug) && <CasePortfolio c={caseDe(p.slug)!} titulo={p.title ?? ""} />}
+      {caseDe(p.slug) && <CasePortfolio c={caseDe(p.slug)!} titulo={p.title ?? ""} slug={p.slug} />}
 
       {metrics.length > 0 && (
         <section className="v2-section v2-numbers" aria-label="Resultados">

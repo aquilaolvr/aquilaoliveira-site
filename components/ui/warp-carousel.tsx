@@ -47,6 +47,8 @@ export interface WarpCarouselProps {
   onIndexChange?: (index: number) => void;
   /** Click (without dragging) or Enter on the front card. */
   onFrontClick?: (index: number) => void;
+  /** Called when the user manually navigates via drag, side click, or arrow keys. */
+  onInteract?: (acao: "arraste" | "seta", index: number) => void;
   /** Called once the first canvas frame has been painted. */
   onReady?: () => void;
   /** Spin to the next card on a timer. */
@@ -1094,6 +1096,7 @@ export function WarpCarousel({
   defaultIndex = 0,
   onIndexChange,
   onFrontClick,
+  onInteract,
   onReady,
   autoplay = true,
   interval = 3.6667,
@@ -1147,8 +1150,8 @@ export function WarpCarousel({
     visible: true,
     hiddenAt: 0,
   });
-  const props = React.useRef({ onIndexChange, onFrontClick, onReady, controlled, autoplay, gap, stepN, seconds, reduced, realCount });
-  props.current = { onIndexChange, onFrontClick, onReady, controlled, autoplay, gap, stepN, seconds, reduced, realCount };
+  const props = React.useRef({ onIndexChange, onFrontClick, onInteract, onReady, controlled, autoplay, gap, stepN, seconds, reduced, realCount });
+  props.current = { onIndexChange, onFrontClick, onInteract, onReady, controlled, autoplay, gap, stepN, seconds, reduced, realCount };
   const handles = React.useRef<{ kick: () => void; draw: () => void }>({ kick: () => {}, draw: () => {} });
 
   const lastIndex = React.useRef(current);
@@ -1612,9 +1615,15 @@ export function WarpCarousel({
       L.mode = "rest";
       const r = wrapRef.current!.getBoundingClientRect();
       const u = (e.clientX - r.left - r.width / 2) / Math.min(r.width / 720, r.height / 440);
-      if (u > 168) request(lastIndex.current + 1);
-      else if (u < -168) request(lastIndex.current - 1);
-      else props.current.onFrontClick?.(mod(lastIndex.current, props.current.realCount));
+      if (u > 168) {
+        const nextIdx = lastIndex.current + 1;
+        request(nextIdx);
+        props.current.onInteract?.("seta", mod(nextIdx, props.current.realCount));
+      } else if (u < -168) {
+        const nextIdx = lastIndex.current - 1;
+        request(nextIdx);
+        props.current.onInteract?.("seta", mod(nextIdx, props.current.realCount));
+      } else props.current.onFrontClick?.(mod(lastIndex.current, props.current.realCount));
       return;
     }
     if (now - L.lastT > 0.08) L.v = 0;
@@ -1630,13 +1639,16 @@ export function WarpCarousel({
       if (p.onIndexChange) p.onIndexChange(mod(next, p.realCount));
       if (!p.controlled) setInner(next);
     }
+    props.current.onInteract?.("arraste", mod(lastIndex.current, props.current.realCount));
     handles.current.kick();
   };
   const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (e.key === "Enter" && props.current.onFrontClick) { props.current.onFrontClick(mod(lastIndex.current, props.current.realCount)); return; }
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
     e.preventDefault();
-    request(lastIndex.current + (e.key === "ArrowRight" ? 1 : -1));
+    const nextIdx = lastIndex.current + (e.key === "ArrowRight" ? 1 : -1);
+    request(nextIdx);
+    props.current.onInteract?.("seta", mod(nextIdx, props.current.realCount));
   };
 
   const front = list[mod(current, N)];
