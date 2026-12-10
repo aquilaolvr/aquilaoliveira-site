@@ -1,5 +1,6 @@
 import content from "./site-content.json";
 import type { Project } from "./types";
+import { mediaSrc } from "./media";
 
 /**
  * Vídeo principal da home (corte de 1 a 1min30 dos melhores trabalhos).
@@ -14,7 +15,7 @@ import type { Project } from "./types";
  */
 export const HERO_MODE: "centro" | "preta" | "video" = "centro";
 
-export const MAIN_REEL = { ready: false, src: "/media/video/reel-principal.mp4", poster: "/media/images/reel-principal.webp" };
+export const MAIN_REEL = { ready: false, src: mediaSrc("/media/video/reel-principal.mp4"), poster: mediaSrc("/media/images/reel-principal.webp") };
 
 /** Prévias com letreiro gravado na imagem e sem fonte para um corte limpo: ficam fora da abertura (continuam na lista e em /projetos). */
 export const HERO_SKIP = ["festa-literaria-negra-e-indigena", "festival-de-verao-uniftc"];
@@ -33,7 +34,7 @@ export const FESTIVAIS = [
  * Para trocar, mude a lista: o vídeo fica em public/media/video e a capa (para o celular) em public/media/images/projetos.
  */
 export type CarrosselItem = { slug: string; title: string; client: string; role: string; year: string; video: string; cover: string };
-const VT = (n: string) => ({ video: `/media/video/${n}.mp4`, cover: `/media/images/projetos/${n}.webp` });
+const VT = (n: string) => ({ video: mediaSrc(`/media/video/${n}.mp4`), cover: mediaSrc(`/media/images/projetos/${n}.webp`) });
 export const CARROSSEL: CarrosselItem[] = [
   { slug: "afropunk-experience-2026", title: "AFROPUNK Experience Rio", client: "AFROPUNK · IDW", role: "VT de divulgação", year: "2026", ...VT("vt-afropunk-rio") },
   { slug: "festival-de-verao", title: "Festival de Verão — Ivete Sangalo", client: "Gamboa / Bahia Eventos", role: "VT clipão para TV", year: "2025", ...VT("vt-fv25-ivete") },
@@ -42,9 +43,9 @@ export const CARROSSEL: CarrosselItem[] = [
   { slug: "afropunk-experience-2026", title: "AFROPUNK Experience Recife", client: "AFROPUNK · IDW", role: "VT de divulgação", year: "2026", ...VT("vt-afropunk-recife") },
   { slug: "festival-de-verao", title: "Festival de Verão — Léo Santana", client: "Gamboa / Bahia Eventos", role: "VT clipão para TV", year: "2025", ...VT("vt-fv25-leo") },
   { slug: "festival-de-verao", title: "Festival de Verão — Abertura", client: "Gamboa / Bahia Eventos", role: "Abertura de campanha (9:16)", year: "2025",
-    video: "/media/video/festival-de-verao-v.mp4", cover: "/media/images/projetos/03-01-frame-hd.webp" },
+    video: mediaSrc("/media/video/festival-de-verao-v.mp4"), cover: mediaSrc("/media/images/projetos/03-01-frame-hd.webp") },
   { slug: "festival-de-verao-uniftc", title: "Festival de Verão · UniFTC", client: "UniFTC", role: "Cobertura com entrega no mesmo dia", year: "2023",
-    video: "/media/video/festival-de-verao-uniftc.mp4", cover: "/media/images/projetos/03-05-frame.webp" },
+    video: mediaSrc("/media/video/festival-de-verao-uniftc.mp4"), cover: mediaSrc("/media/images/projetos/03-05-frame.webp") },
 ];
 
 /** Trabalhos que não aparecem na página inicial (continuam em /projetos). */
@@ -70,10 +71,10 @@ export function homeProjects(all: Project[]): Project[] {
 
 /** Fotos de bastidor e o trabalho de cada uma (lib/site-content.json → set, mais as fotos de palco). */
 const EXTRA = [
-  { img: "/media/images/hero-home.webp", to: "sobre", label: "Áquila Oliveira" },
-  { img: "/media/images/palco2.webp", to: "afropunk-2026" },
-  { img: "/media/images/afropunk1.webp", to: "afropunk-2026" },
-  { img: "/media/images/projetos/03-04-palco.webp", to: "afropunk-2026" },
+  { img: mediaSrc("/media/images/hero-home.webp"), to: "sobre", label: "Áquila Oliveira" },
+  { img: mediaSrc("/media/images/palco2.webp"), to: "afropunk-2026" },
+  { img: mediaSrc("/media/images/afropunk1.webp"), to: "afropunk-2026" },
+  { img: mediaSrc("/media/images/projetos/03-04-palco.webp"), to: "afropunk-2026" },
 ];
 
 export type V2Photo = { img: string; href: string; label: string; cta: string };
@@ -92,7 +93,7 @@ export function setPhotos(published: Project[], livres: FotoLivre[] = []): V2Pho
   for (const p of published) for (const img of (p.stills ?? []).slice(0, 2))
     add({ img, href: `/projeto/${p.slug}`, label: p.title ?? "", cta: "Ver projeto" });
   for (const f of livres) add({ img: f.url, href: "/projetos", label: f.legenda || "Bastidores", cta: "Ver projetos" });
-  const set = (content.set as { img: string; to: string; label?: string }[]).concat(EXTRA);
+  const set = (content.set as { img: string; to: string; label?: string }[]).map(s => ({ ...s, img: mediaSrc(s.img) })).concat(EXTRA);
   for (const s of set) {
     const p = bySlug.get(s.to);
     add(p ? { img: s.img, href: `/projeto/${p.slug}`, label: s.label ?? p.title ?? "", cta: "Ver projeto" }

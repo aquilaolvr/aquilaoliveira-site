@@ -1,5 +1,5 @@
 """Thumb animada: 5 trechos de 1 s sorteados (fora dos 5% iniciais e finais) → clipe de 5 s,
-sem áudio, em loop, MP4 (H.264) + WebM (VP9) 1280×720, mais um JPG estático de fallback 1400×788.
+sem áudio, em loop, MP4 (H.264) + WebM (VP9) 1920×1080, mais a capa estática 1920×1080 (JPG + WebP).
 
 Teste sozinho, sem banco nem Frame.io:
     python -m worker thumb-test caminho/do/video.mp4 [pasta_saida]
@@ -16,6 +16,14 @@ from pathlib import Path
 from . import config
 
 N_POINTS = 5
+
+# Codificação (qualidade alta: o R2 não cobra tráfego). H.264 com CRF 20 e teto de 6 Mb/s;
+# VP9 em "qualidade restrita" (CRF 31 com teto de 4 Mb/s — o VP9 rende ~30% a mais por bit).
+X264 = ["-c:v", "libx264", "-preset", "slow", "-crf", "20", "-maxrate", "6M", "-bufsize", "12M",
+        "-profile:v", "high", "-pix_fmt", "yuv420p", "-movflags", "+faststart"]
+VP9 = ["-c:v", "libvpx-vp9", "-crf", "31", "-b:v", "4M", "-row-mt", "1", "-deadline", "good", "-cpu-used", "2",
+       "-pix_fmt", "yuv420p"]
+WEBP_QUALITY = "88"
 SEG_SECONDS = 1.0
 MARGIN = 0.05
 
@@ -92,19 +100,17 @@ def build(src: Path, out_dir: Path, seed: int | None = None) -> ThumbResult:
 
     mp4, webm, poster = out_dir / "thumb.mp4", out_dir / "thumb.webm", out_dir / "poster.jpg"
     _run(["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", graph, "-map", "[out]", "-an",
-          "-c:v", "libx264", "-preset", "slow", "-crf", "26", "-maxrate", "2M", "-bufsize", "4M", "-profile:v", "high", "-pix_fmt", "yuv420p",
-          "-movflags", "+faststart", str(mp4)])
+          *X264, str(mp4)])
     # WebM a partir do MP4 já montado (mesmos trechos).
-    _run(["ffmpeg", "-v", "error", "-y", "-i", str(mp4), "-an", "-c:v", "libvpx-vp9", "-b:v", "1600k", "-crf", "34",
-          "-row-mt", "1", "-deadline", "good", "-cpu-used", "4", str(webm)])
+    _run(["ffmpeg", "-v", "error", "-y", "-i", str(mp4), "-an", *VP9, str(webm)])
 
-    # Fallback estático: quadro do meio do trecho central, em 1400×788.
+    # Capa estática: quadro do meio do trecho central, em 1920×1080.
     mid = points[len(points) // 2] + seg / 2
     _run(["ffmpeg", "-v", "error", "-y", "-ss", f"{mid:.3f}", "-i", str(src), "-frames:v", "1",
-          "-vf", _scale(config.POSTER_W, config.POSTER_H), "-q:v", "3", str(poster)])
-    # mesma imagem em WebP (metade do peso) — o JPG fica para prévias de link (WhatsApp etc.)
+          "-vf", _scale(config.POSTER_W, config.POSTER_H), "-q:v", "2", str(poster)])
+    # mesma imagem em WebP (bem mais leve) — o JPG fica para prévias de link (WhatsApp etc.)
     poster_webp = out_dir / "poster.webp"
-    _run(["ffmpeg", "-v", "error", "-y", "-i", str(poster), "-c:v", "libwebp", "-quality", "78", str(poster_webp)])
+    _run(["ffmpeg", "-v", "error", "-y", "-i", str(poster), "-c:v", "libwebp", "-quality", WEBP_QUALITY, str(poster_webp)])
 
     frames = extract_frames(src, out_dir, duration)
 

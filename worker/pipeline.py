@@ -229,8 +229,17 @@ def regenerate_suggestion(db, fio: Frameio, job: dict, log: StepLogger):
 
 
 def _is_auto(url: str | None) -> bool:
-    """Imagem gerada pelo sistema (pode ser trocada); cards e fotos manuais ficam."""
-    return not url or "/storage/v1/object/public/" in url
+    """Imagem gerada pelo sistema (pode ser trocada); cards e fotos manuais ficam.
+
+    "Nossa" = Supabase Storage ou o domínio de mídia (R2). Os arquivos fixos do site, que vieram de
+    public/media, ficam no R2 sob /site/ e contam como escolhidos à mão (não são trocados).
+    """
+    if not url:
+        return True
+    if "/storage/v1/object/public/" in url:
+        return True
+    base = config.MEDIA_PUBLIC_URL + "/"
+    return url.startswith(base) and not url.startswith(base + "site/")
 
 
 def from_link(db, job: dict, log: StepLogger):

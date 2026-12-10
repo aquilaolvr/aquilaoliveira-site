@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { canOptimize } from "@/lib/media";
 
 /** Faixa de fotos passando sozinha (sem clique), em destaque. reverse: anda para o outro lado. */
 export default function PhotoBand({ imgs, square = false, reverse = false }: { imgs: string[]; square?: boolean; reverse?: boolean }) {
@@ -11,7 +12,7 @@ export default function PhotoBand({ imgs, square = false, reverse = false }: { i
       <div className="v2-band-track">
         {[...imgs, ...imgs].map((src, k) => (
           <Image key={k} src={src} alt="" width={w} height={h} sizes={sizes} fetchPriority="low"
-            unoptimized={!src.startsWith("/media/")} />
+            unoptimized={!canOptimize(src)} />
         ))}
       </div>
     </div>

@@ -9,3 +9,6 @@ next-env.d.ts
 __pycache__/
 .venv/
 worker/.tmp/
+
+# backup da migração para o R2 (valores antigos das URLs)
+migracao-r2-*.json

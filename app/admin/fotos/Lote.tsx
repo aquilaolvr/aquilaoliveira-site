@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { imagemParaWebp } from "@/lib/imagem";
-import { browserClient } from "@/lib/supabase/browser";
+import { enviarArquivo } from "@/lib/envio";
 import { confirmarUpload, pedirUpload } from "../projetos/[id]/media-actions";
 import { adicionarStills, confirmarFoto, pedirUploadFoto } from "./actions";
 
@@ -39,13 +39,11 @@ export default function Lote({ projetos }: { projetos: { id: string; nome: strin
         const { blob, ext } = await imagemParaWebp(i.file, 1600);
         if (i.destino === LIVRE) {
           const r = await pedirUploadFoto(ext); if (!r.ok) throw new Error(r.erro);
-          const up = await browserClient().storage.from("media").uploadToSignedUrl(r.path, r.token, blob, { contentType: `image/${ext === "jpg" ? "jpeg" : ext}` });
-          if (up.error) throw new Error(up.error.message);
+          await enviarArquivo(r, blob, `image/${ext === "jpg" ? "jpeg" : ext}`);
           const c = await confirmarFoto(r.path, i.legenda); if (!c.ok) throw new Error(c.erro);
         } else {
           const r = await pedirUpload(i.destino, "still", ext); if (!r.ok) throw new Error(r.erro);
-          const up = await browserClient().storage.from("media").uploadToSignedUrl(r.path, r.token, blob, { contentType: `image/${ext === "jpg" ? "jpeg" : ext}` });
-          if (up.error) throw new Error(up.error.message);
+          await enviarArquivo(r, blob, `image/${ext === "jpg" ? "jpeg" : ext}`);
           const c = await confirmarUpload(i.destino, r.path); if (!c.ok) throw new Error(c.erro);
           porProjeto.set(i.destino, [...(porProjeto.get(i.destino) ?? []), c.url]);
         }

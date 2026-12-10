@@ -1,6 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/admin";
+import { apagarArquivo, type Envio, prepararEnvio, tamanhoEnviado, urlPublica } from "@/lib/storage";
 import { serviceClient } from "@/lib/supabase/server";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -161,13 +162,12 @@ export async function logoDoLink(id: string, link: string): Promise<{ ok: true; 
 }
 
 /** Upload do logo (PNG já recortado no navegador): o servidor cria o endereço, o navegador só recebe um token de uso único. */
-export async function pedirUploadLogo(id: string): Promise<{ ok: true; path: string; token: string } | Falha> {
+export async function pedirUploadLogo(id: string): Promise<({ ok: true } & Envio) | Falha> {
   await requireAdmin();
   if (!UUID.test(id)) return { ok: false, erro: "Marca inválida." };
   const path = `marcas/${id}/logo-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}.png`;
-  const { data, error } = await serviceClient().storage.from("media").createSignedUploadUrl(path);
-  if (error || !data) return { ok: false, erro: "Não consegui preparar o envio." };
-  return { ok: true, path, token: data.token };
+  const e = await prepararEnvio(path);
+  return e ? { ok: true, ...e } : { ok: false, erro: "Não consegui preparar o envio." };
 }
 
 export async function confirmarLogo(id: string, path: string, status: "automatico" | "aprovado"): Promise<{ ok: true; url: string } | Falha> {
@@ -175,12 +175,10 @@ export async function confirmarLogo(id: string, path: string, status: "automatic
   const m = UUID.test(id) ? path.match(/^marcas\/([^/]+)\/(logo-[a-z0-9-]+\.png)$/) : null;
   if (!m || m[1] !== id || !["automatico", "aprovado"].includes(status)) return { ok: false, erro: "Arquivo inválido." };
   const db = serviceClient();
-  const { data: lista } = await db.storage.from("media").list(`marcas/${id}`, { search: m[2], limit: 5 });
-  const f = lista?.find(x => x.name === m[2]);
-  const tam = Number((f?.metadata as { size?: number } | undefined)?.size ?? NaN);
-  if (!f || !Number.isFinite(tam)) return { ok: false, erro: "Não encontrei o arquivo enviado." };
-  if (tam > 1048576) { await db.storage.from("media").remove([path]); return { ok: false, erro: "O logo ficou maior que 1 MB." }; }
-  const url = db.storage.from("media").getPublicUrl(path).data.publicUrl;
+  const tam = await tamanhoEnviado(path);
+  if (tam === null) return { ok: false, erro: "Não encontrei o arquivo enviado." };
+  if (tam > 1048576) { await apagarArquivo(path); return { ok: false, erro: "O logo ficou maior que 1 MB." }; }
+  const url = urlPublica(path);
   await db.from("marcas").update({ logo_url: url, logo_status: status }).eq("id", id);
   refresh();
   return { ok: true, url };

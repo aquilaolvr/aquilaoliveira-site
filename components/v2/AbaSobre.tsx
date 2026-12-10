@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { mediaSrc } from "@/lib/media";
 
 /**
  * Aba "Sobre mim" meio escondida na borda da tela. Só aparece quando o contato (rodapé) entra na rolagem;
@@ -21,7 +22,7 @@ export default function AbaSobre() {
   return (
     <Link href="/sobre" className={`v2-aba-sobre${ver ? " on" : ""}`} aria-label="Sobre mim: quem está por trás dos projetos" tabIndex={ver ? 0 : -1}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/media/images/retrato-2026.webp" alt="" />
+      <img src={mediaSrc("/media/images/retrato-2026.webp")} alt="" />
       <span className="v2-mono"><small>Quem está por trás?</small>Sobre mim →</span>
     </Link>
   );
