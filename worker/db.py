@@ -1,10 +1,15 @@
-"""Acesso ao Supabase pela API REST (PostgREST + Storage) com a service role."""
+"""Acesso ao Supabase pela API REST (PostgREST + Storage) com a service role.
+
+A mídia gerada vai para o Cloudflare R2 quando ele está configurado (worker/storage.py);
+sem as variáveis do R2, continua indo para o Supabase Storage.
+"""
 import mimetypes
 from pathlib import Path
 
 import requests
 
 from . import config
+from .storage import R2, r2_configured
 
 
 class Supabase:
@@ -15,6 +20,7 @@ class Supabase:
             raise RuntimeError("Configure SUPABASE_URL (ou NEXT_PUBLIC_SUPABASE_URL) e SUPABASE_SERVICE_ROLE_KEY.")
         self.s = requests.Session()
         self.s.headers.update({"apikey": key, "Authorization": f"Bearer {key}"})
+        self.r2 = R2() if r2_configured() else None
 
     # ---------- tabelas ----------
     def _check(self, r: requests.Response):
@@ -48,6 +54,8 @@ class Supabase:
 
     # ---------- storage ----------
     def upload(self, local: Path, dest: str, content_type: str | None = None) -> str:
+        if self.r2:
+            return self.r2.upload(local, dest, content_type)
         ctype = content_type or mimetypes.guess_type(local.name)[0] or "application/octet-stream"
         with open(local, "rb") as f:
             r = self.s.post(f"{self.url}/storage/v1/object/{config.BUCKET}/{dest}", data=f,

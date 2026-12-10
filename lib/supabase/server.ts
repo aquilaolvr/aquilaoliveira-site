@@ -5,7 +5,9 @@ import { createClient } from "@supabase/supabase-js";
 /** Cliente com a sessão do usuário (cookies) — para saber quem está logado. */
 export async function sessionClient() {
   const store = await cookies();
+  const lembrar = store.get("op-lembrar")?.value !== "0";
   return createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+    ...(lembrar ? {} : { cookieOptions: { maxAge: undefined } }),
     cookies: {
       getAll: () => store.getAll(),
       setAll: list => {

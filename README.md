@@ -198,9 +198,9 @@ tamanho em `MAX_DOWNLOAD_GB`. O que foi digitado à mão nunca é sobrescrito; a
 
 1. `ffprobe` lê a duração. A janela útil vai de **5% a 95%** do vídeo.
 2. A janela é dividida em 5 faixas e um trecho de **1 s** é sorteado dentro de cada uma (aleatório, sem sobrepor, em ordem).
-3. Um único `ffmpeg` junta os trechos: **5 s, sem áudio, 1280×720 (16:9), 25 fps**, em loop.
-4. Saídas: `thumb.mp4` (H.264, `+faststart`), `thumb.webm` (VP9), capa `poster.webp` + `poster.jpg` (1400×788).
-5. Tudo vai para o bucket `media` do Supabase Storage, com nome novo a cada geração (sem cache velho).
+3. Um único `ffmpeg` junta os trechos: **5 s, sem áudio, 1920×1080 (16:9), 25 fps**, em loop.
+4. Saídas: `thumb.mp4` (H.264 CRF 20, teto 6 Mb/s, `+faststart`), `thumb.webm` (VP9 CRF 31, teto 4 Mb/s), capa `poster.webp` (qualidade 88) + `poster.jpg` (1920×1080).
+5. Tudo vai para o Cloudflare R2 (`media.aquilaoliveira.com`, ver `docs/GUIA-CLOUDFLARE-R2.md`) — ou, sem as chaves do R2, para o bucket `media` do Supabase Storage —, com nome novo a cada geração (sem cache velho).
 
 No site, a thumb toca só quando está visível; quem pede menos movimento no sistema vê a imagem parada.
 
@@ -333,7 +333,7 @@ Segurança (RLS): o público só lê projetos **publicados**; o resto passa pelo
 | `lib/` | Supabase, dados de exemplo, textos, SEO (`site.ts`), assinatura do webhook (`frameio.ts`) |
 | `worker/` | `pipeline.py` (fluxo), `thumbs.py` (FFmpeg), `links.py` (download por link), `frameio.py`, `suggest.py` (Claude), `db.py` |
 | `supabase/` | Migrações e os 51 projetos |
-| `public/media/` | Fotos, cards (WebP + JPG) e thumbs dos projetos atuais |
+| R2 `site/` | Fotos, cards e vídeos fixos do site (antes em `public/media/`; ver `docs/GUIA-CLOUDFLARE-R2.md`) |
 | `.github/workflows/worker.yml` | Roda o worker |
 
 ---

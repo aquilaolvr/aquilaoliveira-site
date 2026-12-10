@@ -5,22 +5,26 @@ import { detect } from "@/components/admin/LinkField";
 import SubmitButton from "@/components/admin/SubmitButton";
 import { CATS, METRICS, SUBS } from "@/lib/content";
 import { duracaoDoVideo, imagemParaWebp } from "@/lib/imagem";
-import { browserClient } from "@/lib/supabase/browser";
+import { enviarArquivo } from "@/lib/envio";
 import { slugify, sugerirTitulo } from "@/lib/titulo";
 import { saveProject } from "../../actions";
 import { confirmarUpload, imagemDoVideo, pedirUpload, slugExiste } from "./media-actions";
 import QuadroDoVideo from "./QuadroDoVideo";
+import EscolheMarca, { type OpcaoMarca } from "@/components/admin/EscolheMarca";
 
 export type EditorProject = {
   id: string; status: string; slug: string; title: string; number: string; year: string; client: string;
   category: string; subgroup: string; role: string; description: string; ficha: string; video_url: string;
   cover_url: string; clip_url: string; stills: string[]; sort_order: string; featured: boolean;
   results: Record<string, number | string>; tituloOriginal: string; bloqueado: boolean;
+  agencia: string; produtora: string;
 };
+
+export type OpcoesMarca = { clientes: OpcaoMarca[]; agencias: OpcaoMarca[] };
 
 type Msg = { tipo: "ok" | "erro"; texto: string } | null;
 
-export default function Editor({ p }: { p: EditorProject }) {
+export default function Editor({ p, opcoes }: { p: EditorProject; opcoes: OpcoesMarca }) {
   const [title, setTitle] = useState(p.title);
   const [slug, setSlug] = useState(p.slug);
   const [slugAuto, setSlugAuto] = useState(!p.slug || p.slug.startsWith("base-"));
@@ -100,8 +104,7 @@ export default function Editor({ p }: { p: EditorProject }) {
   async function enviar(kind: "capa" | "still" | "clipe", blob: Blob, ext: string): Promise<string> {
     const r = await pedirUpload(p.id, kind, ext);
     if (!r.ok) throw new Error(r.erro);
-    const { error } = await browserClient().storage.from("media").uploadToSignedUrl(r.path, r.token, blob, { contentType: blob.type });
-    if (error) throw new Error(`Não consegui enviar o arquivo: ${error.message}`);
+    await enviarArquivo(r, blob, blob.type);
     const c = await confirmarUpload(p.id, r.path);
     if (!c.ok) throw new Error(c.erro);
     return c.url;
@@ -279,14 +282,18 @@ export default function Editor({ p }: { p: EditorProject }) {
           <small className="mute">aquilaoliveira.com/projeto/{slug || "…"}</small>
           {slugRepetido && <small className="adm-err">Já existe outro projeto com este endereço. Mude o título ou o endereço.</small>}
           <div className="row2">
-            <label>Cliente<input name="client" defaultValue={p.client} /></label>
+            <EscolheMarca name="client" label="Cliente" opcoes={opcoes.clientes} inicial={p.client} placeholder="Escolha ou digite um novo" onChange={mudar} />
             <label>Ano<input name="year" defaultValue={p.year} inputMode="numeric" /></label>
+          </div>
+          <div className="row2">
+            <EscolheMarca name="agencia" label="Agência" opcoes={opcoes.agencias} inicial={p.agencia} placeholder="Escolha ou digite uma nova" onChange={mudar} />
+            <EscolheMarca name="produtora" label="Produtora (contratante)" opcoes={opcoes.agencias} inicial={p.produtora} placeholder="Escolha ou digite uma nova" onChange={mudar} />
           </div>
           <div className="row2">
             <label htmlFor="campo-categoria">Categoria
               <select id="campo-categoria" name="category" value={category} onChange={e => setCategory(e.target.value)}>
                 <option value="">—</option>
-                {Object.entries(CATS).filter(([k]) => k !== "todos").map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                {Object.entries(CATS).filter(([k]) => k !== "todos").map(([k, v]) => <option key={k} value={k} disabled={k === "politica" && category !== "politica"}>{k === "politica" ? `${v} (desativada)` : v}</option>)}
               </select>
             </label>
             <label>Grupo

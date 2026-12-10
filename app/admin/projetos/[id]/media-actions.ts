@@ -1,6 +1,7 @@
 "use server";
 import { requireAdmin } from "@/lib/admin";
 import { vimeoId, youtubeId } from "@/lib/content";
+import { apagarArquivo, type Envio, prepararEnvio, tamanhoEnviado, urlPublica } from "@/lib/storage";
 import { serviceClient } from "@/lib/supabase/server";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -16,7 +17,7 @@ type Falha = { ok: false; erro: string };
  * Passo 1 do envio: o servidor (já checado como operador) cria o endereço de upload. O navegador só recebe um
  * token de uso único para ESTE arquivo — nenhuma chave do Supabase vai para o navegador.
  */
-export async function pedirUpload(id: string, kind: Kind, ext: string): Promise<{ ok: true; path: string; token: string } | Falha> {
+export async function pedirUpload(id: string, kind: Kind, ext: string): Promise<({ ok: true } & Envio) | Falha> {
   await requireAdmin();
   const lim = LIMITES[kind as Kind];
   if (!UUID.test(id) || !lim || !(lim.exts as readonly string[]).includes(ext)) return { ok: false, erro: "Pedido de envio inválido." };
@@ -24,9 +25,8 @@ export async function pedirUpload(id: string, kind: Kind, ext: string): Promise<
   const { data: p } = await db.from("projects").select("id").eq("id", id).maybeSingle();
   if (!p) return { ok: false, erro: "Projeto não encontrado." };
   const path = `projetos/${id}/${kind}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-  const { data, error } = await db.storage.from("media").createSignedUploadUrl(path);
-  if (error || !data) return { ok: false, erro: "Não consegui preparar o envio." };
-  return { ok: true, path, token: data.token };
+  const e = await prepararEnvio(path);
+  return e ? { ok: true, ...e } : { ok: false, erro: "Não consegui preparar o envio." };
 }
 
 /** Passo 2: confere o que foi realmente enviado (tamanho) e devolve o endereço público. Arquivo fora do limite é apagado. */
@@ -36,16 +36,13 @@ export async function confirmarUpload(id: string, path: string): Promise<{ ok: t
   if (!m || m[1] !== id) return { ok: false, erro: "Arquivo inválido." };
   const lim = LIMITES[m[2] as Kind];
   if (!(lim.exts as readonly string[]).includes(m[3])) return { ok: false, erro: "Formato não aceito." };
-  const db = serviceClient(), nome = path.split("/").pop()!;
-  const { data: lista } = await db.storage.from("media").list(`projetos/${id}`, { search: nome, limit: 5 });
-  const f = lista?.find(x => x.name === nome);
-  const tam = Number((f?.metadata as { size?: number } | undefined)?.size ?? NaN);
-  if (!f || !Number.isFinite(tam)) return { ok: false, erro: "Não encontrei o arquivo enviado." };
+  const tam = await tamanhoEnviado(path);
+  if (tam === null) return { ok: false, erro: "Não encontrei o arquivo enviado." };
   if (tam > lim.max) {
-    await db.storage.from("media").remove([path]);
+    await apagarArquivo(path);
     return { ok: false, erro: `${lim.nome} tem ${(tam / 1048576).toFixed(1)} MB; o máximo é ${lim.max / 1048576} MB.` };
   }
-  return { ok: true, url: db.storage.from("media").getPublicUrl(path).data.publicUrl };
+  return { ok: true, url: urlPublica(path) };
 }
 
 /** O endereço (slug) já é de outro projeto? */

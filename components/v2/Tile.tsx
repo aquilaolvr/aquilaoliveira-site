@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import Slides from "./Slides";
 import type { Project } from "@/lib/types";
+import { canOptimize } from "@/lib/media";
 
 const TILE_SIZES = {
   s: "(max-width: 820px) 50vw, 33vw",
@@ -28,7 +29,7 @@ export default function Tile({ p, size = "m", eager = false }: { p: Project; siz
         {gallery
           ? <Slides imgs={gallery} run={over} every={900} eager={eager} sizes={TILE_SIZES[size]} />
           : p.cover_url && <Image src={p.cover_url} alt="" fill sizes={TILE_SIZES[size]}
-              loading={eager ? "eager" : "lazy"} unoptimized={!p.cover_url.startsWith("/media/")} />}
+              loading={eager ? "eager" : "lazy"} unoptimized={!canOptimize(p.cover_url)} />}
         {clip && (
           <video ref={vid} className={playingFrame ? "is-ready" : ""} muted loop playsInline preload="none"
             onPlaying={() => setPlayingFrame(true)}>

@@ -1,12 +1,13 @@
 /** Mídia kit (/midia-kit, link fechado: fora do menu, do sitemap e do Google).
  *  Conteúdo vindo do portfólio do Instagram (@aquilaolvr). Para atualizar: troque as fotos em
- *  public/media/midia-kit/ e os números aqui. */
+ *  site/midia-kit/ no R2 e os números aqui. */
 export type PortItem = { img: string; likes: string; video?: boolean };
 export type PortSection = { title: string; text?: string; items: PortItem[] };
 
 import { HIGHLIGHTS } from "@/lib/v2";
+import { mediaSrc } from "@/lib/media";
 
-const img = (n: string) => `/media/midia-kit/${n}.webp`;
+const img = (n: string) => mediaSrc(`/media/midia-kit/${n}.webp`);
 
 export const MIDIA_KIT = {
   name: "ÁQUILA",

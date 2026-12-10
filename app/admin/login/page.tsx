@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { browserClient } from "@/lib/supabase/browser";
 import { criarAcesso } from "./actions";
+import { mediaSrc } from "@/lib/media";
 
 const CLIPS = ["olodum", "festival-de-verao", "afropunk-brasil", "festival-de-verao-uniftc", "salesiano"];
 
@@ -34,16 +35,20 @@ function LoginForm() {
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
   const [caps, setCaps] = useState(false);
+  const [lembrar, setLembrar] = useState(true);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ kind: "err" | "ok"; text: string } | null>(erroUrl ? { kind: "err", text: URL_MSG[erroUrl] ?? erroUrl } : null);
   const blocked = erroUrl === "config";
 
-  useEffect(() => { try { const e = localStorage.getItem("op-email"); if (e) setEmail(e); } catch {} }, []);
+  useEffect(() => { try { const e = localStorage.getItem("op-email"); if (e) setEmail(e); if (localStorage.getItem("op-lembrar") === "0") setLembrar(false); } catch {} }, []);
 
   async function login(e: React.FormEvent) {
     e.preventDefault(); setBusy(true); setMsg(null);
     let error: { message: string } | null = null;
-    try { ({ error } = await browserClient().auth.signInWithPassword({ email: email.trim(), password })); }
+    // "Manter conectado": o proxy lê este cookie para renovar a sessão com (ou sem) validade longa
+    document.cookie = `op-lembrar=${lembrar ? "1" : "0"}; path=/; max-age=31536000; samesite=lax${location.protocol === "https:" ? "; secure" : ""}`;
+    try { localStorage.setItem("op-lembrar", lembrar ? "1" : "0"); } catch {}
+    try { ({ error } = await browserClient(lembrar).auth.signInWithPassword({ email: email.trim(), password })); }
     catch (e) { error = { message: e instanceof Error ? e.message : String(e) }; }
     if (error) { setBusy(false); setMsg({ kind: "err", text: traduz(error.message) }); return; }
     try { localStorage.setItem("op-email", email.trim()); } catch {}
@@ -105,6 +110,13 @@ function LoginForm() {
           </label>
         )}
 
+        {mode === "login" && (
+          <label className="op-lembrar">
+            <input type="checkbox" checked={lembrar} onChange={e => setLembrar(e.target.checked)} />
+            <span>Manter conectado neste aparelho</span>
+          </label>
+        )}
+
         <button className="op-submit" disabled={busy || blocked || !email || (mode === "login" && !password)}>
           {busy ? <span className="op-spin" aria-label="Carregando" /> : mode === "login" ? "Entrar" : mode === "novo" ? "Criar meu acesso" : "Enviar link"}
         </button>
@@ -132,7 +144,7 @@ export default function Page() {
     <main className="op">
       <aside className="op-visual" aria-hidden>
         {CLIPS.map((c, n) => (
-          <video key={c} className={n === i ? "on" : ""} src={`/media/video/${c}.mp4`} muted loop playsInline autoPlay preload={n === i ? "auto" : "none"} />
+          <video key={c} className={n === i ? "on" : ""} src={mediaSrc(`/media/video/${c}.mp4`)} muted loop playsInline autoPlay preload={n === i ? "auto" : "none"} />
         ))}
         <div className="op-visual-txt">
           <span className="cap">Portfólio · painel interno</span>

@@ -17,6 +17,13 @@ SUPABASE_URL = (env("SUPABASE_URL") or env("NEXT_PUBLIC_SUPABASE_URL") or "").rs
 SUPABASE_KEY = env("SUPABASE_SERVICE_ROLE_KEY")
 BUCKET = env("SUPABASE_BUCKET", "media")
 
+# Cloudflare R2 (S3). Com as quatro variáveis preenchidas a mídia vai para o R2; sem elas, segue no Supabase Storage.
+R2_ACCOUNT_ID = env("R2_ACCOUNT_ID")
+R2_ACCESS_KEY_ID = env("R2_ACCESS_KEY_ID")
+R2_SECRET_ACCESS_KEY = env("R2_SECRET_ACCESS_KEY")
+R2_BUCKET = env("R2_BUCKET", "aquila-media")
+MEDIA_PUBLIC_URL = (env("MEDIA_PUBLIC_URL") or "https://media.aquilaoliveira.com").rstrip("/")
+
 FRAMEIO_API = env("FRAMEIO_API_BASE", "https://api.frame.io/v4")
 FRAMEIO_AUTH_MODE = env("FRAMEIO_AUTH_MODE", "oauth")
 FRAMEIO_CLIENT_ID = env("FRAMEIO_CLIENT_ID")
@@ -41,6 +48,6 @@ INSTAGRAM_PROJECT_TAG = env("INSTAGRAM_PROJECT_TAG", "#portfolio")  # sem Claude
 ANTHROPIC_API_KEY = env("ANTHROPIC_API_KEY")
 CLAUDE_MODEL = env("CLAUDE_MODEL", "claude-opus-5-5")
 
-# Padrão das thumbs do site: 16:9, 1280×720, 25 fps, sem áudio; fallback 1400×788 JPG.
-THUMB_W, THUMB_H, THUMB_FPS = 1280, 720, 25
-POSTER_W, POSTER_H = 1400, 788
+# Padrão das thumbs do site: 16:9, 1920×1080, 25 fps, sem áudio; capa 1920×1080 (JPG + WebP).
+THUMB_W, THUMB_H, THUMB_FPS = 1920, 1080, 25
+POSTER_W, POSTER_H = 1920, 1080

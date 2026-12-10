@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import Slides from "./Slides";
 import { useVertical } from "@/lib/useVertical";
+import { canOptimize } from "@/lib/media";
 
 export type ZeroItem = {
   slug: string; title: string; client: string; line: string; cover: string; stills?: string[]; views?: string | null;
@@ -48,7 +49,7 @@ function ZeroCard({ p, tall }: { p: ZeroItem; tall: boolean }) {
       <Link href={`/projeto/${p.slug}`} className={`v2-zero-card${tall ? " is-tall" : ""}`} aria-label={p.title}>
         {!src && p.stills && p.stills.length > 1
           ? <Slides imgs={[p.cover, ...p.stills.filter(s => s !== p.cover)]} every={2200} eager={false} />
-          : <Image src={p.cover} alt="" fill sizes="(max-width: 820px) 100vw, 760px" unoptimized={!p.cover.startsWith("/media/")} />}
+          : <Image src={p.cover} alt="" fill sizes="(max-width: 820px) 100vw, 760px" unoptimized={!canOptimize(p.cover)} />}
         {src && (
           <video ref={vid} className={playingFrame ? "is-ready" : ""} muted loop playsInline preload="none" src={src}
             onPlaying={() => setPlayingFrame(true)} />

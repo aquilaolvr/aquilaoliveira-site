@@ -1,9 +1,13 @@
 import { ArrowLeft, Play } from "./Icon";
 import Image from "next/image";
 import Link from "next/link";
-import { CATS, METRICS, SUBS, vimeoId, youtubeId } from "@/lib/content";
+import { categoriasDe, nomeDe, type Cat } from "@/lib/tags";
+import { METRICS, SUBS, vimeoId, youtubeId } from "@/lib/content";
 import type { Project } from "@/lib/types";
 import { fmtViews } from "@/lib/v2";
+import { caseDe } from "@/lib/cases";
+import CasePortfolio from "./CasePortfolio";
+import { canOptimize } from "@/lib/media";
 
 /** Player embutido (YouTube/Vimeo) ou arquivo de vídeo hospedado. */
 export function embedOf(p: Pick<Project, "video_url">) {
@@ -14,7 +18,7 @@ export function embedOf(p: Pick<Project, "video_url">) {
 }
 
 /** Corpo da página do projeto: igual na página pública e na prévia do painel. */
-export default function ProjectBody({ p }: { p: Project }) {
+export default function ProjectBody({ p, cats = [] }: { p: Project; cats?: Cat[] }) {
   const { embed, hosted } = embedOf(p);
   const clip = p.clip_webm_url || p.clip_mp4_url;
   const views = fmtViews(p.results?.views);
@@ -23,7 +27,7 @@ export default function ProjectBody({ p }: { p: Project }) {
     <>
       <section className="v2-works-head v2-p-head">
         <Link href="/projetos" className="v2-mono v2-dim v2-back v2-ico"><ArrowLeft aria-hidden />Projetos</Link>
-        <p className="v2-mono"><span className="v2-acc">{p.number}</span> · {p.category ? CATS[p.category] : ""}</p>
+        <p className="v2-mono"><span className="v2-acc">{p.number}</span> · {categoriasDe(p, cats).categoria.map(s => nomeDe(cats, s)).join(" · ")}</p>
         <h1 className="v2-p-title">{p.title}</h1>
       </section>
 
@@ -38,8 +42,8 @@ export default function ProjectBody({ p }: { p: Project }) {
         ) : (
         <div className="v2-media">
           {p.cover_url && (
-            <Image src={p.cover_url} alt={clip ? "" : (p.title ?? "")} fill preload sizes="100vw"
-              unoptimized={!p.cover_url.startsWith("/media/")} />
+            <Image src={p.cover_url} alt={clip ? "" : (p.title ?? "")} fill preload sizes="100vw" quality={85}
+              unoptimized={!canOptimize(p.cover_url)} />
           )}
           {clip && (
             <video muted loop playsInline autoPlay preload="metadata">
@@ -72,11 +76,13 @@ export default function ProjectBody({ p }: { p: Project }) {
           <div className="v2-stills">{p.stills.map((s, idx) => (
             <Image key={s} src={s} alt={`${p.title} — imagem`} width={1280} height={720}
               sizes={idx === 0 && p.stills.length % 2 === 1 ? "100vw" : "(max-width: 820px) 100vw, 50vw"}
-              unoptimized={!s.startsWith("/media/")} style={{ height: "auto" }} />
+              quality={85} unoptimized={!canOptimize(s)} style={{ height: "auto" }} />
           ))}</div>
         )}
         {!embed && !hosted && p.stills.length === 0 && <p className="v2-mono v2-dim">Vídeo e imagens em breve.</p>}
       </section>
+
+      {caseDe(p.slug) && <CasePortfolio c={caseDe(p.slug)!} titulo={p.title ?? ""} />}
 
       {metrics.length > 0 && (
         <section className="v2-section v2-numbers" aria-label="Resultados">
