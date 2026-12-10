@@ -29,6 +29,8 @@ export interface Project {
   /** "v" = o trabalho é vertical de origem: no computador só aparece no carrossel (sem cortar a imagem). */
   orientation?: "h" | "v" | null;
   stills: string[];
+  /** Fotos e vídeos de bastidor, na ordem da galeria interna (lib/midias.ts). */
+  midias?: unknown;
   video_url: string | null;
   results: Results;
   featured: boolean;

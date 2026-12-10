@@ -20,9 +20,10 @@ export const getPublished = cache(async (): Promise<Project[]> => {
   const ler = (cols: string) => publicClient()
     .from("projects").select(cols).eq("status", "publicado")
     .order("sort_order", { ascending: true, nullsFirst: false }).order("published_at", { ascending: false });
-  // colunas de migrations mais novas (ficha_tecnica 0009, categorias 0025): se ainda não rodaram, o site segue sem elas
+  // colunas de migrations mais novas (ficha_tecnica 0009, categorias 0025, midias 0027): se ainda não rodaram, o site segue sem elas
   const falta = (e: typeof error) => e?.code === "42703" || e?.code === "42501";
-  let { data, error } = await ler(`${PUBLIC_COLUMNS}, ficha_tecnica, categorias`);
+  let { data, error } = await ler(`${PUBLIC_COLUMNS}, ficha_tecnica, categorias, midias`);
+  if (falta(error)) ({ data, error } = await ler(`${PUBLIC_COLUMNS}, ficha_tecnica, categorias`));
   if (falta(error)) ({ data, error } = await ler(`${PUBLIC_COLUMNS}, ficha_tecnica`));
   if (falta(error)) ({ data, error } = await ler(PUBLIC_COLUMNS));
   if (error) { console.error("[projects] erro ao ler do Supabase, usando dados de exemplo:", error.message); return SEED; }

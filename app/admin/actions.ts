@@ -1,4 +1,5 @@
 "use server";
+import { fotosDe, limpaMidias, type Midia } from "@/lib/midias";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin, slugify } from "@/lib/admin";
@@ -25,6 +26,15 @@ async function log(project_id: string, step: string, message: string) {
   await serviceClient().from("job_logs").insert({ project_id, step, message, level: "info" });
 }
 
+/** Mídias do editor (fotos e vídeos): limpas, e as fotos também vão para stills (o que ainda usa a lista antiga). */
+function midiasDoForm(form: FormData): { midias?: Midia[]; stills?: string[] } {
+  const bruto = form.get("midias");
+  if (typeof bruto !== "string") return {};
+  let ms: Midia[] = [];
+  try { ms = limpaMidias(JSON.parse(bruto)); } catch { return {}; }
+  return { midias: ms, stills: fotosDe(ms) };
+}
+
 export async function saveProject(form: FormData) {
   const { email } = await requireAdmin();
   const id = String(form.get("id"));
@@ -44,6 +54,7 @@ export async function saveProject(form: FormData) {
     subgroup: str(form, "subgroup"), role: str(form, "role"), year: str(form, "year"),
     description: str(form, "description"), video_url: str(form, "video_url") ? cleanUrl(str(form, "video_url")) : null,
     stills: String(form.get("stills") ?? "").split("\n").map(s => s.trim()).filter(Boolean),
+    ...midiasDoForm(form),
     featured: form.get("featured") === "on",
     sort_order: str(form, "sort_order") ? Number(form.get("sort_order")) : null,
     results,
@@ -73,8 +84,8 @@ export async function saveProject(form: FormData) {
   }
 
   let { error } = await db.from("projects").update(patch).eq("id", id);
-  // antes das migrations 0016/0018 essas colunas não existem: salva o resto
-  for (const k of ["produtora_id", "agencia_id"]) {
+  // antes das migrations 0016/0018/0027 essas colunas não existem: salva o resto
+  for (const k of ["produtora_id", "agencia_id", "midias"]) {
     if (error && error.message.includes(k)) { delete patch[k]; ({ error } = await db.from("projects").update(patch).eq("id", id)); }
   }
   if (error) throw new Error(error.code === "23505" ? "Já existe um projeto com esse endereço (slug)." : error.message);

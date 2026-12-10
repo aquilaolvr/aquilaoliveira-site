@@ -9,6 +9,7 @@ const LIMITES = {
   capa: { exts: ["webp", "jpg", "png"], max: 2 * 1024 * 1024, nome: "A imagem" },
   still: { exts: ["webp", "jpg", "png"], max: 2 * 1024 * 1024, nome: "A imagem" },
   clipe: { exts: ["mp4"], max: 1024 * 1024, nome: "O clipe" },
+  video: { exts: ["mp4", "mov", "webm", "m4v"], max: 300 * 1024 * 1024, nome: "O vídeo" },
 } as const;
 type Kind = keyof typeof LIMITES;
 type Falha = { ok: false; erro: string };
@@ -32,7 +33,7 @@ export async function pedirUpload(id: string, kind: Kind, ext: string): Promise<
 /** Passo 2: confere o que foi realmente enviado (tamanho) e devolve o endereço público. Arquivo fora do limite é apagado. */
 export async function confirmarUpload(id: string, path: string): Promise<{ ok: true; url: string } | Falha> {
   await requireAdmin();
-  const m = UUID.test(id) ? path.match(/^projetos\/([^/]+)\/(capa|still|clipe)-[a-z0-9-]+\.(webp|jpg|png|mp4)$/) : null;
+  const m = UUID.test(id) ? path.match(/^projetos\/([^/]+)\/(capa|still|clipe|video)-[a-z0-9-]+\.(webp|jpg|png|mp4|mov|webm|m4v)$/) : null;
   if (!m || m[1] !== id) return { ok: false, erro: "Arquivo inválido." };
   const lim = LIMITES[m[2] as Kind];
   if (!(lim.exts as readonly string[]).includes(m[3])) return { ok: false, erro: "Formato não aceito." };
