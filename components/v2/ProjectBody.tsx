@@ -4,6 +4,8 @@ import Link from "next/link";
 import { CATS, METRICS, SUBS, vimeoId, youtubeId } from "@/lib/content";
 import type { Project } from "@/lib/types";
 import { fmtViews } from "@/lib/v2";
+import { caseDe } from "@/lib/cases";
+import CasePortfolio from "./CasePortfolio";
 
 /** Player embutido (YouTube/Vimeo) ou arquivo de vídeo hospedado. */
 export function embedOf(p: Pick<Project, "video_url">) {
@@ -77,6 +79,8 @@ export default function ProjectBody({ p }: { p: Project }) {
         )}
         {!embed && !hosted && p.stills.length === 0 && <p className="v2-mono v2-dim">Vídeo e imagens em breve.</p>}
       </section>
+
+      {caseDe(p.slug) && <CasePortfolio c={caseDe(p.slug)!} titulo={p.title ?? ""} />}
 
       {metrics.length > 0 && (
         <section className="v2-section v2-numbers" aria-label="Resultados">
