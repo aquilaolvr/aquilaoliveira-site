@@ -8,7 +8,8 @@ import { flushTrackQueue, nextMilestones, track, trackPageMetric, type Milestone
  * OU após ~2,5 s em tempo ocioso (o que vier primeiro), sem travar o carregamento inicial
  * e sem perder visitas rápidas sem clique. Nunca carregam no /admin.
  */
-const CLARITY = process.env.NEXT_PUBLIC_CLARITY_ID;
+// ID do projeto no Clarity (público: aparece no script de qualquer forma). A variável de ambiente, se existir, tem prioridade.
+const CLARITY = process.env.NEXT_PUBLIC_CLARITY_ID || "zre5vx6pmu";
 const GA4 = process.env.NEXT_PUBLIC_GA_ID;
 const META = process.env.NEXT_PUBLIC_META_PIXEL_ID;
 
