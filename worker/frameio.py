@@ -76,9 +76,11 @@ class Frameio:
         return self._get(f"/accounts/{account_id}/folders/{folder_id}").get("data", {})
 
     @staticmethod
-    def download_url(file: dict) -> tuple[str, str]:
+    def download_url(file: dict, skip: tuple[str, ...] = ()) -> tuple[str, str]:
         links = file.get("media_links") or {}
         for q in config.FRAMEIO_DOWNLOAD_PREFERENCE:
+            if q in skip:
+                continue
             link = links.get(q) or {}
             url = link.get("download_url") or link.get("url")
             if url:

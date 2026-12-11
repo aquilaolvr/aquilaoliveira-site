@@ -75,6 +75,37 @@ def _request(method: str, url: str, **kw) -> requests.Response:
     raise LinkError("Redirecionamentos demais nesse link.")
 
 
+UUID = r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
+
+
+def is_frameio(url: str) -> bool:
+    h = (urlparse(url.strip()).hostname or "").lower()
+    return h == "f.io" or h == "frame.io" or h.endswith(".frame.io")
+
+
+def frameio_file_id(url: str) -> str:
+    """ID do arquivo num link do Frame.io (o download em si é feito pela API, com a conta autorizada).
+
+    Aceita o endereço do arquivo aberto no Frame.io e links de compartilhamento que apontam para um arquivo:
+      next.frame.io/project/<projeto>[/<pasta>]/view/<arquivo>
+      next.frame.io/share/<compartilhamento>/view/<arquivo>
+      app.frame.io/player/<arquivo>  ·  app.frame.io/reviews/<token>/<arquivo>
+      f.io/<código>  (link curto: segue o redirecionamento até um dos formatos acima)
+    """
+    url = url.strip()
+    if (urlparse(url).hostname or "").lower() == "f.io":
+        r = _request("GET", url, timeout=20)      # _request confere cada destino do redirecionamento
+        url = r.url
+        r.close()
+    path = urlparse(url).path
+    for pat in (rf"/view/({UUID})", rf"/player/({UUID})", rf"/reviews/[^/]+/({UUID})"):
+        m = re.search(pat, path)
+        if m:
+            return m.group(1).lower()
+    raise LinkError("Não achei o arquivo nesse link do Frame.io. Abra o vídeo no Frame.io e copie o endereço "
+                    "da barra do navegador (ele termina em /view/<código do arquivo>).")
+
+
 def is_direct(url: str) -> bool:
     if DIRECT_EXT.search(urlparse(url).path):
         return True

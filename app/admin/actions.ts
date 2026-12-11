@@ -10,6 +10,11 @@ import type { Results } from "@/lib/types";
 const METRIC_KEYS = ["views", "alcance", "impressoes", "publico", "curtidas", "comentarios", "compartilhamentos", "salvamentos"] as const;
 const str = (f: FormData, k: string) => { const v = String(f.get(k) ?? "").trim(); return v || null; };
 
+/** Link do Frame.io (arquivo aberto, compartilhamento ou link curto f.io). */
+function isFrameio(url: string): boolean {
+  try { const h = new URL(url).hostname.toLowerCase(); return h === "f.io" || h === "frame.io" || h.endsWith(".frame.io"); } catch { return false; }
+}
+
 /** Aceita só http(s) — o resto o worker confere de novo antes de baixar. */
 function cleanUrl(v: string | null): string | null {
   if (!v) return null;
@@ -91,10 +96,20 @@ export async function saveProject(form: FormData) {
   if (mudou("ficha_tecnica", "ficha_tecnica_orig")) patch.ficha_tecnica = str(form, "ficha_tecnica");
   Object.assign(patch, orientacaoDoForm(form, "clip_mp4_url" in patch));
 
+  // Link do Frame.io não toca no site: o worker baixa o arquivo pela API e troca o "Link do projeto final"
+  // pela cópia para a web no R2. Até lá, o vídeo que já estava no projeto continua valendo.
+  let frameio: string | null = null;
+  if (patch.video_url && patch.video_url !== cur.video_url && isFrameio(String(patch.video_url))) {
+    frameio = String(patch.video_url);
+    patch.thumb_source_url = frameio;
+    if (cur.video_url && !isFrameio(cur.video_url)) patch.video_url = cur.video_url;
+  }
+
   if (intent === "publish") {
     if (cur.status === "processando" || cur.status === "falhou") throw new Error("Só dá para publicar um rascunho pronto.");
     if (!patch.title || !patch.category || !patch.slug) throw new Error("Preencha título e frente antes de publicar.");
     if (!patch.video_url) throw new Error("Falta o link do projeto final: sem ele não dá para publicar.");
+    if (isFrameio(String(patch.video_url))) throw new Error("O vídeo do Frame.io ainda está sendo preparado para o site: publique quando ele aparecer no projeto.");
     if (!("cover_url" in patch ? patch.cover_url : cur.cover_url)) throw new Error("Falta a capa.");
     if (!patch.description) throw new Error("Falta a descrição.");
     patch.status = "publicado"; patch.published_at = new Date().toISOString();
@@ -122,8 +137,8 @@ export async function saveProject(form: FormData) {
 
   // Automação: link de vídeo novo num projeto sem thumb → gera a thumb sozinho.
   let auto: string | null = null;
-  if (patch.video_url && patch.video_url !== cur.video_url && !cur.clip_mp4_url && !cur.frameio_file_id) {
-    const r = await queueLink(id, String(patch.video_url), email);
+  if (frameio || (patch.video_url && patch.video_url !== cur.video_url && !cur.clip_mp4_url && !cur.frameio_file_id)) {
+    const r = await queueLink(id, frameio ?? String(patch.video_url), email);
     auto = r === "ok" ? "auto" : r === "espera" ? "espera" : null;
   }
   refresh(String(patch.slug)); if (cur.slug !== patch.slug) refresh(cur.slug);
