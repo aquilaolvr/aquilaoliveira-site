@@ -8,7 +8,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const LIMITES = {
   capa: { exts: ["webp", "jpg", "png"], max: 2 * 1024 * 1024, nome: "A imagem" },
   still: { exts: ["webp", "jpg", "png"], max: 2 * 1024 * 1024, nome: "A imagem" },
-  clipe: { exts: ["mp4"], max: 1024 * 1024, nome: "O clipe" },
+  clipe: { exts: ["mp4"], max: 50 * 1024 * 1024, nome: "O clipe" },
   video: { exts: ["mp4", "mov", "webm", "m4v"], max: 300 * 1024 * 1024, nome: "O vídeo" },
 } as const;
 type Kind = keyof typeof LIMITES;
