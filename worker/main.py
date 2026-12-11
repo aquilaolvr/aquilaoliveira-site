@@ -25,6 +25,7 @@ def cli():
         out = Path(args[2] if len(args) > 2 else "worker/.tmp/thumb-test")
         r = build(Path(args[1]), out)
         console("thumb", f"duração {r.duration:.1f}s · trechos em {r.points}")
+        console("thumb", f"origem {r.width}×{r.height} ({'vertical' if r.orientation == 'v' else 'horizontal'}) → saída {r.out_width}×{r.out_height}")
         for f in (r.mp4, r.webm, r.poster):
             console("thumb", f"{f}  ({f.stat().st_size / 1024:.0f} KB)")
         return

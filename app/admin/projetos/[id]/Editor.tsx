@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { detect } from "@/components/admin/LinkField";
 import SubmitButton from "@/components/admin/SubmitButton";
 import { CATS, METRICS, SUBS } from "@/lib/content";
-import { duracaoDoVideo, imagemParaWebp, posterDoVideo } from "@/lib/imagem";
+import { duracaoDoVideo, imagemParaWebp, medidaDoVideo, posterDoVideo } from "@/lib/imagem";
 import { fotosDe, type Midia } from "@/lib/midias";
 import { enviarArquivo } from "@/lib/envio";
 import { slugify, sugerirTitulo } from "@/lib/titulo";
@@ -19,7 +19,14 @@ export type EditorProject = {
   cover_url: string; clip_url: string; stills: string[]; midias: Midia[]; sort_order: string; featured: boolean;
   results: Record<string, number | string>; tituloOriginal: string; bloqueado: boolean;
   agencia: string; produtora: string;
+  /** "auto" = segue a detectada no vídeo; "h"/"v" = escolhida à mão (o worker não troca). */
+  orientacao: "auto" | "h" | "v"; video_w: number | null; video_h: number | null;
+  /** false = migration 0028 ainda não rodou (o campo aparece desativado). */
+  orientacaoNoBanco: boolean;
 };
+
+const NOME_ORIENTACAO = { h: "Horizontal", v: "Vertical" } as const;
+const orientacaoDe = (w?: number | null, h?: number | null): "h" | "v" | null => (w && h ? (h > w ? "v" : "h") : null);
 
 export type OpcoesMarca = { clientes: OpcaoMarca[]; agencias: OpcaoMarca[] };
 
@@ -35,6 +42,10 @@ export default function Editor({ p, opcoes }: { p: EditorProject; opcoes: Opcoes
   const [video, setVideo] = useState(p.video_url);
   const [cover, setCover] = useState(p.cover_url);
   const [clip, setClip] = useState(p.clip_url);
+  const [orientacao, setOrientacao] = useState(p.orientacao);
+  // clipe enviado à mão: o navegador lê a medida (serve de orientação quando o worker ainda não detectou nada)
+  const [clipDims, setClipDims] = useState<{ w: number; h: number } | null>(null);
+  const detectada = orientacaoDe(p.video_w, p.video_h) ?? orientacaoDe(clipDims?.w, clipDims?.h);
   const [midias, setMidias] = useState<Midia[]>(p.midias);
   const stills = fotosDe(midias);
   const [dirty, setDirty] = useState(false);
@@ -143,8 +154,10 @@ export default function Editor({ p, opcoes }: { p: EditorProject; opcoes: Opcoes
     if (f.size > 1048576) throw new Error(`Este arquivo tem ${(f.size / 1048576).toFixed(1)} MB e o máximo é 1 MB. Reduza para até 5 segundos (640×360) e envie de novo — clipe grande deixa o site lento.`);
     const s = await duracaoDoVideo(f);
     if (s > 5.1) throw new Error(`Este clipe tem ${s.toFixed(1)} s e o máximo é 5 s. Corte o vídeo e envie de novo.`);
+    const dims = await medidaDoVideo(f).catch(() => null);
     setClip(await enviar("clipe", f, "mp4"));
-    setMsg({ tipo: "ok", texto: "Clipe enviado. Clique em Salvar rascunho para guardar." });
+    setClipDims(dims);
+    setMsg({ tipo: "ok", texto: `Clipe enviado${dims ? ` (${dims.w}×${dims.h}, ${dims.h > dims.w ? "vertical" : "horizontal"})` : ""}. Clique em Salvar rascunho para guardar.` });
   });
   // Fotos e vídeos juntos (ex.: um carrossel do Instagram baixado): cada foto vira webp; cada vídeo sobe inteiro, com uma capa tirada dele.
   const subirMidias = (fs: FileList | null) => fs?.length && tarefa("Enviando mídias…", async () => {
@@ -184,6 +197,9 @@ export default function Editor({ p, opcoes }: { p: EditorProject; opcoes: Opcoes
       <input type="hidden" name="stills" value={stills.join("\n")} />
       <input type="hidden" name="midias" value={JSON.stringify(midias)} />
       <input type="hidden" name="ficha_tecnica_orig" value={p.ficha} />
+      <input type="hidden" name="orientation_mode_orig" value={p.orientacao} />
+      {p.video_w && p.video_h ? <><input type="hidden" name="video_w" value={p.video_w} /><input type="hidden" name="video_h" value={p.video_h} /></>
+        : clipDims && <><input type="hidden" name="clip_w" value={clipDims.w} /><input type="hidden" name="clip_h" value={clipDims.h} /></>}
 
       {/* 1 · Checklist (sempre visível) */}
       <div className="ed-check" role="region" aria-label="O que falta para publicar">
@@ -258,6 +274,28 @@ export default function Editor({ p, opcoes }: { p: EditorProject; opcoes: Opcoes
               {clip && <button type="button" className="btn ghost" onClick={() => { setClip(""); setDirty(true); }}>Remover</button>}
             </div>
             <small className="mute">Até 5 s e até 1 MB, um único .mp4. Arquivo maior é recusado.</small>
+          </div>
+
+          <div className="ed-sub">
+            <b>Orientação do vídeo</b>
+            <label htmlFor="campo-orientacao" className="sr-only">Orientação do vídeo</label>
+            <select id="campo-orientacao" name="orientation_mode" value={orientacao} disabled={!p.orientacaoNoBanco}
+                    onChange={e => setOrientacao(e.target.value as EditorProject["orientacao"])}>
+              <option value="auto">Automática{detectada ? ` — ${NOME_ORIENTACAO[detectada].toLowerCase()} (detectada)` : " — ainda não detectada"}</option>
+              <option value="h">Horizontal (escolhida à mão)</option>
+              <option value="v">Vertical (escolhida à mão)</option>
+            </select>
+            <small className="mute">
+              {p.video_w && p.video_h
+                ? <>Detectada no vídeo de origem: <b>{NOME_ORIENTACAO[orientacaoDe(p.video_w, p.video_h)!]}</b> · {p.video_w}×{p.video_h}. </>
+                : clipDims ? <>Lida no clipe enviado: <b>{NOME_ORIENTACAO[orientacaoDe(clipDims.w, clipDims.h)!]}</b> · {clipDims.w}×{clipDims.h}. </>
+                : <>Ainda não detectada: aparece depois da thumb automática (ou ao enviar um clipe). </>}
+              A thumb e a capa automáticas saem sempre na proporção original do vídeo, sem cortes. A escolha à mão só diz ao site
+              como exibir o projeto e nunca é trocada pelo sistema.
+            </small>
+            {!p.orientacaoNoBanco && <small className="op-warn">Rode a migration 0028 no Supabase para guardar a orientação.</small>}
+            {orientacao !== "auto" && detectada && orientacao !== detectada &&
+              <small className="op-warn">Atenção: o vídeo é {NOME_ORIENTACAO[detectada].toLowerCase()}, mas você escolheu {NOME_ORIENTACAO[orientacao].toLowerCase()}.</small>}
           </div>
 
           <div className="ed-sub">

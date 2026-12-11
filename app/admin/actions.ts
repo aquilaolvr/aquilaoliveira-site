@@ -35,6 +35,31 @@ function midiasDoForm(form: FormData): { midias?: Midia[]; stills?: string[] } {
   return { midias: ms, stills: fotosDe(ms) };
 }
 
+const orientacaoDe = (w: number, h: number): "h" | "v" | null => (w > 0 && h > 0 ? (h > w ? "v" : "h") : null);
+
+/**
+ * Orientação do vídeo (migration 0028). Só grava se o operador mexeu no campo, para não atropelar o worker:
+ *  - "h"/"v": escolhida à mão (orientation_manual = true) — o worker nunca troca;
+ *  - "auto": volta a seguir a detectada no vídeo de origem (ou fica em branco até o worker detectar).
+ * Sem mexer no campo, um clipe novo enviado à mão serve de detecção enquanto o worker não mediu o vídeo.
+ */
+function orientacaoDoForm(form: FormData, clipeNovo: boolean): Record<string, unknown> {
+  const modo = str(form, "orientation_mode");
+  const num = (k: string) => Number(str(form, k) ?? 0) || 0;
+  if (!modo) return {};                                   // campo desativado (migration 0028 pendente)
+  const detectada = orientacaoDe(num("video_w"), num("video_h"));
+  if (modo !== str(form, "orientation_mode_orig")) {
+    if (modo === "h" || modo === "v") return { orientation: modo, orientation_manual: true };
+    if (modo === "auto") return { orientation: detectada ?? orientacaoDe(num("clip_w"), num("clip_h")), orientation_manual: false };
+    return {};
+  }
+  if (modo === "auto" && clipeNovo && !detectada) {
+    const doClipe = orientacaoDe(num("clip_w"), num("clip_h"));
+    if (doClipe) return { orientation: doClipe };
+  }
+  return {};
+}
+
 export async function saveProject(form: FormData) {
   const { email } = await requireAdmin();
   const id = String(form.get("id"));
@@ -64,6 +89,7 @@ export async function saveProject(form: FormData) {
   if (mudou("cover_url", "cover_url_orig")) patch.cover_url = cleanUrl(str(form, "cover_url"));
   if (mudou("clip_mp4_url", "clip_mp4_url_orig")) { patch.clip_mp4_url = cleanUrl(str(form, "clip_mp4_url")); patch.clip_webm_url = null; }
   if (mudou("ficha_tecnica", "ficha_tecnica_orig")) patch.ficha_tecnica = str(form, "ficha_tecnica");
+  Object.assign(patch, orientacaoDoForm(form, "clip_mp4_url" in patch));
 
   if (intent === "publish") {
     if (cur.status === "processando" || cur.status === "falhou") throw new Error("Só dá para publicar um rascunho pronto.");
@@ -84,9 +110,12 @@ export async function saveProject(form: FormData) {
   }
 
   let { error } = await db.from("projects").update(patch).eq("id", id);
-  // antes das migrations 0016/0018/0027 essas colunas não existem: salva o resto
-  for (const k of ["produtora_id", "agencia_id", "midias"]) {
-    if (error && error.message.includes(k)) { delete patch[k]; ({ error } = await db.from("projects").update(patch).eq("id", id)); }
+  // antes das migrations 0016/0018/0027/0028 essas colunas não existem: salva o resto
+  for (const k of ["produtora_id", "agencia_id", "midias", "orientation"]) {
+    if (error && error.message.includes(k)) {
+      delete patch[k]; if (k === "orientation") delete patch.orientation_manual;
+      ({ error } = await db.from("projects").update(patch).eq("id", id));
+    }
   }
   if (error) throw new Error(error.code === "23505" ? "Já existe um projeto com esse endereço (slug)." : error.message);
   await log(id, "admin", `${intent === "publish" ? "Publicado" : intent === "unpublish" ? "Despublicado" : "Salvo"} por ${email}`);

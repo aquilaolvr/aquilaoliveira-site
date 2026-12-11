@@ -48,6 +48,8 @@ INSTAGRAM_PROJECT_TAG = env("INSTAGRAM_PROJECT_TAG", "#portfolio")  # sem Claude
 ANTHROPIC_API_KEY = env("ANTHROPIC_API_KEY")
 CLAUDE_MODEL = env("CLAUDE_MODEL", "claude-opus-5-5")
 
-# Padrão das thumbs do site: 16:9, 1920×1080, 25 fps, sem áudio; capa 1920×1080 (JPG + WebP).
-THUMB_W, THUMB_H, THUMB_FPS = 1920, 1080, 25
-POSTER_W, POSTER_H = 1920, 1080
+# Padrão das thumbs do site: proporção ORIGINAL do vídeo (vertical sai vertical, horizontal sai horizontal,
+# nada é recortado), lado maior até 1920 px (sem ampliar vídeo menor), 25 fps, sem áudio.
+# Ex.: 1920×1080 → 1920×1080; 1080×1920 → 1080×1920; 4K vertical → 1080×1920. Capa idem (JPG + WebP).
+THUMB_LONG, THUMB_FPS = 1920, 25
+POSTER_LONG = 1920

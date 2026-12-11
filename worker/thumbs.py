@@ -1,5 +1,9 @@
 """Thumb animada: 5 trechos de 1 s sorteados (fora dos 5% iniciais e finais) → clipe de 5 s,
-sem áudio, em loop, MP4 (H.264) + WebM (VP9) 1920×1080, mais a capa estática 1920×1080 (JPG + WebP).
+sem áudio, em loop, MP4 (H.264) + WebM (VP9), mais a capa estática (JPG + WebP).
+
+A proporção do vídeo de origem é preservada: vídeo vertical sai vertical e horizontal sai horizontal,
+sem recorte nem barras (lado maior até config.THUMB_LONG px, sem ampliar). A orientação real é lida
+com o ffprobe, já considerando a rotação gravada nos metadados (celular) e pixels não quadrados.
 
 Teste sozinho, sem banco nem Frame.io:
     python -m worker thumb-test caminho/do/video.mp4 [pasta_saida]
@@ -37,6 +41,26 @@ class ThumbResult:
     frames: list[Path]       # quadros pequenos para a sugestão do Claude
     duration: float
     points: list[float]
+    width: int = 0           # tamanho de exibição do vídeo de ORIGEM (já com rotação)
+    height: int = 0
+    out_width: int = 0       # tamanho da thumb/capa geradas (mesma proporção)
+    out_height: int = 0
+
+    @property
+    def orientation(self) -> str:
+        return orientation_of(self.width, self.height)
+
+
+@dataclass
+class VideoInfo:
+    duration: float
+    width: int      # tamanho de exibição: rotação de 90°/270° já trocou largura e altura
+    height: int
+    rotation: int   # 0, 90, 180 ou 270
+
+    @property
+    def orientation(self) -> str:
+        return orientation_of(self.width, self.height)
 
 
 # Ambiente mínimo para o FFmpeg: ele processa vídeos de terceiros e não precisa ver nenhuma chave.
@@ -50,16 +74,63 @@ def _run(cmd: list[str]):
     return p.stdout
 
 
-def probe_duration(src: Path) -> float:
-    out = _run(["ffprobe", "-v", "error", "-show_entries", "format=duration:stream=codec_type",
+def orientation_of(width: int, height: int) -> str:
+    """"v" (vertical, mais alto que largo) ou "h" (horizontal; quadrado conta como horizontal)."""
+    return "v" if height > width else "h"
+
+
+def _rotation(stream: dict) -> int:
+    """Rotação de exibição gravada no arquivo (matriz de exibição ou a tag antiga "rotate")."""
+    rot = None
+    for sd in stream.get("side_data_list") or []:
+        if "rotation" in sd:
+            rot = sd["rotation"]
+            break
+    if rot is None:
+        rot = (stream.get("tags") or {}).get("rotate")
+    try:
+        return int(round(float(rot or 0))) % 360
+    except (TypeError, ValueError):
+        return 0
+
+
+def _sar(stream: dict) -> float:
+    try:
+        n, d = (int(x) for x in str(stream.get("sample_aspect_ratio") or "1:1").split(":"))
+        return n / d if n > 0 and d > 0 else 1.0
+    except ValueError:
+        return 1.0
+
+
+def probe_video(src: Path) -> VideoInfo:
+    """Duração e tamanho de EXIBIÇÃO do vídeo (o que o espectador vê), sem depender do nome do arquivo."""
+    out = _run(["ffprobe", "-v", "error", "-show_entries",
+                "format=duration:stream=codec_type,width,height,sample_aspect_ratio:stream_tags=rotate:stream_side_data=rotation",
                 "-of", "json", str(src)])
     info = json.loads(out)
-    if not any(s.get("codec_type") == "video" for s in info.get("streams", [])):
+    video = next((s for s in info.get("streams", []) if s.get("codec_type") == "video" and s.get("width")), None)
+    if not video:
         raise RuntimeError("O arquivo não tem trilha de vídeo.")
     d = float(info.get("format", {}).get("duration") or 0)
     if d <= 0:
         raise RuntimeError("ffprobe não conseguiu ler a duração do vídeo.")
-    return d
+    w, h = int(video["width"]), int(video["height"])
+    w = max(1, round(w * _sar(video)))          # pixel não quadrado (ex.: DV anamórfico)
+    rot = _rotation(video)
+    if rot in (90, 270):                        # celular gravando em pé: o arquivo é 1920×1080 com rotação de 90°
+        w, h = h, w
+    return VideoInfo(duration=d, width=w, height=h, rotation=rot)
+
+
+def probe_duration(src: Path) -> float:
+    return probe_video(src).duration
+
+
+def fit_size(width: int, height: int, long_side: int) -> tuple[int, int]:
+    """Tamanho de saída com a MESMA proporção: lado maior até long_side (sem ampliar), medidas pares."""
+    k = min(1.0, long_side / max(width, height))
+    even = lambda v: max(2, int(round(v * k / 2)) * 2)
+    return even(width), even(height)
 
 
 def pick_points(duration: float, n: int = N_POINTS, seg: float = SEG_SECONDS, margin: float = MARGIN,
@@ -82,19 +153,24 @@ def pick_points(duration: float, n: int = N_POINTS, seg: float = SEG_SECONDS, ma
 
 
 def _scale(w: int, h: int) -> str:
-    return f"scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},setsar=1"
+    # w×h já tem a proporção do vídeo (fit_size): só redimensiona, nunca recorta nem põe barras.
+    # A rotação dos metadados é aplicada pelo próprio FFmpeg ao decodificar (autorotate).
+    return f"scale={w}:{h}:flags=lanczos,setsar=1"
 
 
 def build(src: Path, out_dir: Path, seed: int | None = None) -> ThumbResult:
     out_dir.mkdir(parents=True, exist_ok=True)
-    duration = probe_duration(src)
+    video = probe_video(src)
+    duration = video.duration
+    tw, th = fit_size(video.width, video.height, config.THUMB_LONG)
+    pw, ph = fit_size(video.width, video.height, config.POSTER_LONG)
     points, seg = pick_points(duration, rng=random.Random(seed))
 
     # Um único ffmpeg: 5 entradas com -ss (busca rápida) e concat sem áudio.
     inputs: list[str] = []
     for p in points:
         inputs += ["-ss", f"{p:.3f}", "-t", f"{seg:.3f}", "-i", str(src)]
-    chains = ";".join(f"[{i}:v]{_scale(config.THUMB_W, config.THUMB_H)},fps={config.THUMB_FPS},format=yuv420p,setpts=PTS-STARTPTS[v{i}]"
+    chains = ";".join(f"[{i}:v]{_scale(tw, th)},fps={config.THUMB_FPS},format=yuv420p,setpts=PTS-STARTPTS[v{i}]"
                       for i in range(len(points)))
     graph = f"{chains};{''.join(f'[v{i}]' for i in range(len(points)))}concat=n={len(points)}:v=1:a=0[out]"
 
@@ -104,21 +180,22 @@ def build(src: Path, out_dir: Path, seed: int | None = None) -> ThumbResult:
     # WebM a partir do MP4 já montado (mesmos trechos).
     _run(["ffmpeg", "-v", "error", "-y", "-i", str(mp4), "-an", *VP9, str(webm)])
 
-    # Capa estática: quadro do meio do trecho central, em 1920×1080.
+    # Capa estática: quadro do meio do trecho central, na proporção do vídeo.
     mid = points[len(points) // 2] + seg / 2
     _run(["ffmpeg", "-v", "error", "-y", "-ss", f"{mid:.3f}", "-i", str(src), "-frames:v", "1",
-          "-vf", _scale(config.POSTER_W, config.POSTER_H), "-q:v", "2", str(poster)])
+          "-vf", _scale(pw, ph), "-q:v", "2", str(poster)])
     # mesma imagem em WebP (bem mais leve) — o JPG fica para prévias de link (WhatsApp etc.)
     poster_webp = out_dir / "poster.webp"
     _run(["ffmpeg", "-v", "error", "-y", "-i", str(poster), "-c:v", "libwebp", "-quality", WEBP_QUALITY, str(poster_webp)])
 
     frames = extract_frames(src, out_dir, duration)
 
-    return ThumbResult(mp4=mp4, webm=webm, poster=poster, poster_webp=poster_webp, frames=frames, duration=duration, points=points)
+    return ThumbResult(mp4=mp4, webm=webm, poster=poster, poster_webp=poster_webp, frames=frames, duration=duration, points=points,
+                       width=video.width, height=video.height, out_width=tw, out_height=th)
 
 
 def extract_frames(src: Path, out_dir: Path, duration: float | None = None) -> list[Path]:
-    """4 quadros pequenos (768 px) espalhados pelo vídeo — usados na sugestão do Claude."""
+    """4 quadros pequenos (768 px de largura, proporção original) espalhados pelo vídeo — usados na sugestão do Claude."""
     out_dir.mkdir(parents=True, exist_ok=True)
     duration = duration or probe_duration(src)
     frames = []

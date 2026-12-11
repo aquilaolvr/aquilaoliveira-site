@@ -3,7 +3,7 @@
 - Link direto de arquivo (.mp4, .mov, .webm, ou servidor que responde video/*) → download simples.
 - YouTube, Vimeo, Google Drive, Dropbox, Instagram e centenas de outros → yt-dlp.
 
-Para a thumb basta a imagem: baixamos só a trilha de vídeo, até 1080p.
+Para a thumb basta a imagem: baixamos só a trilha de vídeo, até 1080p (lado maior até 1920, vertical ou horizontal).
 Também devolve dados públicos do link (título, canal, data, views…) para pré-preencher o projeto.
 """
 from __future__ import annotations
@@ -108,8 +108,9 @@ def download(url: str, work: Path, log) -> LinkVideo:
 
     opts = {
         "outtmpl": str(work / "source.%(ext)s"),
-        # só vídeo (a thumb não tem som), até 1080p; cai para o melhor disponível
-        "format": "bv*[height<=1080][ext=mp4]/bv*[height<=1080]/b[height<=1080]/bv*/b",
+        # só vídeo (a thumb não tem som), até 1080p — medido pelo lado MAIOR ≤ 1920, para vídeo vertical
+        # (1080×1920) não cair para 608×1080; cai para o melhor disponível
+        "format": "bv*[height<=1920][width<=1920][ext=mp4]/bv*[height<=1920][width<=1920]/b[height<=1920][width<=1920]/bv*/b",
         "noplaylist": True,
         "quiet": True,
         "no_warnings": True,
@@ -126,7 +127,7 @@ def download(url: str, work: Path, log) -> LinkVideo:
     if not files:
         raise LinkError("O download terminou sem arquivo de vídeo.")
     log("download", f"baixado de {info.get('extractor_key') or 'plataforma'} "
-                    f"({info.get('height') or '?'}p, {files[0].stat().st_size / 1e6:.0f} MB)")
+                    f"({info.get('width') or '?'}×{info.get('height') or '?'}, {files[0].stat().st_size / 1e6:.0f} MB)")
     return LinkVideo(files[0], "plataforma", public_info(info))
 
 

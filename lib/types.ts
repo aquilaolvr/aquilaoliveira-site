@@ -26,8 +26,14 @@ export interface Project {
   /** Prévia vertical (720×1280), só de material gravado/editado em pé: toca no celular e no carrossel. */
   clip_v_mp4_url?: string | null;
   clip_v_webm_url?: string | null;
-  /** "v" = o trabalho é vertical de origem: no computador só aparece no carrossel (sem cortar a imagem). */
+  /** "v" = o trabalho é vertical de origem: no computador só aparece no carrossel (sem cortar a imagem).
+   *  Detectada pelo worker no vídeo de origem (migration 0028) ou escolhida no painel. */
   orientation?: "h" | "v" | null;
+  /** true = orientação escolhida à mão no painel; o worker não sobrescreve. */
+  orientation_manual?: boolean | null;
+  /** Tamanho de exibição do vídeo de origem (já com a rotação), lido pelo worker. */
+  video_width?: number | null;
+  video_height?: number | null;
   stills: string[];
   /** Fotos e vídeos de bastidor, na ordem da galeria interna (lib/midias.ts). */
   midias?: unknown;
