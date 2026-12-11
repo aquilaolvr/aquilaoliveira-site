@@ -55,7 +55,7 @@ def run_job(db, fio: Frameio, job: dict):
         elif job["kind"] == "suggest":
             regenerate_suggestion(db, fio, job, log)
         elif job["kind"] == "link":
-            from_link(db, job, log)
+            from_link(db, fio, job, log)
         db.update("jobs", {"status": "concluido", "finished_at": now(), "error": None}, id=job["id"])
         log("job", "concluído")
     except NotReady as e:
@@ -92,8 +92,12 @@ def _ids(job: dict) -> tuple[str, str]:
 def _fetch_video(fio: Frameio, account_id: str, file_id: str, work: Path, log) -> tuple[dict, Path]:
     file = fio.get_file(account_id, file_id)
     log("frameio", f"arquivo: {file.get('name')} ({file.get('media_type') or 'tipo ?'}, {int(file.get('file_size') or 0) / 1e6:.0f} MB)")
+    # Master grande demais (ex.: ProRes de 1 h): baixa a cópia em alta do próprio Frame.io.
+    too_big = int(file.get("file_size") or 0) > config.MAX_DOWNLOAD_GB * 1024 ** 3
+    if too_big:
+        log("frameio", f"original passa de {config.MAX_DOWNLOAD_GB:g} GB — usando a versão em alta do Frame.io")
     try:
-        url, quality = fio.download_url(file)
+        url, quality = fio.download_url(file, skip=("original",) if too_big else ())
     except FrameioError as e:
         raise NotReady(str(e))
     suffix = Path(file.get("name") or "video.mp4").suffix or ".mp4"
@@ -151,6 +155,22 @@ def _make_and_upload_thumb(db, project_id: str, src: Path, work: Path, log, seed
     return {**urls, "_frames": r.frames}
 
 
+def _store_full_video(db, project_id: str, src: Path, work: Path, log) -> str:
+    """Vídeo completo → MP4 leve para a web (worker/thumbs.web_video) → R2. Devolve o endereço público."""
+    t0 = time.time()
+    v = thumbs.web_video(src, work / "web")
+    size = v.path.stat().st_size
+    log("video", f"versão para o site: {v.width}×{v.height}, {v.duration / 60:.1f} min, {size / 1e6:.0f} MB "
+                 f"({v.mbps:.1f} Mb/s) em {(time.time() - t0) / 60:.1f} min")
+    if not getattr(db, "r2", None) and size > config.SUPABASE_MAX_UPLOAD_MB * 1e6:
+        raise RuntimeError(f"Vídeo completo de {size / 1e6:.0f} MB precisa do Cloudflare R2 configurado "
+                           f"(o Supabase aceita até {config.SUPABASE_MAX_UPLOAD_MB} MB por arquivo).")
+    stamp = dt.datetime.now().strftime("%Y%m%d%H%M%S")
+    url = db.upload(v.path, f"projects/{project_id}/video-{stamp}.mp4", "video/mp4")
+    log("upload", "vídeo completo enviado")
+    return url
+
+
 def ingest(db, fio: Frameio, job: dict, log: StepLogger):
     file_id, account_id = _ids(job)
     work = TMP / f"job-{job['id']}"
@@ -196,8 +216,7 @@ def ingest(db, fio: Frameio, job: dict, log: StepLogger):
         frames = media.pop("_frames")
 
         if config.STORE_FULL_VIDEO:
-            media["video_url"] = db.upload(src, f"projects/{project['id']}/video{src.suffix}")
-            log("upload", "vídeo completo enviado para o Storage")
+            media["video_url"] = _store_full_video(db, project["id"], src, work, log)
 
         patch = {**media, "status": "rascunho", "error": None}
         try:
@@ -228,7 +247,17 @@ def _source_video(db, fio: Frameio, p: dict, work: Path, log) -> Path:
     if p.get("frameio_file_id"):
         _, src = _fetch_video(fio, p.get("frameio_account_id") or config.FRAMEIO_ACCOUNT_ID, p["frameio_file_id"], work, log)
         return src
-    return links.download(p.get("thumb_source_url") or p["video_url"], work, log).path
+    url = p.get("thumb_source_url") or p["video_url"]
+    if links.is_frameio(url):
+        _, src = _fetch_video(fio, _frameio_account(), links.frameio_file_id(url), work, log)
+        return src
+    return links.download(url, work, log).path
+
+
+def _frameio_account() -> str:
+    if not config.FRAMEIO_ACCOUNT_ID:
+        raise RuntimeError("Configure FRAMEIO_ACCOUNT_ID para usar links do Frame.io.")
+    return config.FRAMEIO_ACCOUNT_ID
 
 
 def regenerate_thumb(db, fio: Frameio, job: dict, log: StepLogger):
@@ -272,8 +301,12 @@ def _is_auto(url: str | None) -> bool:
     return url.startswith(base) and not url.startswith(base + "site/")
 
 
-def from_link(db, job: dict, log: StepLogger):
-    """Link colado no admin → baixa → thumb animada → completa o que estiver vazio."""
+def from_link(db, fio: Frameio, job: dict, log: StepLogger):
+    """Link colado no admin → baixa → thumb animada → completa o que estiver vazio.
+
+    Link do Frame.io: o arquivo é baixado pela API (conta autorizada) e, além da thumb, vira o vídeo
+    completo do projeto: uma versão leve para a web vai para o R2 e passa a ser o "Link do projeto final".
+    """
     p = db.get("projects", id=job.get("project_id")) if job.get("project_id") else None
     if not p:
         raise RuntimeError("Projeto não encontrado.")
@@ -287,16 +320,23 @@ def from_link(db, job: dict, log: StepLogger):
 
     work = TMP / f"job-{job['id']}"
     try:
-        video = links.download(url, work, log)
+        if links.is_frameio(url):
+            file, src = _fetch_video(fio, _frameio_account(), links.frameio_file_id(url), work, log)
+            video = links.LinkVideo(src, "frameio", {"plataforma": "Frame.io", "titulo": Path(file.get("name") or "").stem or None})
+        else:
+            video = links.download(url, work, log)
         media = _make_and_upload_thumb(db, p["id"], video.path, work, log, seed=random.randrange(1 << 30))
         frames = media.pop("_frames")
         if not _is_auto(p.get("cover_url")):
             media.pop("cover_url")          # mantém a capa escolhida (ex.: card do portfólio)
             log("thumb", "capa atual mantida; o quadro gerado fica só como poster do vídeo")
 
-        info = video.info
+        info = {k: v for k, v in video.info.items() if v}
         patch: dict = {**media, "thumb_source_url": url, "link_info": info, "error": None}
-        if not p.get("video_url"):
+        if video.kind == "frameio":
+            # O link de revisão do Frame.io não toca no site: o vídeo do projeto passa a ser a cópia no R2.
+            patch["video_url"] = _store_full_video(db, p["id"], video.path, work, log)
+        elif not p.get("video_url"):
             patch["video_url"] = url
         if not p.get("year") and info.get("ano"):
             patch["year"] = info["ano"]

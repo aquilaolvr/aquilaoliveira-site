@@ -53,3 +53,13 @@ CLAUDE_MODEL = env("CLAUDE_MODEL", "claude-opus-5-5")
 # Ex.: 1920×1080 → 1920×1080; 1080×1920 → 1080×1920; 4K vertical → 1080×1920. Capa idem (JPG + WebP).
 THUMB_LONG, THUMB_FPS = 1920, 25
 POSTER_LONG = 1920
+
+# Vídeo completo para o site (Frame.io → R2): um MP4 H.264 só, que toca em qualquer navegador.
+# CRF 22 com teto de 8 Mb/s ≈ 2–3 Mb/s em programa de estúdio e 4–6 Mb/s em show (≈ 0,5–1,3 GB a cada 30 min).
+WEB_VIDEO_LONG = int(env("WEB_VIDEO_LONG", "1920") or 1920)   # lado maior: 1920 = 1080p horizontal
+WEB_VIDEO_CRF = int(env("WEB_VIDEO_CRF", "22") or 22)         # menor = mais qualidade e mais espaço
+WEB_VIDEO_PRESET = env("WEB_VIDEO_PRESET", "slow") or "slow"  # "medium" = ~2× mais rápido, ~5–10% maior
+WEB_VIDEO_MAXRATE = env("WEB_VIDEO_MAXRATE", "8M") or "8M"
+WEB_VIDEO_BUFSIZE = env("WEB_VIDEO_BUFSIZE", "16M") or "16M"
+WEB_VIDEO_AUDIO = env("WEB_VIDEO_AUDIO", "160k") or "160k"
+SUPABASE_MAX_UPLOAD_MB = int(env("SUPABASE_MAX_UPLOAD_MB", "50") or 50)  # limite do plano grátis por arquivo

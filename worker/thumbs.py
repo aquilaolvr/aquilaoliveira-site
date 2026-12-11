@@ -194,6 +194,41 @@ def build(src: Path, out_dir: Path, seed: int | None = None) -> ThumbResult:
                        width=video.width, height=video.height, out_width=tw, out_height=th)
 
 
+@dataclass
+class WebVideo:
+    path: Path
+    duration: float
+    width: int
+    height: int
+
+    @property
+    def mbps(self) -> float:
+        return self.path.stat().st_size * 8 / 1e6 / max(self.duration, 0.1)
+
+
+def web_video(src: Path, out_dir: Path) -> WebVideo:
+    """Versão do vídeo COMPLETO para assistir no site: um único MP4 que toca em qualquer navegador.
+
+    H.264 (perfil High) com qualidade constante (CRF) e teto de taxa para cenas pesadas, lado maior até
+    config.WEB_VIDEO_LONG (1080p em vídeo horizontal), mesma proporção e fps do original, AAC estéreo e
+    "faststart" (começa a tocar antes de baixar tudo e permite pular para qualquer ponto).
+    O master fica no Frame.io; esta é a cópia leve que vai para o R2.
+    """
+    out_dir.mkdir(parents=True, exist_ok=True)
+    video = probe_video(src)
+    w, h = fit_size(video.width, video.height, config.WEB_VIDEO_LONG)
+    out = out_dir / "video.mp4"
+    _run(["ffmpeg", "-v", "error", "-y", "-i", str(src),
+          "-map", "0:v:0", "-map", "0:a:0?", "-sn", "-dn", "-map_metadata", "-1",
+          "-vf", _scale(w, h),
+          "-c:v", "libx264", "-preset", config.WEB_VIDEO_PRESET, "-crf", str(config.WEB_VIDEO_CRF),
+          "-maxrate", config.WEB_VIDEO_MAXRATE, "-bufsize", config.WEB_VIDEO_BUFSIZE,
+          "-profile:v", "high", "-pix_fmt", "yuv420p",
+          "-c:a", "aac", "-b:a", config.WEB_VIDEO_AUDIO, "-ac", "2",
+          "-movflags", "+faststart", str(out)])
+    return WebVideo(path=out, duration=video.duration, width=w, height=h)
+
+
 def extract_frames(src: Path, out_dir: Path, duration: float | None = None) -> list[Path]:
     """4 quadros pequenos (768 px de largura, proporção original) espalhados pelo vídeo — usados na sugestão do Claude."""
     out_dir.mkdir(parents=True, exist_ok=True)
