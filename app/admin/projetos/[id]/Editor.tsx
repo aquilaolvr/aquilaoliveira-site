@@ -140,9 +140,9 @@ export default function Editor({ p, opcoes }: { p: EditorProject; opcoes: Opcoes
   ];
   const subirClipe = (f: File | undefined) => f && tarefa("Enviando o clipe…", async () => {
     if (f.type !== "video/mp4" && !/\.mp4$/i.test(f.name)) throw new Error("O clipe precisa ser um arquivo .mp4.");
-    if (f.size > 50 * 1048576) throw new Error(`Este arquivo tem ${(f.size / 1048576).toFixed(1)} MB e o máximo é 50 MB. Exporte até 5 segundos em 1080p (H.264, sem som) e envie de novo.`);
+    if (f.size > 50 * 1048576) throw new Error(`Este arquivo tem ${(f.size / 1048576).toFixed(1)} MB e o máximo é 50 MB. Exporte até 10 segundos em 1080p (H.264, sem som) e envie de novo.`);
     const s = await duracaoDoVideo(f);
-    if (s > 5.1) throw new Error(`Este clipe tem ${s.toFixed(1)} s e o máximo é 5 s. Corte o vídeo e envie de novo.`);
+    if (s > 10.1) throw new Error(`Este clipe tem ${s.toFixed(1)} s e o máximo é 10 s. Corte o vídeo e envie de novo.`);
     setClip(await enviar("clipe", f, "mp4"));
     setMsg({ tipo: "ok", texto: "Clipe enviado. Clique em Salvar rascunho para guardar." });
   });
@@ -257,7 +257,7 @@ export default function Editor({ p, opcoes }: { p: EditorProject; opcoes: Opcoes
               </label>
               {clip && <button type="button" className="btn ghost" onClick={() => { setClip(""); setDirty(true); }}>Remover</button>}
             </div>
-            <small className="mute">Até 5 s e até 50 MB, um único .mp4 (1080p, sem som). Arquivo maior é recusado.</small>
+            <small className="mute">Até 10 s e até 50 MB, um único .mp4 (1080p, sem som). Arquivo maior é recusado.</small>
           </div>
 
           <div className="ed-sub">
