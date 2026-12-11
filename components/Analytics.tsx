@@ -7,7 +7,8 @@ import { useEffect } from "react";
  * da pessoa (toque, clique, rolagem ou tecla). Assim não pesam no carregamento da página.
  * Nunca carregam no /admin. Cada um só liga se a variável de ambiente existir.
  */
-const CLARITY = process.env.NEXT_PUBLIC_CLARITY_ID;
+// ID do projeto no Clarity (público: aparece no script de qualquer forma). A variável de ambiente, se existir, tem prioridade.
+const CLARITY = process.env.NEXT_PUBLIC_CLARITY_ID || "zre5vx6pmu";
 const GA4 = process.env.NEXT_PUBLIC_GA_ID;
 const META = process.env.NEXT_PUBLIC_META_PIXEL_ID;
 
