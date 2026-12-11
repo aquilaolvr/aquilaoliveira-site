@@ -26,6 +26,17 @@ export function duracaoDoVideo(file: Blob): Promise<number> {
   });
 }
 
+/** Largura × altura de exibição de um arquivo de vídeo (o navegador já aplica a rotação gravada pelo celular). */
+export function medidaDoVideo(file: Blob): Promise<{ w: number; h: number }> {
+  return new Promise((ok, erro) => {
+    const v = document.createElement("video"), url = URL.createObjectURL(file);
+    v.preload = "metadata";
+    v.onloadedmetadata = () => { URL.revokeObjectURL(url); if (v.videoWidth && v.videoHeight) ok({ w: v.videoWidth, h: v.videoHeight }); else erro(new Error("Sem medida.")); };
+    v.onerror = () => { URL.revokeObjectURL(url); erro(new Error("Não consegui ler este vídeo.")); };
+    v.src = url;
+  });
+}
+
 /**
  * Logo pronto para o site: recorta as bordas vazias, tira o fundo branco/sólido (se a imagem não tiver transparência)
  * e reduz para no máximo 200 px de altura (800 de largura). Sempre PNG transparente.

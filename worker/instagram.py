@@ -139,7 +139,7 @@ def classify(post: dict) -> dict | None:
 
 def import_post(db, post: dict, info: dict, work: Path) -> dict:
     """Cria o rascunho com capa, fotos do carrossel e/ou thumb animada do vídeo."""
-    from .pipeline import _make_and_upload_thumb  # mesmo padrão de thumb do Frame.io
+    from .pipeline import _make_and_upload_thumb, save_project  # mesmo padrão de thumb do Frame.io
 
     project = db.insert("projects", {
         "status": "processando", "source": "instagram",
@@ -174,7 +174,7 @@ def import_post(db, post: dict, info: dict, work: Path) -> dict:
     if stills and "cover_url" not in patch:
         patch["cover_url"] = stills[0]
     patch |= {"stills": stills, "status": "rascunho", "error": None}
-    db.update("projects", patch, id=project["id"])
+    save_project(db, project["id"], patch)
     log("rascunho", f"{len(stills)} foto(s){' + thumb animada' if 'clip_mp4_url' in patch else ''} — pronto para revisão no painel")
     return project
 
