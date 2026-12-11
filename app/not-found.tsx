@@ -1,9 +1,11 @@
 import Link from "next/link";
 import Shell from "@/components/v2/Shell";
+import { TrackNotFound } from "@/components/TrackPage";
 
 export default function NotFound() {
   return (
     <Shell>
+      <TrackNotFound />
       <main className="v2-page">
         <section className="v2-works-head">
           <h1 className="v2-giant">404</h1>

@@ -48,7 +48,8 @@ export default function Memories({ items }: { items: Memory[] }) {
             "--i": i, "--d": `${16 + (i * 7) % 11}s`, "--dx": `${(i % 2 ? 1 : -1) * (6 + (i % 4) * 3)}px`, "--dy": `${(i % 3 ? -1 : 1) * (8 + (i % 5) * 2)}px`,
           } as React.CSSProperties;
           return (
-            <Link key={p.slug} href={`/projeto/${p.slug}`} className={`v2-mem-item${s.mx === undefined ? " is-desk" : ""}`} style={style} aria-label={p.title}>
+            <Link key={p.slug} href={`/projeto/${p.slug}`} className={`v2-mem-item${s.mx === undefined ? " is-desk" : ""}`} style={style} aria-label={p.title}
+              data-track-proj={p.slug} data-track-orig="memorias">
               <span className="v2-mem-frame">
                 <Image src={p.cover} alt="" fill sizes={`(max-width: 600px) ${s.mw ?? 30}vw, ${Math.ceil(s.w)}vw`} loading="lazy" />
                 {p.clip && CLIP_SPOTS.includes(i) && <MemClip src={p.clip} />}

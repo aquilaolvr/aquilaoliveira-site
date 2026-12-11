@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { WarpCarousel, type WarpCard } from "@/components/ui/warp-carousel";
+import { track } from "@/lib/track";
 
 export type WarpItem = { slug: string; title: string; client: string; role: string; year: string; cover: string; video?: string };
 
@@ -24,10 +25,13 @@ export default function FeaturedWarp({ items }: { items: WarpItem[] }) {
   const [mount, setMount] = useState<{ font: string; lite: boolean } | null>(null);
   const [ready, setReady] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
+  const mountAt = useRef(0);
+  const readyLogged = useRef(false);
 
   useEffect(() => {
     const el = stage.current;
     if (!el) return;
+    mountAt.current = performance.now();
     // No celular o carrossel mostra só as capas: vídeo dentro do 3D pesa demais no processador.
     const lite = window.matchMedia("(hover: none), (max-width: 760px)").matches;
     // O canvas precisa do nome real da fonte, inclusive quando vem de next/font.
@@ -60,8 +64,27 @@ export default function FeaturedWarp({ items }: { items: WarpItem[] }) {
           cards={cards}
           index={i}
           onIndexChange={setI}
-          onFrontClick={k => { const p = items[k]; if (p) router.push(`/projeto/${p.slug}`); }}
-          onReady={() => setReady(true)}
+          onFrontClick={k => {
+            const p = items[k];
+            if (p) {
+              track("projeto_clique", { slug: p.slug, origem: "carrossel" });
+              router.push(`/projeto/${p.slug}`);
+            }
+          }}
+          onInteract={(acao, k) => {
+            track("carrossel_interacao", { acao, slug: items[k]?.slug });
+          }}
+          onReady={() => {
+            setReady(true);
+            if (!readyLogged.current) {
+              readyLogged.current = true;
+              track("saude_site", {
+                tipo: "carrossel_pronto",
+                detalhe: lite ? "lite" : "webgl",
+                ms: mountAt.current ? Math.round(performance.now() - mountAt.current) : undefined,
+              });
+            }
+          }}
           background="#000"
           font={mount.font}
           interval={4.2}

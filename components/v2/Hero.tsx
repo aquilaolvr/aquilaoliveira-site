@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { useVertical } from "@/lib/useVertical";
 import { canOptimize } from "@/lib/media";
+import { track } from "@/lib/track";
 
 export type HeroClip = { src: string; poster?: string; label?: string };
 
@@ -100,6 +101,7 @@ function HeroPlayer({ clips, ready, center }: { clips: HeroClip[]; ready: boolea
   function toggleSound() {
     const nextMuted = !muted;
     setMuted(nextMuted);
+    if (!nextMuted) track("video_interacao", { slug: "hero", local: "hero", acao: "som" });
     const video = videos.current.get(playing);
     if (video) {
       video.muted = nextMuted;
@@ -153,6 +155,7 @@ function HeroPlayer({ clips, ready, center }: { clips: HeroClip[]; ready: boolea
             }
           }}
           onError={() => {
+            track("saude_site", { tipo: "erro_video", detalhe: clips[index]?.label || clips[index]?.src || "hero" });
             if (single) return;
             if (index === next && playback.next === "play") {
               setPlayback({ current: (next + 1) % clips.length, previous: null, next: "idle" });
@@ -167,7 +170,8 @@ function HeroPlayer({ clips, ready, center }: { clips: HeroClip[]; ready: boolea
       {center ? (
         <div className="v2-hero-center">
           <h1 className="v2-wordmark v2-hero-name" aria-label="Áquila Oliveira">ÁQUILA</h1>
-          <Link href="/projetos" className="v2-pill v2-pill-big v2-pill-line">Ver projetos <ArrowRight aria-hidden /></Link>
+          <Link href="/projetos" className="v2-pill v2-pill-big v2-pill-line"
+            onClick={() => track("navegacao_clique", { destino: "/projetos", local: "hero" })}>Ver projetos <ArrowRight aria-hidden /></Link>
         </div>
       ) : (<>
         <h1 className="v2-wordmark v2-hero2-mark" aria-label="Áquila Oliveira">

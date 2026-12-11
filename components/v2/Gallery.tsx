@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { Project } from "@/lib/types";
 import Tile from "./Tile";
 import { fmtViews } from "@/lib/v2";
+import { track } from "@/lib/track";
 
 type Item = { p: Project; tags: string[]; setores: string[] };
 type Opt = { key: string; label: string };
@@ -36,9 +37,22 @@ export default function Gallery({ items, cats, setores, visible: nVisible }: { i
     return () => clearTimeout(t);
   }, [visible]);
 
-  const toggle = (k: string) => setSel(s => (s.includes(k) ? s.filter(x => x !== k) : [...s, k]));
-  const toggleSet = (k: string) => setSelSet(s => (s.includes(k) ? s.filter(x => x !== k) : [...s, k]));
-  const clear = () => { setSel([]); setSelSet([]); };
+  const toggle = (k: string, tipo: "categoria" | "tag" = "categoria") => {
+    const next = sel.includes(k) ? sel.filter(x => x !== k) : [...sel, k];
+    setSel(next);
+    const resultados = items.filter(it => any(it.tags, next) && any(it.setores, selSet)).length;
+    track("filtro_projetos", { filtro: k, tipo, resultados });
+  };
+  const toggleSet = (k: string) => {
+    const next = selSet.includes(k) ? selSet.filter(x => x !== k) : [...selSet, k];
+    setSelSet(next);
+    const resultados = items.filter(it => any(it.tags, sel) && any(it.setores, next)).length;
+    track("filtro_projetos", { filtro: k, tipo: "setor", resultados });
+  };
+  const clear = () => {
+    if (sel.length + selSet.length > 0) track("filtro_projetos", { filtro: "todas", tipo: "limpar", resultados: items.length });
+    setSel([]); setSelSet([]);
+  };
   const label = (k: string) => [...cats, ...setores].find(o => o.key === k)?.label ?? k;
   const main = cats.slice(0, nVisible);
   const more = cats.slice(nVisible);
@@ -118,7 +132,7 @@ export default function Gallery({ items, cats, setores, visible: nVisible }: { i
                 {fmtViews(it.p.results?.views) && <span className="v2-mono v2-views-line v2-ico"><Play weight="fill" aria-hidden />{fmtViews(it.p.results?.views)} views{it.p.results?.fonte ? ` · ${it.p.results.fonte}` : ""}</span>}
                 <span className="v2-tags">
                   {it.tags.slice(0, 3).map(t => (
-                    <button key={t} className={`v2-tag${sel.includes(t) ? " is-on" : ""}`} onClick={() => { if (!sel.includes(t)) toggle(t); }}>
+                    <button key={t} className={`v2-tag${sel.includes(t) ? " is-on" : ""}`} onClick={() => { if (!sel.includes(t)) toggle(t, "tag"); }}>
                       {label(t)}
                     </button>
                   ))}
