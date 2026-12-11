@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import Slides from "./Slides";
 import { useVertical } from "@/lib/useVertical";
 import { canOptimize } from "@/lib/media";
+import { track } from "@/lib/track";
 
 export type ZeroItem = {
   slug: string; title: string; client: string; line: string; cover: string; stills?: string[]; views?: string | null;
@@ -44,9 +45,11 @@ function ZeroCard({ p, tall }: { p: ZeroItem; tall: boolean }) {
     };
   }, [src]);
 
+  const onOpen = () => track("projeto_clique", { slug: p.slug, origem: "selecionados" });
+
   return (
     <article className="v2-zero-item">
-      <Link href={`/projeto/${p.slug}`} className={`v2-zero-card${tall ? " is-tall" : ""}`} aria-label={p.title}>
+      <Link href={`/projeto/${p.slug}`} className={`v2-zero-card${tall ? " is-tall" : ""}`} aria-label={p.title} onClick={onOpen}>
         {!src && p.stills && p.stills.length > 1
           ? <Slides imgs={[p.cover, ...p.stills.filter(s => s !== p.cover)]} every={2200} eager={false} />
           : <Image src={p.cover} alt="" fill sizes="(max-width: 820px) 100vw, 760px" unoptimized={!canOptimize(p.cover)} />}
@@ -58,10 +61,10 @@ function ZeroCard({ p, tall }: { p: ZeroItem; tall: boolean }) {
       </Link>
       <div className="v2-zero-info">
         <span className="v2-mono v2-acc">{p.client}</span>
-        <h3><Link href={`/projeto/${p.slug}`}>{p.title}</Link></h3>
+        <h3><Link href={`/projeto/${p.slug}`} onClick={onOpen}>{p.title}</Link></h3>
         <p className="v2-mono v2-dim">{p.line}</p>
         {p.desc && <p className="v2-zero-desc">{p.desc}</p>}
-        <Link href={`/projeto/${p.slug}`} className="v2-pill v2-pill-sm" tabIndex={-1}>Ver projeto <ArrowRight aria-hidden /></Link>
+        <Link href={`/projeto/${p.slug}`} className="v2-pill v2-pill-sm" tabIndex={-1} onClick={onOpen}>Ver projeto <ArrowRight aria-hidden /></Link>
       </div>
     </article>
   );

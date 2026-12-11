@@ -10,6 +10,11 @@ import type { Results } from "@/lib/types";
 const METRIC_KEYS = ["views", "alcance", "impressoes", "publico", "curtidas", "comentarios", "compartilhamentos", "salvamentos"] as const;
 const str = (f: FormData, k: string) => { const v = String(f.get(k) ?? "").trim(); return v || null; };
 
+/** Link do Frame.io (arquivo aberto, compartilhamento ou link curto f.io). */
+function isFrameio(url: string): boolean {
+  try { const h = new URL(url).hostname.toLowerCase(); return h === "f.io" || h === "frame.io" || h.endsWith(".frame.io"); } catch { return false; }
+}
+
 /** Aceita só http(s) — o resto o worker confere de novo antes de baixar. */
 function cleanUrl(v: string | null): string | null {
   if (!v) return null;
@@ -33,6 +38,31 @@ function midiasDoForm(form: FormData): { midias?: Midia[]; stills?: string[] } {
   let ms: Midia[] = [];
   try { ms = limpaMidias(JSON.parse(bruto)); } catch { return {}; }
   return { midias: ms, stills: fotosDe(ms) };
+}
+
+const orientacaoDe = (w: number, h: number): "h" | "v" | null => (w > 0 && h > 0 ? (h > w ? "v" : "h") : null);
+
+/**
+ * Orientação do vídeo (migration 0028). Só grava se o operador mexeu no campo, para não atropelar o worker:
+ *  - "h"/"v": escolhida à mão (orientation_manual = true) — o worker nunca troca;
+ *  - "auto": volta a seguir a detectada no vídeo de origem (ou fica em branco até o worker detectar).
+ * Sem mexer no campo, um clipe novo enviado à mão serve de detecção enquanto o worker não mediu o vídeo.
+ */
+function orientacaoDoForm(form: FormData, clipeNovo: boolean): Record<string, unknown> {
+  const modo = str(form, "orientation_mode");
+  const num = (k: string) => Number(str(form, k) ?? 0) || 0;
+  if (!modo) return {};                                   // campo desativado (migration 0028 pendente)
+  const detectada = orientacaoDe(num("video_w"), num("video_h"));
+  if (modo !== str(form, "orientation_mode_orig")) {
+    if (modo === "h" || modo === "v") return { orientation: modo, orientation_manual: true };
+    if (modo === "auto") return { orientation: detectada ?? orientacaoDe(num("clip_w"), num("clip_h")), orientation_manual: false };
+    return {};
+  }
+  if (modo === "auto" && clipeNovo && !detectada) {
+    const doClipe = orientacaoDe(num("clip_w"), num("clip_h"));
+    if (doClipe) return { orientation: doClipe };
+  }
+  return {};
 }
 
 export async function saveProject(form: FormData) {
@@ -64,11 +94,22 @@ export async function saveProject(form: FormData) {
   if (mudou("cover_url", "cover_url_orig")) patch.cover_url = cleanUrl(str(form, "cover_url"));
   if (mudou("clip_mp4_url", "clip_mp4_url_orig")) { patch.clip_mp4_url = cleanUrl(str(form, "clip_mp4_url")); patch.clip_webm_url = null; }
   if (mudou("ficha_tecnica", "ficha_tecnica_orig")) patch.ficha_tecnica = str(form, "ficha_tecnica");
+  Object.assign(patch, orientacaoDoForm(form, "clip_mp4_url" in patch));
+
+  // Link do Frame.io não toca no site: o worker baixa o arquivo pela API e troca o "Link do projeto final"
+  // pela cópia para a web no R2. Até lá, o vídeo que já estava no projeto continua valendo.
+  let frameio: string | null = null;
+  if (patch.video_url && patch.video_url !== cur.video_url && isFrameio(String(patch.video_url))) {
+    frameio = String(patch.video_url);
+    patch.thumb_source_url = frameio;
+    if (cur.video_url && !isFrameio(cur.video_url)) patch.video_url = cur.video_url;
+  }
 
   if (intent === "publish") {
     if (cur.status === "processando" || cur.status === "falhou") throw new Error("Só dá para publicar um rascunho pronto.");
     if (!patch.title || !patch.category || !patch.slug) throw new Error("Preencha título e frente antes de publicar.");
     if (!patch.video_url) throw new Error("Falta o link do projeto final: sem ele não dá para publicar.");
+    if (isFrameio(String(patch.video_url))) throw new Error("O vídeo do Frame.io ainda está sendo preparado para o site: publique quando ele aparecer no projeto.");
     if (!("cover_url" in patch ? patch.cover_url : cur.cover_url)) throw new Error("Falta a capa.");
     if (!patch.description) throw new Error("Falta a descrição.");
     patch.status = "publicado"; patch.published_at = new Date().toISOString();
@@ -84,17 +125,20 @@ export async function saveProject(form: FormData) {
   }
 
   let { error } = await db.from("projects").update(patch).eq("id", id);
-  // antes das migrations 0016/0018/0027 essas colunas não existem: salva o resto
-  for (const k of ["produtora_id", "agencia_id", "midias"]) {
-    if (error && error.message.includes(k)) { delete patch[k]; ({ error } = await db.from("projects").update(patch).eq("id", id)); }
+  // antes das migrations 0016/0018/0027/0028 essas colunas não existem: salva o resto
+  for (const k of ["produtora_id", "agencia_id", "midias", "orientation"]) {
+    if (error && error.message.includes(k)) {
+      delete patch[k]; if (k === "orientation") delete patch.orientation_manual;
+      ({ error } = await db.from("projects").update(patch).eq("id", id));
+    }
   }
   if (error) throw new Error(error.code === "23505" ? "Já existe um projeto com esse endereço (slug)." : error.message);
   await log(id, "admin", `${intent === "publish" ? "Publicado" : intent === "unpublish" ? "Despublicado" : "Salvo"} por ${email}`);
 
   // Automação: link de vídeo novo num projeto sem thumb → gera a thumb sozinho.
   let auto: string | null = null;
-  if (patch.video_url && patch.video_url !== cur.video_url && !cur.clip_mp4_url && !cur.frameio_file_id) {
-    const r = await queueLink(id, String(patch.video_url), email);
+  if (frameio || (patch.video_url && patch.video_url !== cur.video_url && !cur.clip_mp4_url && !cur.frameio_file_id)) {
+    const r = await queueLink(id, frameio ?? String(patch.video_url), email);
     auto = r === "ok" ? "auto" : r === "espera" ? "espera" : null;
   }
   refresh(String(patch.slug)); if (cur.slug !== patch.slug) refresh(cur.slug);

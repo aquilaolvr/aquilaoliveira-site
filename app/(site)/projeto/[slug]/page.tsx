@@ -12,6 +12,7 @@ import { getPublished } from "@/lib/projects";
 import { ogImageFor, personSchema, SITE_URL } from "@/lib/site";
 import type { Project } from "@/lib/types";
 import { setPhotos } from "@/lib/v2";
+import { TrackProjectView } from "@/components/TrackPage";
 
 export const revalidate = 60;
 
@@ -60,9 +61,10 @@ export default async function Projeto({ params }: { params: Promise<{ slug: stri
           { "@type": "ListItem", position: 3, name: p.title, item: `${SITE_URL}/projeto/${p.slug}` }] },
         personSchema,
       ] }} />
+      <TrackProjectView slug={p.slug} categoria={p.category ?? undefined} cliente={p.client ?? undefined} />
       <ProjectBody p={p} cats={await getCategorias()} />
 
-      <Link className="v2-next" href={`/projeto/${next.slug}`}>
+      <Link className="v2-next" href={`/projeto/${next.slug}`} data-track-proj={next.slug} data-track-orig="proximo">
         <span className="v2-mono v2-dim">Próximo projeto · {next.number}</span>
         <span className="v2-p-title v2-ico">{next.title} <ArrowRight aria-hidden /></span>
       </Link>

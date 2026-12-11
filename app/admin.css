@@ -146,8 +146,10 @@
 .ed-sub:last-child{border-bottom:0;padding-bottom:0}
 .ed-sub em{font-style:normal;color:var(--mute);font-weight:400}
 .ed-cover{aspect-ratio:16/9;background:#161616;border-radius:6px;overflow:hidden;display:grid;place-items:center;color:var(--mute);max-width:520px}
-.ed-cover img,.ed-clip{width:100%;height:100%;object-fit:cover;border-radius:6px}
-.ed-clip{max-width:520px;aspect-ratio:16/9}
+/* contain: o painel mostra o quadro inteiro (vídeo vertical aparece em pé, com fundo nas laterais, sem cortar) */
+.ed-cover img,.ed-clip{width:100%;height:100%;object-fit:contain;border-radius:6px}
+.ed-clip{max-width:520px;aspect-ratio:16/9;background:#161616}
+.adm-media .vthumb video{object-fit:contain;background:#161616}
 .ed-row{display:flex;flex-wrap:wrap;gap:8px}
 .ed-file{cursor:pointer;text-align:center}
 .ed-stills{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
@@ -210,6 +212,13 @@
 @media (max-width:700px){.hg-depois{grid-template-columns:1fr}}
 /* Dashboard */
 .db-atual{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap}
+.db-tabs{display:flex;gap:8px;border-bottom:1px solid var(--line);margin:10px 0 18px;padding-bottom:12px}
+.db-tabs a{padding:7px 14px;border-radius:999px;border:1px solid var(--line);font-size:13px;color:var(--mute);text-decoration:none;transition:background .15s,color .15s,border-color .15s}
+.db-tabs a:hover{color:#fff;border-color:rgba(255,255,255,.35)}
+.db-tabs a.is-on{background:#ff7a45;border-color:#ff7a45;color:#0a0a0a;font-weight:500}
+.db-subbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 4px}
+.db-periodos{display:flex;gap:6px;flex-wrap:wrap}
+.db-aviso code{background:#1a1a1a;padding:2px 6px;border-radius:4px;font-size:12px}
 .db-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:22px 0}
 .db-kpi{background:#0e0e0e;padding:18px 18px 16px;display:flex;flex-direction:column;gap:6px}
 .db-kpi span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}

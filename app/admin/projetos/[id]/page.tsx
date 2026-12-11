@@ -77,6 +77,9 @@ export default async function Edit({ params, searchParams }: { params: Promise<{
           sort_order: p.sort_order == null ? "" : String(p.sort_order), featured: p.featured,
           results: (p.results ?? {}) as Record<string, number | string>,
           tituloOriginal: String(p.dados_base?.titulo_original ?? ""), agencia, produtora, bloqueado: p.status === "processando" || p.status === "falhou",
+          orientacao: p.orientation_manual && (p.orientation === "h" || p.orientation === "v") ? p.orientation : "auto",
+          video_w: p.video_width ?? null, video_h: p.video_height ?? null,
+          orientacaoNoBanco: "orientation_manual" in p,
         }} />
 
         {/* Thumb automática e sugestões (continua como antes) */}
@@ -98,7 +101,7 @@ export default async function Edit({ params, searchParams }: { params: Promise<{
                 <SubmitButton className="btn primary" disabled={busy} pendingText="Pedindo…">
                   {p.clip_mp4_url ? "Gerar thumb deste link" : p.status === "falhou" ? "Tentar de novo com este link" : "Gerar thumb automática"}
                 </SubmitButton>
-                <small className="mute">Baixa o vídeo, sorteia 5 trechos de 1 s e monta a thumb de 5 s. A capa escolhida à mão é mantida. Sem salvar antes, alterações não salvas do editor acima não entram.</small>
+                <small className="mute">Baixa o vídeo, sorteia 5 trechos de 1 s e monta a thumb de 5 s na proporção original do vídeo (vertical continua vertical, sem cortes). A capa escolhida à mão é mantida. Sem salvar antes, alterações não salvas do editor acima não entram.</small>
               </form>
             )}
             {Object.keys(info).length > 0 && (
@@ -116,6 +119,7 @@ export default async function Edit({ params, searchParams }: { params: Promise<{
             <p className="adm-small">
               {p.frameio_file_name && <>Frame.io: {p.frameio_folder_name ? `${p.frameio_folder_name} / ` : ""}{p.frameio_file_name}<br /></>}
               {p.duration_seconds ? <>Duração: {Number(p.duration_seconds).toFixed(1)} s<br /></> : null}
+              {p.video_width && p.video_height ? <>Vídeo de origem: {p.video_width}×{p.video_height} ({p.video_height > p.video_width ? "vertical" : "horizontal"})<br /></> : null}
               {p.clip_mp4_url && <>MP4: <a href={p.clip_mp4_url} target="_blank">abrir</a> · </>}
               {p.clip_webm_url && <>WebM: <a href={p.clip_webm_url} target="_blank">abrir</a> · </>}
               {p.cover_url && <>Fallback: <a href={p.cover_url} target="_blank">abrir</a></>}

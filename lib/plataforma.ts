@@ -17,7 +17,7 @@ export function detect(url: string): Detected | null {
     const ig = u.pathname.match(/^\/(p|reel|tv)\/([\w-]+)/);
     if (h.endsWith("instagram.com") && ig) return { name: "Instagram", embed: `https://www.instagram.com/${ig[1]}/${ig[2]}/embed` };
     if (h.includes("instagram")) return { name: "Instagram" };
-    if (h.includes("frame.io") || h === "f.io") return { name: "Frame.io", warn: "Links de revisão do Frame.io não baixam por aqui — coloque o arquivo na pasta do Frame.io." };
+    if (h.includes("frame.io") || h === "f.io") return { name: "Frame.io", warn: "Ao salvar, o sistema baixa o arquivo do Frame.io, gera a thumb e guarda uma versão em 1080p para o site (leva alguns minutos). Até lá, o vídeo atual continua no ar." };
     if (/\.(mp4|mov|m4v|webm|mkv)$/i.test(u.pathname)) return { name: "Arquivo de vídeo", file: url };
     return { name: h };
   } catch { return null; }

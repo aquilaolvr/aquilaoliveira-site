@@ -9,16 +9,16 @@ function videoInfo(v: CaseVideo) {
   return null;
 }
 
-function Videos({ videos }: { videos: CaseVideo[] }) {
+function Videos({ videos, slug }: { videos: CaseVideo[]; slug?: string }) {
   return (
     <div className="v2-case-videos">
-      {videos.map(v => { const i = videoInfo(v); return i && <CaseVideoCard key={v.url} titulo={v.titulo} embed={i.embed} thumb={i.thumb} />; })}
+      {videos.map(v => { const i = videoInfo(v); return i && <CaseVideoCard key={v.url} titulo={v.titulo} embed={i.embed} thumb={i.thumb} slug={slug} />; })}
     </div>
   );
 }
 
 /** "Portfólio do case": volume de informação para os projetos grandes (o que fiz, números, vídeos por edição). */
-export default function CasePortfolio({ c, titulo }: { c: Case; titulo: string }) {
+export default function CasePortfolio({ c, titulo, slug }: { c: Case; titulo: string; slug?: string }) {
   return (
     <section className="v2-section v2-case" aria-label={`Portfólio do case ${titulo}`}>
       <div className="v2-eyebrow v2-mono"><span><b>●</b>Portfólio do case</span>{c.periodo && <span className="v2-dim">{c.periodo}</span>}</div>
@@ -48,7 +48,7 @@ export default function CasePortfolio({ c, titulo }: { c: Case; titulo: string }
       {c.exemplos && c.exemplos.videos.length > 0 && (
         <>
           <p className="v2-mono v2-dim v2-case-sub">{c.exemplos.titulo}</p>
-          <Videos videos={c.exemplos.videos} />
+          <Videos videos={c.exemplos.videos} slug={slug} />
         </>
       )}
 
@@ -57,7 +57,7 @@ export default function CasePortfolio({ c, titulo }: { c: Case; titulo: string }
           <div className="v2-case-ano"><span className="v2-mono v2-dim">Edição</span><strong>{ed.ano}</strong></div>
           <div>
             {ed.texto && <p>{ed.texto}</p>}
-            {ed.videos.length > 0 ? <Videos videos={ed.videos} />
+            {ed.videos.length > 0 ? <Videos videos={ed.videos} slug={slug} />
               : <div className="v2-case-breve v2-mono v2-dim">Vídeos desta edição em breve</div>}
           </div>
         </div>

@@ -3,7 +3,7 @@
 - Link direto de arquivo (.mp4, .mov, .webm, ou servidor que responde video/*) → download simples.
 - YouTube, Vimeo, Google Drive, Dropbox, Instagram e centenas de outros → yt-dlp.
 
-Para a thumb basta a imagem: baixamos só a trilha de vídeo, até 1080p.
+Para a thumb basta a imagem: baixamos só a trilha de vídeo, até 1080p (lado maior até 1920, vertical ou horizontal).
 Também devolve dados públicos do link (título, canal, data, views…) para pré-preencher o projeto.
 """
 from __future__ import annotations
@@ -75,6 +75,37 @@ def _request(method: str, url: str, **kw) -> requests.Response:
     raise LinkError("Redirecionamentos demais nesse link.")
 
 
+UUID = r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
+
+
+def is_frameio(url: str) -> bool:
+    h = (urlparse(url.strip()).hostname or "").lower()
+    return h == "f.io" or h == "frame.io" or h.endswith(".frame.io")
+
+
+def frameio_file_id(url: str) -> str:
+    """ID do arquivo num link do Frame.io (o download em si é feito pela API, com a conta autorizada).
+
+    Aceita o endereço do arquivo aberto no Frame.io e links de compartilhamento que apontam para um arquivo:
+      next.frame.io/project/<projeto>[/<pasta>]/view/<arquivo>
+      next.frame.io/share/<compartilhamento>/view/<arquivo>
+      app.frame.io/player/<arquivo>  ·  app.frame.io/reviews/<token>/<arquivo>
+      f.io/<código>  (link curto: segue o redirecionamento até um dos formatos acima)
+    """
+    url = url.strip()
+    if (urlparse(url).hostname or "").lower() == "f.io":
+        r = _request("GET", url, timeout=20)      # _request confere cada destino do redirecionamento
+        url = r.url
+        r.close()
+    path = urlparse(url).path
+    for pat in (rf"/view/({UUID})", rf"/player/({UUID})", rf"/reviews/[^/]+/({UUID})"):
+        m = re.search(pat, path)
+        if m:
+            return m.group(1).lower()
+    raise LinkError("Não achei o arquivo nesse link do Frame.io. Abra o vídeo no Frame.io e copie o endereço "
+                    "da barra do navegador (ele termina em /view/<código do arquivo>).")
+
+
 def is_direct(url: str) -> bool:
     if DIRECT_EXT.search(urlparse(url).path):
         return True
@@ -108,8 +139,9 @@ def download(url: str, work: Path, log) -> LinkVideo:
 
     opts = {
         "outtmpl": str(work / "source.%(ext)s"),
-        # só vídeo (a thumb não tem som), até 1080p; cai para o melhor disponível
-        "format": "bv*[height<=1080][ext=mp4]/bv*[height<=1080]/b[height<=1080]/bv*/b",
+        # só vídeo (a thumb não tem som), até 1080p — medido pelo lado MAIOR ≤ 1920, para vídeo vertical
+        # (1080×1920) não cair para 608×1080; cai para o melhor disponível
+        "format": "bv*[height<=1920][width<=1920][ext=mp4]/bv*[height<=1920][width<=1920]/b[height<=1920][width<=1920]/bv*/b",
         "noplaylist": True,
         "quiet": True,
         "no_warnings": True,
@@ -126,7 +158,7 @@ def download(url: str, work: Path, log) -> LinkVideo:
     if not files:
         raise LinkError("O download terminou sem arquivo de vídeo.")
     log("download", f"baixado de {info.get('extractor_key') or 'plataforma'} "
-                    f"({info.get('height') or '?'}p, {files[0].stat().st_size / 1e6:.0f} MB)")
+                    f"({info.get('width') or '?'}×{info.get('height') or '?'}, {files[0].stat().st_size / 1e6:.0f} MB)")
     return LinkVideo(files[0], "plataforma", public_info(info))
 
 

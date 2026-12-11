@@ -55,7 +55,7 @@ def run_job(db, fio: Frameio, job: dict):
         elif job["kind"] == "suggest":
             regenerate_suggestion(db, fio, job, log)
         elif job["kind"] == "link":
-            from_link(db, job, log)
+            from_link(db, fio, job, log)
         db.update("jobs", {"status": "concluido", "finished_at": now(), "error": None}, id=job["id"])
         log("job", "concluído")
     except NotReady as e:
@@ -92,8 +92,12 @@ def _ids(job: dict) -> tuple[str, str]:
 def _fetch_video(fio: Frameio, account_id: str, file_id: str, work: Path, log) -> tuple[dict, Path]:
     file = fio.get_file(account_id, file_id)
     log("frameio", f"arquivo: {file.get('name')} ({file.get('media_type') or 'tipo ?'}, {int(file.get('file_size') or 0) / 1e6:.0f} MB)")
+    # Master grande demais (ex.: ProRes de 1 h): baixa a cópia em alta do próprio Frame.io.
+    too_big = int(file.get("file_size") or 0) > config.MAX_DOWNLOAD_GB * 1024 ** 3
+    if too_big:
+        log("frameio", f"original passa de {config.MAX_DOWNLOAD_GB:g} GB — usando a versão em alta do Frame.io")
     try:
-        url, quality = fio.download_url(file)
+        url, quality = fio.download_url(file, skip=("original",) if too_big else ())
     except FrameioError as e:
         raise NotReady(str(e))
     suffix = Path(file.get("name") or "video.mp4").suffix or ".mp4"
@@ -104,10 +108,39 @@ def _fetch_video(fio: Frameio, account_id: str, file_id: str, work: Path, log) -
     return file, src
 
 
+# Colunas da migration 0028 (orientação). Sem ela no banco, o worker grava o resto e segue.
+ORIENTATION_COLS = ("orientation", "orientation_manual", "video_width", "video_height")
+ORIENTATION_NAME = {"v": "vertical", "h": "horizontal"}
+
+
+def save_project(db, project_id: str, patch: dict):
+    """db.update de projects tolerante à migration 0028 ainda não aplicada (colunas de orientação)."""
+    try:
+        return db.update("projects", patch, id=project_id)
+    except RuntimeError as e:
+        if not any(c in patch for c in ORIENTATION_COLS) or not any(c in str(e) for c in ORIENTATION_COLS):
+            raise
+        return db.update("projects", {k: v for k, v in patch.items() if k not in ORIENTATION_COLS}, id=project_id)
+
+
+def _orientation_patch(db, project_id: str, r: "thumbs.ThumbResult", log) -> dict:
+    """Tamanho real do vídeo e orientação detectada — sem tocar na orientação escolhida à mão no painel."""
+    patch: dict = {"video_width": r.width, "video_height": r.height}
+    cur = db.get("projects", id=project_id) or {}
+    if cur.get("orientation_manual"):
+        log("thumb", f"vídeo {r.width}×{r.height} ({ORIENTATION_NAME[r.orientation]}); "
+                     f"orientação escolhida no painel mantida: {ORIENTATION_NAME.get(cur.get('orientation'), cur.get('orientation'))}")
+    else:
+        patch["orientation"] = r.orientation
+        log("thumb", f"vídeo {r.width}×{r.height}: orientação detectada {ORIENTATION_NAME[r.orientation]}")
+    return patch
+
+
 def _make_and_upload_thumb(db, project_id: str, src: Path, work: Path, log, seed: int | None = None) -> dict:
     t0 = time.time()
     r = thumbs.build(src, work / "thumb", seed=seed)
-    log("thumb", f"gerada em {time.time() - t0:.0f}s · duração {r.duration:.1f}s · trechos {r.points}")
+    log("thumb", f"gerada em {time.time() - t0:.0f}s · duração {r.duration:.1f}s · trechos {r.points} · "
+                 f"{r.out_width}×{r.out_height} (proporção original, sem recorte)")
     stamp = dt.datetime.now().strftime("%Y%m%d%H%M%S")
     base = f"projects/{project_id}"
     db.upload(r.poster, f"{base}/poster-{stamp}.jpg", "image/jpeg")   # irmão JPG para prévias de link
@@ -116,9 +149,26 @@ def _make_and_upload_thumb(db, project_id: str, src: Path, work: Path, log, seed
         "clip_webm_url": db.upload(r.webm, f"{base}/thumb-{stamp}.webm", "video/webm"),
         "cover_url": db.upload(r.poster_webp, f"{base}/poster-{stamp}.webp", "image/webp"),
         "duration_seconds": round(r.duration, 2),
+        **_orientation_patch(db, project_id, r, log),
     }
     log("upload", f"thumb MP4 {r.mp4.stat().st_size // 1024} KB, WebM {r.webm.stat().st_size // 1024} KB e fallback enviados")
     return {**urls, "_frames": r.frames}
+
+
+def _store_full_video(db, project_id: str, src: Path, work: Path, log) -> str:
+    """Vídeo completo → MP4 leve para a web (worker/thumbs.web_video) → R2. Devolve o endereço público."""
+    t0 = time.time()
+    v = thumbs.web_video(src, work / "web")
+    size = v.path.stat().st_size
+    log("video", f"versão para o site: {v.width}×{v.height}, {v.duration / 60:.1f} min, {size / 1e6:.0f} MB "
+                 f"({v.mbps:.1f} Mb/s) em {(time.time() - t0) / 60:.1f} min")
+    if not getattr(db, "r2", None) and size > config.SUPABASE_MAX_UPLOAD_MB * 1e6:
+        raise RuntimeError(f"Vídeo completo de {size / 1e6:.0f} MB precisa do Cloudflare R2 configurado "
+                           f"(o Supabase aceita até {config.SUPABASE_MAX_UPLOAD_MB} MB por arquivo).")
+    stamp = dt.datetime.now().strftime("%Y%m%d%H%M%S")
+    url = db.upload(v.path, f"projects/{project_id}/video-{stamp}.mp4", "video/mp4")
+    log("upload", "vídeo completo enviado")
+    return url
 
 
 def ingest(db, fio: Frameio, job: dict, log: StepLogger):
@@ -166,8 +216,7 @@ def ingest(db, fio: Frameio, job: dict, log: StepLogger):
         frames = media.pop("_frames")
 
         if config.STORE_FULL_VIDEO:
-            media["video_url"] = db.upload(src, f"projects/{project['id']}/video{src.suffix}")
-            log("upload", "vídeo completo enviado para o Storage")
+            media["video_url"] = _store_full_video(db, project["id"], src, work, log)
 
         patch = {**media, "status": "rascunho", "error": None}
         try:
@@ -178,7 +227,7 @@ def ingest(db, fio: Frameio, job: dict, log: StepLogger):
         except Exception as e:  # sugestão é opcional — não derruba o rascunho
             log("claude", f"sem sugestão: {e}", "warn")
 
-        db.update("projects", patch, id=project["id"])
+        save_project(db, project["id"], patch)
         log("rascunho", "pronto para revisão no admin")
     finally:
         shutil.rmtree(work, ignore_errors=True)
@@ -198,7 +247,17 @@ def _source_video(db, fio: Frameio, p: dict, work: Path, log) -> Path:
     if p.get("frameio_file_id"):
         _, src = _fetch_video(fio, p.get("frameio_account_id") or config.FRAMEIO_ACCOUNT_ID, p["frameio_file_id"], work, log)
         return src
-    return links.download(p.get("thumb_source_url") or p["video_url"], work, log).path
+    url = p.get("thumb_source_url") or p["video_url"]
+    if links.is_frameio(url):
+        _, src = _fetch_video(fio, _frameio_account(), links.frameio_file_id(url), work, log)
+        return src
+    return links.download(url, work, log).path
+
+
+def _frameio_account() -> str:
+    if not config.FRAMEIO_ACCOUNT_ID:
+        raise RuntimeError("Configure FRAMEIO_ACCOUNT_ID para usar links do Frame.io.")
+    return config.FRAMEIO_ACCOUNT_ID
 
 
 def regenerate_thumb(db, fio: Frameio, job: dict, log: StepLogger):
@@ -208,7 +267,7 @@ def regenerate_thumb(db, fio: Frameio, job: dict, log: StepLogger):
         src = _source_video(db, fio, p, work, log)
         media = _make_and_upload_thumb(db, p["id"], src, work, log, seed=random.randrange(1 << 30))
         media.pop("_frames")
-        db.update("projects", {**media, "error": None}, id=p["id"])
+        save_project(db, p["id"], {**media, "error": None})
         log("thumb", "nova thumb aplicada")
     finally:
         shutil.rmtree(work, ignore_errors=True)
@@ -242,8 +301,12 @@ def _is_auto(url: str | None) -> bool:
     return url.startswith(base) and not url.startswith(base + "site/")
 
 
-def from_link(db, job: dict, log: StepLogger):
-    """Link colado no admin → baixa → thumb animada → completa o que estiver vazio."""
+def from_link(db, fio: Frameio, job: dict, log: StepLogger):
+    """Link colado no admin → baixa → thumb animada → completa o que estiver vazio.
+
+    Link do Frame.io: o arquivo é baixado pela API (conta autorizada) e, além da thumb, vira o vídeo
+    completo do projeto: uma versão leve para a web vai para o R2 e passa a ser o "Link do projeto final".
+    """
     p = db.get("projects", id=job.get("project_id")) if job.get("project_id") else None
     if not p:
         raise RuntimeError("Projeto não encontrado.")
@@ -257,16 +320,23 @@ def from_link(db, job: dict, log: StepLogger):
 
     work = TMP / f"job-{job['id']}"
     try:
-        video = links.download(url, work, log)
+        if links.is_frameio(url):
+            file, src = _fetch_video(fio, _frameio_account(), links.frameio_file_id(url), work, log)
+            video = links.LinkVideo(src, "frameio", {"plataforma": "Frame.io", "titulo": Path(file.get("name") or "").stem or None})
+        else:
+            video = links.download(url, work, log)
         media = _make_and_upload_thumb(db, p["id"], video.path, work, log, seed=random.randrange(1 << 30))
         frames = media.pop("_frames")
         if not _is_auto(p.get("cover_url")):
             media.pop("cover_url")          # mantém a capa escolhida (ex.: card do portfólio)
             log("thumb", "capa atual mantida; o quadro gerado fica só como poster do vídeo")
 
-        info = video.info
+        info = {k: v for k, v in video.info.items() if v}
         patch: dict = {**media, "thumb_source_url": url, "link_info": info, "error": None}
-        if not p.get("video_url"):
+        if video.kind == "frameio":
+            # O link de revisão do Frame.io não toca no site: o vídeo do projeto passa a ser a cópia no R2.
+            patch["video_url"] = _store_full_video(db, p["id"], video.path, work, log)
+        elif not p.get("video_url"):
             patch["video_url"] = url
         if not p.get("year") and info.get("ano"):
             patch["year"] = info["ano"]
@@ -293,7 +363,7 @@ def from_link(db, job: dict, log: StepLogger):
 
         if not was_published:
             patch["status"] = "rascunho"
-        db.update("projects", patch, id=p["id"])
+        save_project(db, p["id"], patch)
         log("rascunho" if not was_published else "thumb", "thumb pronta a partir do link")
     finally:
         shutil.rmtree(work, ignore_errors=True)

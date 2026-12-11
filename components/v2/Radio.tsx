@@ -1,6 +1,7 @@
 "use client";
 import { SpeakerHigh, SpeakerX } from "./Icon";
 import { useEffect, useRef, useState } from "react";
+import { track } from "@/lib/track";
 
 type YTPlayer = { playVideo(): void; pauseVideo(): void; nextVideo(): void; setVolume(v: number): void; getVideoData(): { title?: string } };
 declare global { interface Window { YT?: { Player: new (el: HTMLElement, o: object) => YTPlayer; PlayerState: { PLAYING: number } }; onYouTubeIframeAPIReady?: () => void } }
@@ -83,8 +84,13 @@ export default function Radio({ youtubePlaylist, tracks }: { youtubePlaylist: st
     try { localStorage.setItem("radio-vol", String(v)); } catch {}
   };
   const toggle = () => {
-    if (want && playing) { setWanted(false); pause(); }
-    else { setWanted(true); play(); } // ligada mas ainda muda (navegador bloqueou): o clique faz tocar
+    if (want && playing) {
+      setWanted(false); pause();
+      track("navegacao_clique", { destino: "radio_pausar", local: "radio" });
+    } else {
+      setWanted(true); play(); // ligada mas ainda muda (navegador bloqueou): o clique faz tocar
+      track("navegacao_clique", { destino: "radio_ligar", local: "radio" });
+    }
   };
 
   // Começa ligada: só inicializa o player (e baixa a API do YouTube) na 1ª interação do visitante,
