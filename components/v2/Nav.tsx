@@ -2,6 +2,7 @@
 import { EnvelopeSimple, List, MapPin, X } from "./Icon";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { track } from "@/lib/track";
 
 /** Barra da v2: ponto laranja à esquerda (aparece ao rolar), pílula "Contato" com ícone de menu à direita. */
 export default function Nav() {
@@ -36,10 +37,10 @@ export default function Nav() {
       <div id="v2-menu" className={`v2-menu${open ? " is-open" : ""}`} inert={!open}>
         <button className="v2-pill v2-close" onClick={() => setOpen(false)}>Fechar <X aria-hidden /></button>
         <nav onClick={() => setOpen(false)}>
-          <Link href="/">Início</Link>
-          <Link href="/projetos">Projetos</Link>
-          <Link href="/sobre">Sobre</Link>
-          <Link href="/#contato">Contato</Link>
+          <Link href="/" onClick={() => track("navegacao_clique", { destino: "/", local: "menu" })}>Início</Link>
+          <Link href="/projetos" onClick={() => track("navegacao_clique", { destino: "/projetos", local: "menu" })}>Projetos</Link>
+          <Link href="/sobre" onClick={() => track("navegacao_clique", { destino: "/sobre", local: "menu" })}>Sobre</Link>
+          <Link href="/#contato" onClick={() => track("navegacao_clique", { destino: "/#contato", local: "menu" })}>Contato</Link>
         </nav>
         <div className="v2-menu-foot v2-mono">
           <a className="v2-ico" href="mailto:contato@aquilaoliveira.com"><EnvelopeSimple aria-hidden />contato@aquilaoliveira.com</a>

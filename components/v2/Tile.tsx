@@ -6,6 +6,7 @@ import { useRef, useState } from "react";
 import Slides from "./Slides";
 import type { Project } from "@/lib/types";
 import { canOptimize } from "@/lib/media";
+import { track } from "@/lib/track";
 
 const TILE_SIZES = {
   s: "(max-width: 820px) 50vw, 33vw",
@@ -24,7 +25,9 @@ export default function Tile({ p, size = "m", eager = false }: { p: Project; siz
   const gallery = !clip && p.cover_url && p.stills?.length ? [p.cover_url, ...p.stills.filter(s => s !== p.cover_url)] : null;
 
   return (
-    <Link href={`/projeto/${p.slug}`} className={`v2-tile v2-tile-${size}`} onMouseEnter={play} onMouseLeave={stop} onFocus={play} onBlur={stop}>
+    <Link href={`/projeto/${p.slug}`} className={`v2-tile v2-tile-${size}`}
+      onClick={() => track("projeto_clique", { slug: p.slug, origem: "galeria" })}
+      onMouseEnter={play} onMouseLeave={stop} onFocus={play} onBlur={stop}>
       <div className="v2-media">
         {gallery
           ? <Slides imgs={gallery} run={over} every={900} eager={eager} sizes={TILE_SIZES[size]} />

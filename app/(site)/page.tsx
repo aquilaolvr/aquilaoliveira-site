@@ -52,8 +52,8 @@ export default async function Home() {
       {/* Duas portas: o resto do site */}
       <nav className="v2-section" aria-label="Continue">
         <ul className="v2-doors">
-          <li><Link href="/projetos" className="v2-door"><strong>Projetos</strong><ArrowRight aria-hidden /></Link></li>
-          <li><Link href="/sobre" className="v2-door"><strong>Sobre</strong><ArrowRight aria-hidden /></Link></li>
+          <li><Link href="/projetos" className="v2-door" data-track-nav="portas" data-track-dest="/projetos"><strong>Projetos</strong><ArrowRight aria-hidden /></Link></li>
+          <li><Link href="/sobre" className="v2-door" data-track-nav="portas" data-track-dest="/sobre"><strong>Sobre</strong><ArrowRight aria-hidden /></Link></li>
         </ul>
       </nav>
 
