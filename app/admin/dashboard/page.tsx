@@ -5,6 +5,7 @@ import { getObrigatorios } from "@/lib/quadro-config";
 import { serviceClient } from "@/lib/supabase/server";
 import { detect } from "@/lib/plataforma";
 import Atualizar from "./Atualizar";
+import AcessosSite from "./AcessosSite";
 import { camposDe, resumo } from "@/lib/quadro";
 
 export const dynamic = "force-dynamic";
@@ -38,8 +39,29 @@ function Barras({ itens, total }: { itens: { k: string; v: number; sub?: string;
   );
 }
 
-export default async function Dashboard() {
-  const { email, isOwner } = await requireAdmin();
+export default async function Dashboard({ searchParams }: { searchParams: Promise<{ aba?: string; dias?: string }> }) {
+  const [{ email, isOwner }, sp] = await Promise.all([requireAdmin(), searchParams]);
+  const aba = sp.aba === "acessos" ? "acessos" : "portfolio";
+  const diasNum = Number(sp.dias);
+  const dias: 7 | 30 | 90 = diasNum === 7 ? 7 : diasNum === 90 ? 90 : 30;
+
+  if (aba === "acessos") {
+    return (
+      <main className="adm">
+        <AdminBar email={email} isOwner={isOwner} />
+        <div className="adm-top">
+          <h1>Dashboard</h1>
+        </div>
+        <nav className="db-tabs" aria-label="Abas do dashboard">
+          <Link href="/admin/dashboard">Portfólio</Link>
+          <Link href={`/admin/dashboard?aba=acessos&dias=${dias}`} className="is-on" aria-current="page">Acessos do site</Link>
+        </nav>
+        <p className="mute">Visitas, origem, tempo ativo, cliques em projetos, carrossel 3D, filtros, vídeos e saúde do site (coleta própria, sem cookies).</p>
+        <AcessosSite dias={dias} />
+      </main>
+    );
+  }
+
   const obrig = await getObrigatorios();
   const { data, error } = await serviceClient().from("projects")
     .select("*")
@@ -90,6 +112,10 @@ export default async function Dashboard() {
         <h1>Dashboard</h1>
         <Atualizar />
       </div>
+      <nav className="db-tabs" aria-label="Abas do dashboard">
+        <Link href="/admin/dashboard" className="is-on" aria-current="page">Portfólio</Link>
+        <Link href="/admin/dashboard?aba=acessos&dias=30">Acessos do site</Link>
+      </nav>
       <p className="mute">
         Números públicos de YouTube e Vimeo e os do Instagram da sua conta (views, não só curtidas), atualizados sozinhos 1x por dia.
         {ultima ? ` Última conferência: ${new Date(ultima).toLocaleString("pt-BR", { timeZone: "America/Bahia" })}.` : " Ainda sem conferência automática."}

@@ -1,7 +1,7 @@
 "use client";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { flushTrackQueue, nextMilestones, track, type Milestone, type TrackEvents } from "@/lib/track";
+import { flushTrackQueue, nextMilestones, track, trackPageMetric, type Milestone, type TrackEvents } from "@/lib/track";
 
 /**
  * Pixels (Microsoft Clarity, Google Analytics 4, Meta) carregam na 1ª interação do visitante
@@ -81,6 +81,35 @@ export default function Analytics() {
       else go();
     }, 2500);
     return cleanup;
+  }, [path]);
+
+  // 1b) Coleta própria (Supabase): visita da página + tempo ativo visível ao sair/trocar de rota.
+  useEffect(() => {
+    if (!path || path.startsWith("/admin")) return;
+    trackPageMetric("pagina_ver", {}, path);
+    let activeStart = document.visibilityState === "visible" ? performance.now() : 0;
+    let accMs = 0;
+
+    const flushTime = () => {
+      if (activeStart) {
+        accMs += performance.now() - activeStart;
+        activeStart = 0;
+      }
+      const seg = Math.round(accMs / 1000);
+      accMs = 0;
+      if (seg >= 1) trackPageMetric("pagina_tempo", { segundos: seg }, path);
+    };
+    const onVis = () => {
+      if (document.visibilityState === "hidden") flushTime();
+      else activeStart = performance.now();
+    };
+    document.addEventListener("visibilitychange", onVis);
+    window.addEventListener("pagehide", flushTime);
+    return () => {
+      document.removeEventListener("visibilitychange", onVis);
+      window.removeEventListener("pagehide", flushTime);
+      flushTime();
+    };
   }, [path]);
 
   // 2) Profundidade de rolagem por página (25 / 50 / 75 / 100%).
