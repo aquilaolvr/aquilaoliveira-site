@@ -4,7 +4,7 @@ import Effects from "@/components/Effects";
 import WebVitals from "@/components/WebVitals";
 import { OG_IMAGE, SITE_DESC, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
-import { mediaSrc } from "@/lib/media";
+import { MEDIA_URL, mediaSrc } from "@/lib/media";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -25,6 +25,9 @@ export const viewport: Viewport = { themeColor: "#0a0a0a", colorScheme: "dark" }
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt-BR">
+      <head>
+        {MEDIA_URL && <link rel="preconnect" href={MEDIA_URL} crossOrigin="anonymous" />}
+      </head>
       <body>
         <div id="progress" />
         {children}

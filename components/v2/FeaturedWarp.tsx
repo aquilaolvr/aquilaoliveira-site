@@ -1,10 +1,7 @@
 "use client";
-import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { WarpCard } from "@/components/ui/warp-carousel";
-
-const WarpCarousel = dynamic(() => import("@/components/ui/warp-carousel").then(mod => mod.WarpCarousel), { ssr: false });
+import { WarpCarousel, type WarpCard } from "@/components/ui/warp-carousel";
 
 export type WarpItem = { slug: string; title: string; client: string; role: string; year: string; cover: string; video?: string };
 
@@ -24,25 +21,21 @@ function twoLines(t: string) {
 export default function FeaturedWarp({ items }: { items: WarpItem[] }) {
   const [i, setI] = useState(0);
   const router = useRouter();
-  const [font, setFont] = useState<string | undefined>();
-  const [lite, setLite] = useState(false);
+  const [mount, setMount] = useState<{ font: string; lite: boolean } | null>(null);
+  const [ready, setReady] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const el = stage.current;
     if (!el) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      // No celular o carrossel mostra só as capas: vídeo dentro do 3D pesa demais no processador.
-      setLite(window.matchMedia("(hover: none), (max-width: 760px)").matches);
-      // O canvas precisa do nome real da fonte, inclusive quando vem de next/font.
-      setFont(getComputedStyle(el).fontFamily);
-      observer.disconnect();
-    }, { rootMargin: "600px 0px" });
-    observer.observe(el);
-    return () => observer.disconnect();
+    // No celular o carrossel mostra só as capas: vídeo dentro do 3D pesa demais no processador.
+    const lite = window.matchMedia("(hover: none), (max-width: 760px)").matches;
+    // O canvas precisa do nome real da fonte, inclusive quando vem de next/font.
+    const font = getComputedStyle(el).fontFamily;
+    setMount({ font, lite });
   }, []);
 
+  const lite = mount?.lite ?? false;
   const cards = useMemo<WarpCard[]>(() => items.map(p => ({
     title: twoLines(p.title),
     value: "", // sem número no cartão
@@ -55,21 +48,50 @@ export default function FeaturedWarp({ items }: { items: WarpItem[] }) {
     mesh: ["#1a0a04", "#3a1206", "#0b0b0b", "#ff5a1f"],
   })), [items, lite]);
 
+  const first = items[0];
+  const prev = items.length > 1 ? items[items.length - 1] : null;
+  const next = items.length > 1 ? items[1] : null;
+  const cors = (src: string) => (/^https?:/.test(src) ? "anonymous" : undefined);
+
   return (
     <div className="v2-warp">
       <div ref={stage} className="v2-warp-stage">
-        {font && <WarpCarousel
+        {mount && <WarpCarousel
           cards={cards}
           index={i}
           onIndexChange={setI}
           onFrontClick={k => { const p = items[k]; if (p) router.push(`/projeto/${p.slug}`); }}
+          onReady={() => setReady(true)}
           background="#000"
-          font={font}
+          font={mount.font}
           interval={4.2}
           step={1}
           ariaLabel="Destaques: clique no cartão da frente para abrir o projeto"
           style={{ minHeight: 460 }}
         />}
+        {first && (
+          <div className={`v2-warp-preview${ready ? " is-done" : ""}`} aria-hidden="true">
+            {prev && (
+              <div className="v2-warp-preview-side is-left">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={prev.cover} alt="" decoding="async" crossOrigin={cors(prev.cover)} />
+              </div>
+            )}
+            <div className="v2-warp-preview-card">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={first.cover} alt="" decoding="async" crossOrigin={cors(first.cover)} />
+              <div className="v2-warp-preview-scrim" />
+              <span className="v2-warp-preview-title">{twoLines(first.title)}</span>
+              <span className="v2-warp-preview-foot">{first.client}</span>
+            </div>
+            {next && (
+              <div className="v2-warp-preview-side is-right">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={next.cover} alt="" decoding="async" crossOrigin={cors(next.cover)} />
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
