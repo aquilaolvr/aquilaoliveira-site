@@ -61,6 +61,27 @@ npx wrangler d1 create aquilaoliveira-next-tag-cache   # já criado em 15/12/202
 O segundo comando mostra o `database_id`: copie para `d1_databases[0].database_id` no `wrangler.jsonc`
 (no lugar dos zeros). O Durable Object é criado pelo próprio deploy (bloco `migrations`).
 
+### Deploy a partir do Windows
+
+`npm run deploy` (OpenNext) primeiro envia o cache inicial das páginas para o R2 por um worker temporário.
+No Windows esse envio fica dando "Failed to send request to R2 worker … timeout" (o OpenNext avisa que o Windows
+não é totalmente suportado). Contorno usado em 15/12/2026 — publica sem o cache inicial; cada página é gerada
+e guardada no R2 no primeiro acesso:
+
+```
+npm run cf:build
+$env:OPEN_NEXT_DEPLOY="true"; npx wrangler deploy; Remove-Item Env:OPEN_NEXT_DEPLOY
+```
+
+(`OPEN_NEXT_DEPLOY` impede o wrangler de repassar o comando ao OpenNext.) Nesse caminho a tabela do D1 não é
+criada sozinha; crie uma vez:
+
+```
+npx wrangler d1 execute aquilaoliveira-next-tag-cache --remote --command "CREATE TABLE IF NOT EXISTS revalidations (tag TEXT NOT NULL, revalidatedAt INTEGER NOT NULL, stale INTEGER, expire INTEGER default NULL, UNIQUE(tag) ON CONFLICT REPLACE);"
+```
+
+No Workers Builds (Linux, ligado ao GitHub) o `npx opennextjs-cloudflare deploy` normal deve funcionar.
+
 Para apagar o cache inteiro (ex.: depois de mudar muito o layout), esvazie o bucket `aquilaoliveira-next-cache` no painel;
 cada deploy grava o cache novo com o id do build, então deploys não misturam páginas antigas.
 
@@ -94,7 +115,7 @@ Limites atuais da Cloudflare: worker até 64 MiB descompactado (Free e Paid); ar
 
 O que pode exigir **Workers Paid (US$ 5/mês)**: o Free dá **10 ms de CPU por pedido** e 100.000 pedidos/dia.
 Páginas servidas do cache gastam pouco, mas montar uma página (ISR a cada minuto, painel, `/previa`, Frame.io)
-pode passar disso de vez em quando → erro 1102. Recomendação: testar no Free; para produção, Paid.
+pode passar disso de vez em quando → erro 1102. A conta já está no **Workers Paid** (dez/2026): 30 s de CPU por pedido.
 
 ## Preview local
 
