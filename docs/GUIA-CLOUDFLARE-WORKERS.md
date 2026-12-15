@@ -55,7 +55,7 @@ Criar uma vez (precisa do `npx wrangler login`):
 
 ```
 npx wrangler r2 bucket create aquilaoliveira-next-cache
-npx wrangler d1 create aquilaoliveira-next-tag-cache
+npx wrangler d1 create aquilaoliveira-next-tag-cache   # já criado em 15/12/2026 (id no wrangler.jsonc)
 ```
 
 O segundo comando mostra o `database_id`: copie para `d1_databases[0].database_id` no `wrangler.jsonc`
