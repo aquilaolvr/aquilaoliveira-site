@@ -101,10 +101,13 @@ python -m worker run                          # fica rodando
 5. **Authentication → URL Configuration → Redirect URLs**: adicione `https://SEU-SITE/admin/auth/callback` (recuperação de senha).
 6. **Project Settings → API**: copie `Project URL`, `anon key` e `service_role key`.
 
-### 2. Netlify (o site)
+### 2. Cloudflare Workers (o site)
 
-1. **Add new site → Import from GitHub** → repositório `aquilaoliveira-site`, branch **`next`**. A Netlify reconhece o Next.js sozinha.
-2. **Site configuration → Environment variables**: cadastre as variáveis do site (ver [tabela](#variáveis-de-ambiente)).
+O site roda na Cloudflare Workers (adaptador OpenNext). Passo a passo, cache, imagens e variáveis em
+[docs/GUIA-CLOUDFLARE-WORKERS.md](docs/GUIA-CLOUDFLARE-WORKERS.md).
+
+1. **Workers & Pages → aquilaoliveira-site → Settings → Build**: conecte o repositório, branch **`main`**.
+2. **Settings → Variables and Secrets**: cadastre as variáveis do site (ver [tabela](#variáveis-de-ambiente)).
 3. Faça o deploy e entre em `/admin/login` com um operador.
 
 ### 3. GitHub Actions (o worker)
@@ -115,7 +118,7 @@ Em **Settings → Secrets and variables → Actions** do repositório:
 - **Variables:** `FRAMEIO_AUTH_MODE`, `FRAMEIO_ACCOUNT_ID`, `FRAMEIO_FOLDER_ID`, `FRAMEIO_POLL`, `STORE_FULL_VIDEO`
 
 Para o worker começar **na hora** (e não só a cada 5 min): crie um token *fine-grained* do GitHub com
-**Contents: Read and write** neste repositório e coloque em `GITHUB_DISPATCH_TOKEN` na Netlify.
+**Contents: Read and write** neste repositório e coloque em `GITHUB_DISPATCH_TOKEN` nas variáveis do worker na Cloudflare.
 
 > O workflow `.github/workflows/worker.yml` roda a partir da branch padrão do repositório. Enquanto o site novo
 > estiver só na branch `next`, rode o worker manualmente (*Actions → Worker → Run workflow*, escolhendo `next`)
@@ -149,7 +152,7 @@ de modelo se houver recusa.
 ### 6. Pixels (opcional)
 
 `NEXT_PUBLIC_CLARITY_ID` (Microsoft Clarity → *Settings → Overview → Project ID*), `NEXT_PUBLIC_GA_ID` e
-`NEXT_PUBLIC_META_PIXEL_ID` na Netlify. Só carregam depois da 1ª interação e nunca no painel.
+`NEXT_PUBLIC_META_PIXEL_ID` na Cloudflare (variáveis de build e do worker). Só carregam depois da 1ª interação e nunca no painel.
 
 ---
 
@@ -235,10 +238,10 @@ Lighthouse (celular, simulado), desempenho / acessibilidade / boas práticas / S
 | 03 | Evitar chamadas duplicadas | ✅ `cache()` em `getPublished` (metadados + página + Schema = 1 consulta) |
 | 04 | Debounce em busca | — não há busca no site |
 | 05 | Paginar resultados | ✅ lista do painel em páginas de 60 |
-| 06 | Estáticos por CDN | ✅ Netlify (CDN global) |
+| 06 | Estáticos por CDN | ✅ Cloudflare (CDN global) |
 | 07 | Tarefas lentas numa fila | ✅ download, FFmpeg e Claude rodam no worker (tabela `jobs`) |
 | 08 | Corrigir N+1 | ✅ não há (uma consulta para a lista toda) |
-| 09 | Compressão Brotli/Gzip | ✅ automática na Netlify |
+| 09 | Compressão Brotli/Gzip | ✅ automática na Cloudflare |
 | 10 | Cache dos dados mais consultados | ✅ páginas em cache e renovadas a cada 60 s (ISR) — dispensa Redis |
 | 11 | Remover dependências não usadas | ✅ só 5 dependências, todas usadas |
 | 12 | Timeout em APIs externas | ✅ GitHub (8 s), Adobe (15 s), downloads e Frame.io no worker |
@@ -248,7 +251,7 @@ Lighthouse (celular, simulado), desempenho / acessibilidade / boas práticas / S
 | 16 | Requisições em paralelo | ✅ página do projeto no painel faz 3 consultas juntas |
 | 17 | Índices no banco | ✅ `0003_indices.sql` |
 | 18 | Rastrear requisições lentas | ✅ registro de cada etapa no painel (`job_logs`) |
-| 19 | Servidor perto do banco | ⚙️ escolha a mesma região no Supabase e nas funções da Netlify (ex.: São Paulo / `sa-east-1`) |
+| 19 | Servidor perto do banco | ⚙️ o worker roda perto do visitante; o Supabase fica em uma região só (ex.: São Paulo / `sa-east-1`) |
 | 20 | Renderizar no servidor/build | ✅ páginas geradas no build e renovadas (ISR) |
 | 21 | Scripts de terceiros depois | ✅ pixels só após a 1ª interação |
 | 22 | Dividir o JavaScript por página | ✅ automático no Next.js |
@@ -257,7 +260,7 @@ Lighthouse (celular, simulado), desempenho / acessibilidade / boas práticas / S
 | 25 | Pool de conexões | ✅ Supabase (API REST com pool próprio); worker reaproveita a conexão |
 | 26 | Evitar re-render desnecessário | ✅ filtros só escondem/mostram cards, sem redesenhar a grade |
 | 27 | Cache dos estáticos no navegador | ✅ `/media/*` e `/_next/static/*` por 1 ano |
-| 28 | Distribuir o tráfego | ✅ Netlify (CDN + funções sob demanda) |
+| 28 | Distribuir o tráfego | ✅ Cloudflare Workers (rede global) |
 | 29 | Fontes no próprio servidor e poucos pesos | ✅ `next/font` (Inter 300/400/500 + Instrument Serif) |
 | 30 | Velocidade dos usuários reais | ✅ `WebVitals.tsx` envia LCP/CLS/INP de cada visita ao GA4 e ao Clarity |
 | 31 | Testar no celular em rede lenta | ✅ Lighthouse no modo celular, com e sem simulação |
@@ -288,7 +291,7 @@ Revisão feita com o método da [security-audit skill da Cloudflare](https://git
 
 - Supabase: **cadastro público desligado** e **confirmação de e-mail ligada** (padrão).
 - Operadores: senhas fortes; remova de `ADMIN_EMAILS` quem sair da equipe.
-- Chaves (`SUPABASE_SERVICE_ROLE_KEY`, Frame.io, Anthropic) só nos painéis da Netlify/GitHub, nunca no código ou no chat.
+- Chaves (`SUPABASE_SERVICE_ROLE_KEY`, Frame.io, Anthropic) só nos painéis da Cloudflare/GitHub, nunca no código ou no chat.
 - Risco aceito: links do YouTube/Vimeo são baixados pelo yt-dlp, que segue redirecionamentos por conta própria — só operadores
   (usuários confiáveis) conseguem enviar links.
 
@@ -344,17 +347,17 @@ Modelo completo em `.env.example`. **Nunca** coloque chaves no código.
 
 | Variável | Onde | Para quê |
 |---|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Netlify | Site e login |
-| `SUPABASE_SERVICE_ROLE_KEY` | Netlify + GitHub (secret) | Painel e worker |
-| `OWNER_EMAILS` | Netlify | E-mail do dono (só ele aprova operadores), separados por vírgula |
-| `BRANDFETCH_API_KEY` | Netlify | (Opcional) Chave grátis do Brandfetch: “Buscar logo” acha o logo pelo site da marca. Sem ela, só Wikimedia. |
-| `BRANDFETCH_CLIENT_ID` | Netlify | (Opcional) Client ID do Brandfetch: acha o site da marca pelo nome. |
-| `ADMIN_EMAILS` | Netlify | Operadores já aprovados (opcional), separados por vírgula |
-| `NEXT_PUBLIC_SITE_URL` | Netlify | Endereço final (canonical, Open Graph, sitemap) |
-| `GITHUB_DISPATCH_TOKEN`, `GITHUB_REPOSITORY` | Netlify | Acordar o worker na hora |
-| `FRAMEIO_*` | Netlify + GitHub | Frame.io (ver passo 4) |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Cloudflare | Site e login |
+| `SUPABASE_SERVICE_ROLE_KEY` | Cloudflare + GitHub (secret) | Painel e worker |
+| `OWNER_EMAILS` | Cloudflare | E-mail do dono (só ele aprova operadores), separados por vírgula |
+| `BRANDFETCH_API_KEY` | Cloudflare | (Opcional) Chave grátis do Brandfetch: “Buscar logo” acha o logo pelo site da marca. Sem ela, só Wikimedia. |
+| `BRANDFETCH_CLIENT_ID` | Cloudflare | (Opcional) Client ID do Brandfetch: acha o site da marca pelo nome. |
+| `ADMIN_EMAILS` | Cloudflare | Operadores já aprovados (opcional), separados por vírgula |
+| `NEXT_PUBLIC_SITE_URL` | Cloudflare | Endereço final (canonical, Open Graph, sitemap) |
+| `GITHUB_DISPATCH_TOKEN`, `GITHUB_REPOSITORY` | Cloudflare | Acordar o worker na hora |
+| `FRAMEIO_*` | Cloudflare + GitHub | Frame.io (ver passo 4) |
 | `ANTHROPIC_API_KEY`, `CLAUDE_MODEL` | GitHub (secret) | Sugestão do Claude |
-| `NEXT_PUBLIC_CLARITY_ID`, `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_META_PIXEL_ID` | Netlify | Pixels |
+| `NEXT_PUBLIC_CLARITY_ID`, `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_META_PIXEL_ID` | Cloudflare | Pixels |
 | `WORKER_POLL_SECONDS`, `FRAMEIO_POLL`, `STORE_FULL_VIDEO`, `MAX_DOWNLOAD_GB` | GitHub (variables) | Ajustes do worker |
 
 ---
@@ -390,7 +393,7 @@ link quebrado, link interno bloqueado, redirecionamento para destino bloqueado e
 
 ## Próximos passos
 
-1. Configurar Supabase e Netlify (passos 1 e 2) e testar o painel com operadores reais.
+1. Configurar Supabase e Cloudflare (passos 1 e 2) e testar o painel com operadores reais.
 2. **Entrada por pasta do Google Drive** — subpastas definem a frente, o nome do arquivo vira ano/cliente/título.
 3. Credencial do Frame.io (passo 4) e conferência dos pontos marcados com **CONFERIR**.
 4. Levar o site novo da branch `next` para a `main` quando aprovado (o worker agendado passa a rodar sozinho).

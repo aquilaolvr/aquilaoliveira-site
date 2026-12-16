@@ -28,6 +28,8 @@ const config: NextConfig = {
   // a versão 2 virou o site principal
   async redirects() {
     return [
+      // www → domínio principal (na Netlify isso era automático)
+      { source: "/:path*", has: [{ type: "host", value: "www.aquilaoliveira.com" }], destination: "https://aquilaoliveira.com/:path*", permanent: true },
       { source: "/v2", destination: "/", permanent: true },
       { source: "/v2/:path*", destination: "/:path*", permanent: true },
       // a página "Trabalhos" virou "Projetos"

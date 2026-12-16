@@ -20,7 +20,7 @@ export default async function Operadores() {
       <div className="adm-top"><h1>Operadores</h1></div>
       <p className="mute">Quem pede “Primeiro acesso” aparece aqui como pendente e só entra no painel depois que você aprova.</p>
       {error && <p className="adm-err">Erro ao ler a lista: {error.message}. A migration 0008 já foi rodada no Supabase?</p>}
-      {adminEmails.length > 0 && <p className="mute">Já aprovados pela Netlify (ADMIN_EMAILS): {adminEmails.join(", ")}. Para bloquear um deles, peça o acesso aqui e bloqueie.</p>}
+      {adminEmails.length > 0 && <p className="mute">Já aprovados pela variável ADMIN_EMAILS: {adminEmails.join(", ")}. Para bloquear um deles, peça o acesso aqui e bloqueie.</p>}
       <div className="adm-list">
         {list.map(o => (
           <div key={o.email} className="adm-item" style={{ gridTemplateColumns: "1fr auto auto" }}>
