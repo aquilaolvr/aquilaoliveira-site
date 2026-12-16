@@ -1,0 +1,28 @@
+// Cloudflare Workers (OpenNext) — guia em docs/GUIA-CLOUDFLARE-WORKERS.md
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "aquilaoliveira-site",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-10",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // arquivos estáticos (/_next/static, public/)
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  // o próprio worker, para a fila de revalidação (ISR) chamar páginas
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "aquilaoliveira-site" }],
+  // cache das páginas (ISR) — bucket SÓ para cache, nunca o da mídia (aquila-media)
+  "r2_buckets": [{ "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "aquilaoliveira-next-cache" }],
+  // revalidatePath/revalidateTag do painel: tabela "revalidations" (criada pelo deploy)
+  "d1_databases": [
+    {
+      "binding": "NEXT_TAG_CACHE_D1",
+      "database_name": "aquilaoliveira-next-tag-cache",
+      "database_id": "27b1f21e-8588-4843-b6b2-175a146c9440"
+    }
+  ],
+  // fila de revalidação por tempo (revalidate = 60); SQLite = disponível no plano Free
+  "durable_objects": { "bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }],
+  // next/image → Cloudflare Images (5.000 transformações únicas/mês grátis)
+  "images": { "binding": "IMAGES" },
+  "observability": { "enabled": true }
+}
