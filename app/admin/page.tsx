@@ -71,7 +71,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
         <p className="adm-err">
           Erro ao ler o banco: {error.message}.{" "}
           {serviceKeyProblem()
-            ? <>A variável SUPABASE_SERVICE_ROLE_KEY da Netlify parece ser a chave pública (“{serviceKeyProblem()}”). Troque pela chave <b>service_role / secret</b> (Supabase → Project Settings → API Keys) e faça o Trigger deploy.</>
+            ? <>A variável SUPABASE_SERVICE_ROLE_KEY do worker (Cloudflare) parece ser a chave pública (“{serviceKeyProblem()}”). Troque pela chave <b>service_role / secret</b> (Supabase → Project Settings → API Keys) e faça o Trigger deploy.</>
             : error.code === "42501" ? <>Sem permissão de leitura: rode no Supabase o SQL <code>grant all on all tables in schema public to service_role;</code></> : null}
         </p>
       )}

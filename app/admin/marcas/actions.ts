@@ -67,7 +67,7 @@ async function baixa(url: string, hosts: RegExp): Promise<string | null> {
 type BfFormat = { src?: string; format?: string; background?: string | null };
 type BfLogo = { type?: string; theme?: string | null; formats?: BfFormat[] };
 
-/** Brandfetch: logo pelo domínio. Precisa de BRANDFETCH_API_KEY na Netlify. */
+/** Brandfetch: logo pelo domínio. Precisa de BRANDFETCH_API_KEY nas variáveis do worker (Cloudflare). */
 async function brandfetch(site: string | null, nome: string): Promise<string | null> {
   const key = process.env.BRANDFETCH_API_KEY;
   if (!key) return null;
@@ -125,7 +125,7 @@ export async function buscarLogo(id: string): Promise<{ ok: true; dataUrl: strin
   if (wm) return { ok: true, dataUrl: wm, fonte: "Wikimedia" };
   return { ok: false, erro: process.env.BRANDFETCH_API_KEY || !m.site
     ? "Não achei o logo automaticamente. Confira o site da marca ou suba o PNG."
-    : "Não achei na Wikimedia. Para buscar pelo site, falta a chave BRANDFETCH_API_KEY na Netlify — ou suba o PNG." };
+    : "Não achei na Wikimedia. Para buscar pelo site, falta a chave BRANDFETCH_API_KEY nas variáveis do worker (Cloudflare) — ou suba o PNG." };
 }
 
 /** Host que não pode ser acessado pelo servidor (rede interna, IP direto). */
