@@ -499,10 +499,10 @@ html,body{overflow-x:clip}
 .v2-mem{position:relative;height:100svh;min-height:560px;overflow:hidden;background:#000;display:grid;place-items:center;isolation:isolate}
 .v2-mem-bg{position:absolute;inset:0;z-index:0}
 .v2-mem-item{position:absolute;left:var(--x);top:var(--y);width:var(--w);display:flex;flex-direction:column;gap:8px;z-index:1;
-  animation:v2-drift var(--d) ease-in-out calc(3s + var(--i) * .12s) infinite alternate}
+  animation:v2-drift var(--d) ease-in-out calc(1.5s + var(--i) * .12s) infinite alternate}
 .v2-mem-frame{position:relative;display:block;width:100%;aspect-ratio:var(--r);border-radius:var(--r-sm);overflow:hidden;border:1px solid var(--line);background:#111;
   opacity:.46;filter:grayscale(.6) contrast(.95) brightness(.85);transition:opacity .4s,filter .4s,border-color .4s;
-  animation:v2-mem-in 1.4s var(--ease) calc(3s + var(--i) * .12s) backwards}
+  animation:v2-mem-in 1.4s var(--ease) calc(1.5s + var(--i) * .12s) backwards}
 .v2-mem-frame img,.v2-mem-frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .v2-mem-frame::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.22;mix-blend-mode:overlay;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}

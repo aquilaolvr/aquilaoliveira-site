@@ -6,7 +6,7 @@ export default function MemClip({ src }: { src: string }) {
   const [on, setOn] = useState(false);
   useEffect(() => {
     if (!window.matchMedia("(min-width: 821px) and (hover: hover) and (prefers-reduced-motion: no-preference)").matches) return;
-    const t = window.setTimeout(() => setOn(true), 3000);
+    const t = window.setTimeout(() => setOn(true), 1500);
     return () => window.clearTimeout(t);
   }, []);
   if (!on) return null;
