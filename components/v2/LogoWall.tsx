@@ -1,11 +1,31 @@
 "use client";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { LogoMarca } from "@/lib/marcas";
 
-/** Faixa de logos: brancos, ganham cor no mouse e surgem crescendo, um depois do outro, ao entrar na tela. */
+// Substitui apenas os uploads antigos. Um novo arquivo aprovado no painel tem prioridade.
+const artesOficiais = new Map([
+  ["logo-mxfiaqqa-2me190.png", "governo-federal.svg"],
+  ["logo-mxfiab5s-12m7be.png", "sony-music.png"],
+  ["logo-mxfiavg0-tq2tgn.png", "chatgpt.svg"],
+  ["logo-mxfib9f2-7bav06.png", "afropunk.webp"],
+  ["logo-mxfibc7e-df09g0.png", "globo-com.svg"],
+  ["logo-mxfib50d-95qk0u.png", "leroy-merlin.svg"],
+  ["logo-mxfibgse-jetund.png", "petrobahia.png"],
+  ["logo-mxficv1t-r0zcsg.png", "devassa.svg"],
+  ["logo-mxfibru9-t76alh.png", "rede-bahia.svg"],
+  ["logo-mxfic539-u07p4s.png", "ge.svg"],
+  ["logo-mxfid07u-ldsu4f.png", "budweiser.png"],
+  ["logo-mxfic2u3-1p5guj.png", "unex.svg"],
+]);
+
+function logoSrc(url: string) {
+  const arquivo = url.split(/[?#]/, 1)[0].split("/").pop();
+  const oficial = arquivo && artesOficiais.get(arquivo);
+  return oficial ? `/marcas/${oficial}` : url;
+}
+
 export default function LogoWall({ logos, cor = false }: { logos: LogoMarca[]; cor?: boolean }) {
   const ref = useRef<HTMLUListElement>(null);
-  const filterId = useId();
   const [anim, setAnim] = useState(false);   // sem JavaScript os logos aparecem direto
   const [dentro, setDentro] = useState(false);
   useEffect(() => {
@@ -17,40 +37,13 @@ export default function LogoWall({ logos, cor = false }: { logos: LogoMarca[]; c
     return () => io.disconnect();
   }, []);
   return (
-    <ul ref={ref} className={`v2-logos${cor ? " cor" : ""}${anim ? " anim" : ""}${dentro ? " in" : ""}`}
-      style={{ "--gov-filter": `url("#${filterId}")` } as React.CSSProperties}>
+    <ul ref={ref} className={`v2-logos${cor ? " cor" : ""}${anim ? " anim" : ""}${dentro ? " in" : ""}`}>
       {logos.map((m, i) => (
         <li key={m.nome} style={{ "--i": i } as React.CSSProperties}>
-          {m.nome === "Governo Federal" && (
-            <svg width="0" height="0" aria-hidden="true" style={{ position: "absolute" }}>
-              <filter id={filterId} colorInterpolationFilters="sRGB">
-                {/* Sobrepõe branco apenas ao preto, preservando as cores e o alfa do PNG. */}
-                <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  -2 -2 -2 0 1" />
-                <feComposite in2="SourceGraphic" operator="atop" />
-              </filter>
-            </svg>
-          )}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={m.logo_url} alt={m.nome} title={m.nome} loading="lazy" decoding="async" />
-          {m.nome === "Petrobahia" && <PetrobahiaColors src={m.logo_url} />}
+          <img src={logoSrc(m.logo_url)} alt={m.nome} title={m.nome} loading="lazy" decoding="async" />
         </li>
       ))}
     </ul>
-  );
-}
-
-/** A máscara segue o PNG de 30 anos. Só o símbolo recebe as duas cores da marca. */
-function PetrobahiaColors({ src }: { src: string }) {
-  const id = useId();
-  return (
-    <svg className="v2-petrobahia" viewBox="0 0 481 200" aria-hidden="true">
-      <mask id={id} maskUnits="userSpaceOnUse" x="0" y="0" width="481" height="200" style={{ maskType: "alpha" }}>
-        <image href={src} width="481" height="200" />
-      </mask>
-      <g mask={`url(#${id})`}>
-        <path fill="#41ab34" d="M30 0H175V155H30Z" />
-        <path fill="#fecd0d" d="M30 0H175V67L145 89H98L71 75L60 64Q50 54 39 69H30Z" />
-      </g>
-    </svg>
   );
 }

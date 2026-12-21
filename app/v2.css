@@ -425,22 +425,20 @@ html,body{overflow-x:clip}
 .v2-logos{list-style:none;padding:0;margin:32px 0 6vh;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:clamp(18px,3vw,44px) clamp(20px,3vw,48px);align-items:center}
 .v2-logos li{display:flex;align-items:center;justify-content:center;height:clamp(44px,5vw,72px);min-width:0;overflow:visible}
 .v2-logos img{display:block;width:100%;height:100%;object-fit:contain;filter:brightness(0) invert(1);opacity:.82;transition:filter .35s ease,opacity .35s ease,transform .35s ease}
-/* O fundo opaco da Devassa vira um bloco sólido com o filtro branco. */
-.v2-logos img[alt="Devassa" i]{filter:grayscale(1)}
-.v2-logos li:has(.v2-petrobahia){position:relative}
-.v2-petrobahia{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .35s ease,transform .35s ease}
+/* Preserva os detalhes internos e os fundos das assinaturas oficiais. */
+.v2-logos img:where([src="/marcas/sony-music.png"]){filter:grayscale(1) brightness(3)}
+.v2-logos img:where([src="/marcas/budweiser.png"]){filter:grayscale(1)}
+.v2-logos img:where([src="/marcas/devassa.svg"]){filter:grayscale(1) brightness(2.6)}
+.mk-row .v2-logos:not(.cor){margin:0;background:#000;padding:clamp(14px,2vw,28px);print-color-adjust:exact}
 @media (hover:hover){
-  .v2-logos img:hover{filter:var(--logo-hover,none);opacity:1;transform:scale(1.06)}
-  /* Clareia as letras escuras e recupera a saturação dos símbolos. */
-  .v2-logos img[alt="Governo Federal"]{--logo-hover:var(--gov-filter)}
-  .v2-logos img:is([alt="Sony Music" i],[alt="Bayer" i]){
-    --logo-hover:brightness(1) invert(0) contrast(.45) saturate(4.5) brightness(2.4)
+  /* Um fundo claro mantém as letras escuras sem recolorir a marca. */
+  .v2-logos img:is([src="/marcas/governo-federal.svg"],[src="/marcas/leroy-merlin.svg"],[alt="Bayer" i]){--logo-bg:#fff}
+  .v2-logos img[src="/marcas/ge.svg"]{--logo-bg:#06aa48}
+  .v2-logos img{transition-property:filter,opacity,transform,background-color,box-shadow}
+  .v2-logos img:hover{
+    filter:none;opacity:1;transform:scale(1.06);
+    background-color:var(--logo-bg,transparent);box-shadow:0 0 0 5px var(--logo-bg,transparent)
   }
-  .v2-logos img[alt="Leroy Merlin" i]{--logo-hover:brightness(1) invert(1) hue-rotate(180deg) brightness(1.6)}
-  /* Os arquivos monocromáticos precisam de cor no hover. */
-  .v2-logos img[alt="ChatGPT" i]{--logo-hover:brightness(0) invert(78%) sepia(64%) saturate(541%) hue-rotate(104deg)}
-  .v2-logos img[alt="Globo Esporte" i]{--logo-hover:brightness(0) invert(74%) sepia(94%) saturate(540%) hue-rotate(73deg)}
-  .v2-logos img:hover + .v2-petrobahia{opacity:1;transform:scale(1.06)}
 }
 .v2-logos.anim li{opacity:0;transform:scale(.55);transition:opacity .6s ease calc(var(--i) * 55ms),transform .7s cubic-bezier(.2,.9,.25,1.25) calc(var(--i) * 55ms)}
 .v2-logos.anim.in li{opacity:1;transform:none}
