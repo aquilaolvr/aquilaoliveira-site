@@ -97,6 +97,7 @@ class UrlNossaTest(unittest.TestCase):
         self.assertTrue(pipeline._is_auto("https://media.aquilaoliveira.com/projects/1/poster-1.webp"))
         # arquivos fixos do site (antes em public/media) e links de fora não são trocados
         self.assertFalse(pipeline._is_auto("https://media.aquilaoliveira.com/site/images/projetos/sesi-capa.webp"))
+        self.assertFalse(pipeline._is_auto("https://media.aquilaoliveira.com/projetos/1/capa-abc.webp"))   # enviada pelo painel
         self.assertFalse(pipeline._is_auto("/media/images/projetos/sesi-capa.webp"))
         self.assertFalse(pipeline._is_auto("https://i.ytimg.com/vi/abc/maxresdefault.jpg"))
         self.assertFalse(pipeline._is_auto("https://media.aquilaoliveira.com.evil.example/projects/1.webp"))
