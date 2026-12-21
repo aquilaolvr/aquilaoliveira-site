@@ -291,14 +291,15 @@ def _is_auto(url: str | None) -> bool:
     """Imagem gerada pelo sistema (pode ser trocada); cards e fotos manuais ficam.
 
     "Nossa" = Supabase Storage ou o domínio de mídia (R2). Os arquivos fixos do site, que vieram de
-    public/media, ficam no R2 sob /site/ e contam como escolhidos à mão (não são trocados).
+    public/media, ficam no R2 sob /site/, e as capas enviadas pelo painel, sob /projetos/: as duas contam
+    como escolhidas à mão (não são trocadas). As geradas pelo worker ficam sob /projects/.
     """
     if not url:
         return True
     if "/storage/v1/object/public/" in url:
         return True
     base = config.MEDIA_PUBLIC_URL + "/"
-    return url.startswith(base) and not url.startswith(base + "site/")
+    return url.startswith(base) and not url.startswith((base + "site/", base + "projetos/"))
 
 
 def from_link(db, fio: Frameio, job: dict, log: StepLogger):
