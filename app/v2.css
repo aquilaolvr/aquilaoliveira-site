@@ -423,9 +423,25 @@ html,body{overflow-x:clip}
 
 /* Faixa de logos (marcas): brancos, cor no mouse, surgem crescendo em sequência */
 .v2-logos{list-style:none;padding:0;margin:32px 0 6vh;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:clamp(18px,3vw,44px) clamp(20px,3vw,48px);align-items:center}
-.v2-logos li{display:flex;align-items:center;justify-content:center;height:clamp(44px,5vw,72px);min-width:0;overflow:hidden}
+.v2-logos li{display:flex;align-items:center;justify-content:center;height:clamp(44px,5vw,72px);min-width:0;overflow:visible}
 .v2-logos img{display:block;width:100%;height:100%;object-fit:contain;filter:brightness(0) invert(1);opacity:.82;transition:filter .35s ease,opacity .35s ease,transform .35s ease}
-@media (hover:hover){ .v2-logos img:hover{filter:none;opacity:1;transform:scale(1.06)} }
+/* O fundo opaco da Devassa vira um bloco sólido com o filtro branco. */
+.v2-logos img[alt="Devassa" i]{filter:grayscale(1)}
+.v2-logos li:has(.v2-petrobahia){position:relative}
+.v2-petrobahia{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .35s ease,transform .35s ease}
+@media (hover:hover){
+  .v2-logos img:hover{filter:var(--logo-hover,none);opacity:1;transform:scale(1.06)}
+  /* Clareia as letras escuras e recupera a saturação dos símbolos. */
+  .v2-logos img[alt="Governo Federal"]{--logo-hover:var(--gov-filter)}
+  .v2-logos img:is([alt="Sony Music" i],[alt="Bayer" i]){
+    --logo-hover:brightness(1) invert(0) contrast(.45) saturate(4.5) brightness(2.4)
+  }
+  .v2-logos img[alt="Leroy Merlin" i]{--logo-hover:brightness(1) invert(1) hue-rotate(180deg) brightness(1.6)}
+  /* Os arquivos monocromáticos precisam de cor no hover. */
+  .v2-logos img[alt="ChatGPT" i]{--logo-hover:brightness(0) invert(78%) sepia(64%) saturate(541%) hue-rotate(104deg)}
+  .v2-logos img[alt="Globo Esporte" i]{--logo-hover:brightness(0) invert(74%) sepia(94%) saturate(540%) hue-rotate(73deg)}
+  .v2-logos img:hover + .v2-petrobahia{opacity:1;transform:scale(1.06)}
+}
 .v2-logos.anim li{opacity:0;transform:scale(.55);transition:opacity .6s ease calc(var(--i) * 55ms),transform .7s cubic-bezier(.2,.9,.25,1.25) calc(var(--i) * 55ms)}
 .v2-logos.anim.in li{opacity:1;transform:none}
 @media (max-width:640px){ .v2-logos{grid-template-columns:repeat(3,1fr)} }
