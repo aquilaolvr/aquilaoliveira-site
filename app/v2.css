@@ -431,14 +431,9 @@ html,body{overflow-x:clip}
 .v2-logos img:where([src="/marcas/devassa.svg"]){filter:grayscale(1) brightness(2.6)}
 .mk-row .v2-logos:not(.cor){margin:0;background:#000;padding:clamp(14px,2vw,28px);print-color-adjust:exact}
 @media (hover:hover){
-  /* Um fundo claro mantém as letras escuras sem recolorir a marca. */
-  .v2-logos img:is([src="/marcas/governo-federal.svg"],[src="/marcas/leroy-merlin.svg"],[alt="Bayer" i]){--logo-bg:#fff}
-  .v2-logos img[src="/marcas/ge.svg"]{--logo-bg:#06aa48}
-  .v2-logos img{transition-property:filter,opacity,transform,background-color,box-shadow}
-  .v2-logos img:hover{
-    filter:none;opacity:1;transform:scale(1.06);
-    background-color:var(--logo-bg,transparent);box-shadow:0 0 0 5px var(--logo-bg,transparent)
-  }
+  .v2-logos img:is([src="/marcas/governo-federal.svg"],[src="/marcas/leroy-merlin.svg"],[alt="Bayer" i]){--logo-hover:var(--texto-claro)}
+  .v2-logos img[src="/marcas/ge.svg"]{--logo-hover:var(--ge-verde)}
+  .v2-logos img:hover{filter:var(--logo-hover,none);opacity:1;transform:scale(1.06)}
 }
 .v2-logos.anim li{opacity:0;transform:scale(.55);transition:opacity .6s ease calc(var(--i) * 55ms),transform .7s cubic-bezier(.2,.9,.25,1.25) calc(var(--i) * 55ms)}
 .v2-logos.anim.in li{opacity:1;transform:none}
