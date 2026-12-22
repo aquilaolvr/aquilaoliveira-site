@@ -22,7 +22,8 @@ export const getPublished = cache(async (): Promise<Project[]> => {
     .order("sort_order", { ascending: true, nullsFirst: false }).order("published_at", { ascending: false });
   // colunas de migrations mais novas (ficha_tecnica 0009, categorias 0025, midias 0027): se ainda não rodaram, o site segue sem elas
   const falta = (e: typeof error) => e?.code === "42703" || e?.code === "42501";
-  let { data, error } = await ler(`${PUBLIC_COLUMNS}, ficha_tecnica, categorias, midias`);
+  let { data, error } = await ler(`${PUBLIC_COLUMNS}, ficha_tecnica, categorias, midias, orientation`);
+  if (falta(error)) ({ data, error } = await ler(`${PUBLIC_COLUMNS}, ficha_tecnica, categorias, midias`));
   if (falta(error)) ({ data, error } = await ler(`${PUBLIC_COLUMNS}, ficha_tecnica, categorias`));
   if (falta(error)) ({ data, error } = await ler(`${PUBLIC_COLUMNS}, ficha_tecnica`));
   if (falta(error)) ({ data, error } = await ler(PUBLIC_COLUMNS));
