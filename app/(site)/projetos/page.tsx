@@ -8,7 +8,7 @@ import Memories from "@/components/v2/Memories";
 import SectionHead from "@/components/v2/SectionHead";
 import ZeroList from "@/components/v2/ZeroList";
 import { getPublished } from "@/lib/projects";
-import { fmtViews, homeProjects, setPhotos } from "@/lib/v2";
+import { clipesDe, fmtViews, homeProjects, setPhotos } from "@/lib/v2";
 import { OG_IMAGE, SITE_URL } from "@/lib/site";
 import { CATEGORIAS_VISIVEIS, categoriasDe } from "@/lib/tags";
 import { getCategorias } from "@/lib/categorias";
@@ -26,8 +26,8 @@ export default async function Projetos() {
   // Selecionados: mesma ordem da antiga lista da home (lib/v2.ts → HOME_ORDER), agora com os festivais
   const home = homeProjects(all);
   const featured = home.filter(p => p.featured && p.cover_url);
-  const hClip = (p: typeof all[number]) => p.clip_mp4_url ?? p.clip_webm_url ?? undefined;
-  const vClip = (p: typeof all[number]) => p.clip_v_mp4_url ?? p.clip_v_webm_url ?? undefined;
+  const hClip = (p: typeof all[number]) => clipesDe(p).h;
+  const vClip = (p: typeof all[number]) => clipesDe(p).v;
   // Memórias da abertura: primeiro os da home, depois o resto do acervo, só com capa
   const memories = [...home, ...all.filter(p => !home.includes(p))].filter(p => p.cover_url).map(p => ({
     slug: p.slug, title: p.title ?? "", cover: p.cover_url!, clip: p.orientation !== "v" ? p.clip_mp4_url ?? undefined : undefined,
@@ -57,7 +57,7 @@ export default async function Projetos() {
       </section>
       <Gallery items={items} cats={cats} setores={setores} visible={CATEGORIAS_VISIVEIS} />
 
-      {/* Selecionados: vídeo tocando, menor e centralizado, com a descrição ao lado (em pé no celular quando há prévia vertical) */}
+      {/* Selecionados: vídeo tocando, menor e centralizado, com a descrição ao lado (em pé quando o trabalho é vertical) */}
       <section className="v2-section">
         <SectionHead n="03" label="Selecionados" aside="Em vídeo" />
         <ZeroList items={featured.map(p => ({

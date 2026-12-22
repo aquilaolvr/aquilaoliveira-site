@@ -5,7 +5,7 @@ import Hero from "@/components/v2/Hero";
 import Foot from "@/components/v2/Foot";
 import { getFotosLivres } from "@/lib/fotos";
 import FaixaMarcas from "@/components/v2/FaixaMarcas";
-import { CARROSSEL, FESTIVAIS, HERO_MODE, HERO_SKIP, MAIN_REEL, homeProjects, setPhotos } from "@/lib/v2";
+import { CARROSSEL, clipesDe, FESTIVAIS, HERO_MODE, HERO_SKIP, MAIN_REEL, homeProjects, setPhotos } from "@/lib/v2";
 import SectionHead from "@/components/v2/SectionHead";
 import { ArrowRight } from "@/components/v2/Icon";
 import { getPublished } from "@/lib/projects";
@@ -19,8 +19,8 @@ export default async function Home() {
   const home = homeProjects(all);
   // Festivais vão só para o carrossel colorido (lib/v2.ts → CARROSSEL); a abertura fica com o resto
   const rest = home.filter(p => !FESTIVAIS.includes(p.slug));
-  const hClip = (p: typeof all[number]) => p.clip_mp4_url ?? p.clip_webm_url ?? undefined;
-  const vClip = (p: typeof all[number]) => p.clip_v_mp4_url ?? p.clip_v_webm_url ?? undefined;
+  const hClip = (p: typeof all[number]) => clipesDe(p).h;
+  const vClip = (p: typeof all[number]) => clipesDe(p).v;
   const withClip = rest.filter(p => hClip(p) || vClip(p));
   const photos = setPhotos(all, await getFotosLivres());
 
@@ -40,7 +40,7 @@ export default async function Home() {
         </section>
       ) : <Hero clips={MAIN_REEL.ready
         ? [{ src: MAIN_REEL.src, poster: MAIN_REEL.poster }]
-        : withClip.filter(p => hClip(p) && p.orientation !== "v" && !HERO_SKIP.includes(p.slug)).map(p => ({ src: hClip(p)!, poster: p.cover_url ?? undefined, label: p.title ?? "" }))}
+        : withClip.filter(p => hClip(p) && !HERO_SKIP.includes(p.slug)).map(p => ({ src: hClip(p)!, poster: p.cover_url ?? undefined, label: p.title ?? "" }))}
         vclips={MAIN_REEL.ready ? [] : withClip.filter(p => vClip(p) && !HERO_SKIP.includes(p.slug)).map(p => ({ src: vClip(p)!, label: p.title ?? "" }))}  center={HERO_MODE === "centro"} />}
 
       {/* Destaques: o anel colorido só com vídeo em movimento (animação, festival, VT com letreiro) */}

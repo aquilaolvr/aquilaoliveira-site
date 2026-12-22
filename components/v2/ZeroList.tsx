@@ -16,7 +16,7 @@ export type ZeroItem = {
   video?: string;
   /** prévia vertical (9:16) */
   vvideo?: string;
-  /** trabalho vertical de origem: fica fora da lista no computador (aparece só no carrossel) */
+  /** trabalho vertical de origem: aparece sempre em pé, também no computador */
   vertical?: boolean;
 };
 
@@ -72,12 +72,11 @@ function ZeroCard({ p, tall }: { p: ZeroItem; tall: boolean }) {
 
 /**
  * Celular (tela em pé): primeiro os trabalhos com prévia vertical, em 9:16 e sem cortar; depois os outros.
- * Computador (tela deitada): só o material horizontal.
+ * Computador (tela deitada): a ordem do portfólio; o trabalho vertical de origem também aparece em pé, inteiro.
  */
 export default function ZeroList({ items }: { items: ZeroItem[] }) {
   const vertical = useVertical();
-  const list = vertical
-    ? [...items.filter(p => p.vvideo), ...items.filter(p => !p.vvideo && !p.vertical)]
-    : items.filter(p => !p.vertical);
-  return <div className="v2-zero-list">{list.map(p => { const tall = !!vertical && !!p.vvideo; return <ZeroCard key={`${p.slug}-${tall ? "v" : "h"}`} p={p} tall={tall} />; })}</div>;
+  const emPe = (p: ZeroItem) => !!p.vertical || (!!vertical && !!p.vvideo);
+  const list = vertical ? [...items.filter(emPe), ...items.filter(p => !emPe(p))] : items;
+  return <div className="v2-zero-list">{list.map(p => { const tall = emPe(p); return <ZeroCard key={`${p.slug}-${tall ? "v" : "h"}`} p={p} tall={tall} />; })}</div>;
 }

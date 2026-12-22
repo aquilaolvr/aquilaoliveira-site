@@ -63,6 +63,16 @@ export const HOME_ORDER = [
   "o-encontro-2026", "olodum", "sesi-escola-de-herois-2026", "cortejo-da-independencia-2026", "mosaico-baiano",
 ];
 
+/**
+ * Prévia do projeto por formato. Trabalho vertical de origem (orientation "v") guarda a prévia em pé no mesmo
+ * campo das outras (clip_mp4_url): ela só vale como vertical, para nunca aparecer cortada em 16:9.
+ */
+export function clipesDe(p: Project): { h?: string; v?: string } {
+  const clip = p.clip_mp4_url ?? p.clip_webm_url ?? undefined;
+  const v = p.clip_v_mp4_url ?? p.clip_v_webm_url ?? undefined;
+  return p.orientation === "v" ? { v: v ?? clip } : { h: clip, v };
+}
+
 /** Projetos da página inicial: sem os escondidos e na ordem de HOME_ORDER. */
 export function homeProjects(all: Project[]): Project[] {
   const rank = (p: Project) => { const k = HOME_ORDER.indexOf(p.slug); return k < 0 ? HOME_ORDER.length : k; };
