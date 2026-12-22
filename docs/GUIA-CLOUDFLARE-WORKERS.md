@@ -80,7 +80,22 @@ criada sozinha; crie uma vez:
 npx wrangler d1 execute aquilaoliveira-next-tag-cache --remote --command "CREATE TABLE IF NOT EXISTS revalidations (tag TEXT NOT NULL, revalidatedAt INTEGER NOT NULL, stale INTEGER, expire INTEGER default NULL, UNIQUE(tag) ON CONFLICT REPLACE);"
 ```
 
-No Workers Builds (Linux, ligado ao GitHub) o `npx opennextjs-cloudflare deploy` normal deve funcionar.
+### Deploy automático (Workers Builds)
+
+Cada merge no `main` publica o site. Em *Workers & Pages → aquilaoliveira-site → Settings → Builds → Connect*:
+
+| Campo | Valor |
+|---|---|
+| Repositório / branch | `aquilaolvr/aquilaoliveira-site` / `main` |
+| Build command | `npx opennextjs-cloudflare build` |
+| Deploy command | `OPEN_NEXT_DEPLOY=true npx wrangler deploy` |
+| Builds de outros branches (preview) | desligado |
+| Build variables | as `NEXT_PUBLIC_*` |
+
+- O deploy command não é o `opennextjs-cloudflare deploy` porque ele também mexe na tabela do D1, e o token que o
+  Workers Builds cria sozinho não tem permissão de D1. A tabela já existe; o cache é gerado no primeiro acesso.
+- Limites do plano Paid (dez/2026): 6.000 minutos de build por mês (depois, US$ 0,005 por minuto), 6 builds ao mesmo
+  tempo e até 20 minutos cada. Não há limite de número de deploys.
 
 Para apagar o cache inteiro (ex.: depois de mudar muito o layout), esvazie o bucket `aquilaoliveira-next-cache` no painel;
 cada deploy grava o cache novo com o id do build, então deploys não misturam páginas antigas.
