@@ -631,5 +631,8 @@ html,body{overflow-x:clip}
 .v2-gal-item img,.v2-gal-item video{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:var(--r);background:#111;display:block}
 .v2-gal-1 .v2-gal-item img,.v2-gal-1 .v2-gal-item video{aspect-ratio:16/9}
 .v2-gal-video video{cursor:pointer}
+/* vídeo vertical: em pé e inteiro; sozinho na linha, fica centralizado e cabe na altura da tela */
+.v2-galeria .v2-gal-video.is-vert video{aspect-ratio:var(--ratio)}
+.v2-gal-1 .v2-gal-video.is-vert{width:min(100%,calc(80svh * var(--ratio)));margin-inline:auto}
 .v2-gal-som{position:absolute;top:12px;right:12px;background:#000a;color:#fff;border:0;border-radius:999px;padding:5px 12px;font-size:11px;cursor:pointer}
 @media (max-width:820px){.v2-galeria,.v2-galeria.v2-gal-3{grid-template-columns:1fr 1fr}.v2-galeria .v2-gal-item:only-child{grid-column:1/-1}}

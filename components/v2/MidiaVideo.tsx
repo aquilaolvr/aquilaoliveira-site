@@ -1,14 +1,16 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { nextMilestones, track, type Milestone } from "@/lib/track";
 
 /**
  * Vídeo de bastidor na galeria do projeto: toca mudo e em loop só enquanto está na tela (como um GIF)
  * e carrega só quando chega perto. Um toque liga/desliga o som.
+ * Vídeo vertical aparece em pé, inteiro: a proporção vem do poster (antes de baixar o vídeo) ou do próprio vídeo.
  */
 export default function MidiaVideo({ src, poster, legenda, slug }: { src: string; poster?: string | null; legenda?: string | null; slug?: string }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [som, setSom] = useState(false);
+  const [ratio, setRatio] = useState<number | null>(null); // largura/altura, só quando é vertical
   const sent = useRef(new Set<Milestone>());
   const somSent = useRef(false);
   const tag = slug || "bastidores";
@@ -24,6 +26,15 @@ export default function MidiaVideo({ src, poster, legenda, slug }: { src: string
     return () => io.disconnect();
   }, []);
 
+  const medir = (w: number, h: number) => { if (w > 0 && h > w) setRatio(w / h); };
+  useEffect(() => {
+    if (!poster) return;
+    const img = new Image();
+    img.onload = () => medir(img.naturalWidth, img.naturalHeight);
+    img.src = poster;
+    return () => { img.onload = null; };
+  }, [poster]);
+
   const toggleSom = () => {
     setSom(s => {
       const next = !s;
@@ -36,9 +47,10 @@ export default function MidiaVideo({ src, poster, legenda, slug }: { src: string
   };
 
   return (
-    <figure className="v2-gal-item v2-gal-video">
+    <figure className={`v2-gal-item v2-gal-video${ratio ? " is-vert" : ""}`} style={ratio ? { "--ratio": ratio } as CSSProperties : undefined}>
       <video ref={ref} src={src} poster={poster ?? undefined} muted={!som} loop playsInline preload="none"
         onClick={toggleSom}
+        onLoadedMetadata={e => medir(e.currentTarget.videoWidth, e.currentTarget.videoHeight)}
         onTimeUpdate={e => {
           const { duration, currentTime } = e.currentTarget;
           if (!duration || !Number.isFinite(duration)) return;
