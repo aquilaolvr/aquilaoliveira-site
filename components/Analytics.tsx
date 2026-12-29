@@ -10,7 +10,8 @@ import { flushTrackQueue, nextMilestones, track, trackPageMetric, type Milestone
  */
 // ID do projeto no Clarity (público: aparece no script de qualquer forma). A variável de ambiente, se existir, tem prioridade.
 const CLARITY = process.env.NEXT_PUBLIC_CLARITY_ID || "zre5vx6pmu";
-const GA4 = process.env.NEXT_PUBLIC_GA_ID;
+// ID da métrica do GA4 (também público); mesma regra do Clarity.
+const GA4 = process.env.NEXT_PUBLIC_GA_ID || "G-374MC18X2V";
 const META = process.env.NEXT_PUBLIC_META_PIXEL_ID;
 
 type W = Window & Record<string, unknown>;

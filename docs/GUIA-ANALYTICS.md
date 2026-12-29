@@ -4,17 +4,16 @@ Checklist de tudo o que precisa ser feito manualmente (sem código) para os rast
 
 ---
 
-## 1. Publicar o código no ar (GitHub → Netlify)
+## 1. Publicar o código no ar (GitHub → Cloudflare)
 
-- [ ] **PR #12** (`next` → `main`): revisar e fazer **Merge** (melhorias de velocidade do carrossel 3D e rodapé).
-- [ ] **PR #13** (`feat/rastreamento-analytics` → `main`): revisar e fazer **Merge** (rastreadores + sub-aba **Acessos do site**).
-- [ ] Conferir na **Netlify → Deploys** que o deploy da `main` ficou como **Published**.
+- [x] PR #12 e PR #13 juntados na `main` (carrossel, rastreadores e sub-aba **Acessos do site**).
+- [ ] Cada merge na `main` publica sozinho. Conferir em **Cloudflare → Workers & Pages → aquilaoliveira-site → Deployments**.
 
 ---
 
 ## 2. Criar a tabela de acessos no Supabase *(obrigatório · ~30 s)*
 
-> Sem este passo o site continua funcionando normal, mas a sub-aba **Acessos do site** fica vazia aguardando a tabela. **Não precisa criar nenhuma variável nova na Netlify para esta parte.**
+> Sem este passo o site continua funcionando normal, mas a sub-aba **Acessos do site** fica vazia aguardando a tabela. **Não precisa criar nenhuma variável nova na Cloudflare para esta parte.**
 
 - [ ] Acesse o projeto no **Supabase** → menu lateral **SQL Editor** → **New query**.
 - [ ] Copie todo o conteúdo de `supabase/migrations/0028_analytics.sql` (ou cole o bloco abaixo) e clique em **Run**:
@@ -55,33 +54,22 @@ grant usage, select on sequence public.site_events_id_seq to service_role;
 
 ---
 
-## 4. (Opcional) Ligar Microsoft Clarity — mapas de calor e gravações de tela *(grátis · ~3 min)*
+## 4. Microsoft Clarity — mapas de calor e gravações de tela
 
-> Faça este bloco só se quiser também assistir gravações de tela dos visitantes e ver mapas de calor visuais de clique/rolagem.
+- [x] ID do projeto (`zre5vx6pmu`) já está no código; não precisa de variável.
+- [ ] Ver os dados em https://clarity.microsoft.com ou pelo botão **Mapas de calor (Clarity) ↗** da sub-aba **Acessos do site**.
 
-- [ ] Acesse https://clarity.microsoft.com e faça login (conta Microsoft ou Google).
-- [ ] Clique em **Add new project**:
-  - Name: `Áquila Oliveira`
-  - Website URL: `https://aquilaoliveira.com`
-- [ ] Em **Settings → Overview**, copie o **Project ID** (um código curto, ex.: `abc123xyz`).
-- [ ] Na **Netlify** → **Site configuration → Environment variables** → **Add a variable**:
-  - Key: `NEXT_PUBLIC_CLARITY_ID`
-  - Value: *(cole o Project ID)*
-- [ ] Em **Deploys**, clique em **Trigger deploy → Deploy site**.
-- [ ] Depois do deploy, o botão **Mapas de calor (Clarity) ↗** passa a aparecer automaticamente dentro da sub-aba **Acessos do site** do Dashboard.
+> Para usar outro projeto: `NEXT_PUBLIC_CLARITY_ID` em **Cloudflare → Settings → Build → Variables** e nas variáveis do worker, e publicar de novo.
 
 ---
 
-## 5. (Opcional) Ligar Google Analytics 4 *(grátis · ~5 min)*
+## 5. Google Analytics 4
 
-> O painel próprio do Dashboard já mostra visitas, tempo médio, origem, projetos e eventos. Só precisa ligar o GA4 se quiser relatórios extras do Google (ex.: cidade exata, demografia ou integração com Google Ads).
+- [x] ID da métrica (`G-374MC18X2V`) já está no código; não precisa de variável.
+- [ ] Depois do deploy, abrir o site numa aba anônima (sem bloqueador de anúncios; o Brave bloqueia o GA) e conferir em **Google Analytics → Relatórios → Tempo real**. O aviso "A coleta de dados não está ativa" pode levar até 48 h para sumir.
 
-- [ ] Acesse https://analytics.google.com → **Administrador** (engrenagem) → **Criar → Propriedade** (nome `Áquila Oliveira`, fuso horário Brasil/Bahia, moeda BRL).
-- [ ] Escolha **Web**, coloque `https://aquilaoliveira.com` e copie o **ID da métrica** (`G-XXXXXXXXXX`).
-- [ ] Na **Netlify** → **Site configuration → Environment variables** → **Add a variable**:
-  - Key: `NEXT_PUBLIC_GA_ID`
-  - Value: `G-XXXXXXXXXX`
-- [ ] Em **Deploys**, clique em **Trigger deploy → Deploy site**.
+> Para usar outra propriedade: `NEXT_PUBLIC_GA_ID` em **Cloudflare → Settings → Build → Variables** e publicar de novo.
+
 - [ ] *(Opcional, para detalhar os eventos nos relatórios históricos do GA4)*: em **Administrador → Exibição de dados → Definições personalizadas → Criar dimensão personalizada**, cadastre com escopo **Evento**: `slug`, `origem`, `local`, `acao`, `filtro`, `tipo`, `destino`, `marco`.
 
 ---
