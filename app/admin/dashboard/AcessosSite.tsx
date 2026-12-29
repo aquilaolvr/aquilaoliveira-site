@@ -40,7 +40,7 @@ export default async function AcessosSite({ dias }: { dias: 7 | 30 | 90 }) {
   ]);
 
   const tabelaAusente = error?.code === "42P01" || error?.code === "PGRST205" || /site_events/i.test(error?.message ?? "");
-  const clarityId = process.env.NEXT_PUBLIC_CLARITY_ID;
+  const clarityId = process.env.NEXT_PUBLIC_CLARITY_ID || "zre5vx6pmu"; // mesmo ID padrão de components/Analytics.tsx
 
   if (tabelaAusente) {
     return (
